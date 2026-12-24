@@ -1,20 +1,44 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import {
+  Activity,
+  ClipboardList,
+  Package,
+  RefreshCw,
+  ShoppingBag,
+  Sparkles,
+  Users,
+} from "lucide-react";
 import Alert from "@/components/Alert";
 import EmptyState from "@/components/EmptyState";
-import { SKIN_TYPE_LABELS, type SkinType } from "@/lib/labels";
+import { SKIN_TYPE_LABELS, formatTanggal, type SkinType } from "@/lib/labels";
 
 type DashboardData = {
-  totalUsers: number;
-  totalAssessments: number;
-  totalFeedback: number;
-  avgRating: number | null;
-  topProducts: { id: number; name: string; brand: string; recommended_count: number }[];
-  ratings: { id: number; name: string; brand: string; avg_rating: number; feedback_count: number }[];
-  skinTypes: { skin_type: string; count: number }[];
+  totals: {
+    products: number;
+    active_products: number;
+    users: number;
+    assessments: number;
+    recommendations: number;
+  };
+  activity: { date: string; count: number }[];
+  topProducts: { id: number; name: string; image_url: string; recommended_count: number }[];
+  recent: {
+    id: number;
+    user_name: string;
+    skin_type: string | null;
+    created_at: string;
+    item_count: number;
+  }[];
 };
+
+function dayLabel(iso: string): string {
+  const date = new Date(`${iso}T00:00:00`);
+  return date.toLocaleDateString("id-ID", { day: "2-digit", month: "short" });
+}
 
 export default function AdminDashboardPage() {
   const [data, setData] = useState<DashboardData | null>(null);
@@ -58,15 +82,33 @@ export default function AdminDashboardPage() {
     setReloadKey((key) => key + 1);
   }
 
+  if (forbidden) {
+    return (
+      <div className="mx-auto max-w-md py-14">
+        <Alert type="warning">
+          Halaman ini hanya untuk admin.{" "}
+          <Link href="/login" className="font-semibold underline">
+            Masuk sebagai admin
+          </Link>{" "}
+          atau kembali ke{" "}
+          <Link href="/" className="font-semibold underline">
+            situs
+          </Link>
+          .
+        </Alert>
+      </div>
+    );
+  }
+
   if (loading) {
     return (
-      <div className="page-wrap py-10">
+      <div>
         <div className="skeleton h-8 w-64" />
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {Array.from({ length: 4 }).map((_, index) => (
             <div key={index} className="card p-5">
               <div className="skeleton h-4 w-24" />
-              <div className="skeleton mt-3 h-9 w-20" />
+              <div className="skeleton mt-3 h-8 w-16" />
             </div>
           ))}
         </div>
@@ -74,198 +116,196 @@ export default function AdminDashboardPage() {
     );
   }
 
-  if (forbidden) {
-    return (
-      <div className="page-wrap py-14">
-        <div className="mx-auto max-w-md">
-          <Alert type="warning">
-            Halaman ini hanya untuk admin.{" "}
-            <Link href="/login" className="font-semibold underline">
-              Masuk sebagai admin
-            </Link>{" "}
-            atau kembali ke{" "}
-            <Link href="/" className="font-semibold underline">
-              beranda
-            </Link>
-            .
-          </Alert>
-        </div>
-      </div>
-    );
-  }
-
   if (error || !data) {
     return (
-      <div className="page-wrap py-14">
-        <div className="mx-auto max-w-md">
-          <Alert type="error">
-            {error ?? "Dashboard tidak dapat dimuat."}{" "}
-            <button type="button" onClick={reload} className="font-semibold underline">
-              Coba lagi
-            </button>
-          </Alert>
-        </div>
+      <div className="mx-auto max-w-md py-14">
+        <Alert type="error">
+          {error ?? "Dashboard tidak dapat dimuat."}{" "}
+          <button type="button" onClick={reload} className="font-semibold underline">
+            Coba lagi
+          </button>
+        </Alert>
       </div>
     );
   }
 
-  const maxSkinCount = Math.max(1, ...data.skinTypes.map((s) => s.count));
-  const totalAssessmentsForSkin = data.skinTypes.reduce((sum, s) => sum + s.count, 0);
-
   const stats = [
-    { label: "Total pengguna", value: String(data.totalUsers), emoji: "👤" },
-    { label: "Total kuesioner", value: String(data.totalAssessments), emoji: "📝" },
-    { label: "Total rating masuk", value: String(data.totalFeedback), emoji: "⭐" },
     {
-      label: "Rata-rata rating",
-      value: data.avgRating === null ? "—" : `${data.avgRating.toFixed(2)} / 5`,
-      emoji: "📊",
+      label: "Total Produk",
+      value: data.totals.products,
+      note: `${data.totals.active_products} aktif`,
+      icon: Package,
+      tone: "bg-pink-soft text-rose-dark",
+    },
+    {
+      label: "Total Pengguna",
+      value: data.totals.users,
+      note: "termasuk admin",
+      icon: Users,
+      tone: "bg-lavender-soft text-[#5b4a86]",
+    },
+    {
+      label: "Total Kuesioner",
+      value: data.totals.assessments,
+      note: "semua riwayat",
+      icon: ClipboardList,
+      tone: "bg-[#e8f4ee] text-[#2f6b4f]",
+    },
+    {
+      label: "Total Rekomendasi",
+      value: data.totals.recommendations,
+      note: "produk tersimpan",
+      icon: Sparkles,
+      tone: "bg-[#fdf2e2] text-[#8a5a1c]",
     },
   ];
 
+  const maxActivity = Math.max(1, ...data.activity.map((row) => row.count));
+
   return (
-    <div className="page-wrap py-10">
+    <div>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <span className="eyebrow">
-            <span className="h-1.5 w-1.5 rounded-full bg-gold" aria-hidden="true" /> Admin
-          </span>
-          <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight">
-            Dashboard SkinMatch
+          <span className="eyebrow">Dashboard</span>
+          <h1 className="mt-1.5 font-display text-2xl font-bold tracking-tight sm:text-3xl">
+            Ringkasan SkinMatch
           </h1>
-          <p className="mt-1 text-sm text-stone-600">
-            Ringkasan aktivitas sistem berdasarkan data nyata di database.
+          <p className="mt-1 text-sm text-ink-soft">
+            Angka di bawah dihitung langsung dari database.
           </p>
         </div>
-        <div className="flex gap-2">
-          <Link href="/admin/produk" className="btn btn-gold btn-sm">
-            Kelola produk
-          </Link>
-          <Link href="/admin/kuesioner" className="btn btn-outline btn-sm">
-            Kelola kuesioner
-          </Link>
-          <button type="button" onClick={reload} className="btn btn-outline btn-sm">
-            Muat ulang
-          </button>
-        </div>
+        <button type="button" onClick={reload} className="btn btn-outline btn-sm">
+          <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+          Muat ulang
+        </button>
       </div>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {stats.map((stat) => (
-          <div key={stat.label} className="card card-lift p-5">
-            <div className="flex items-center justify-between">
-              <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">
-                {stat.label}
-              </p>
-              <span
-                className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#f8efe1] to-[#f0e2cd] text-lg ring-1 ring-[#ecdfcc]"
-                aria-hidden="true"
-              >
-                {stat.emoji}
-              </span>
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {stats.map((stat) => {
+          const Icon = stat.icon;
+          return (
+            <div key={stat.label} className="card p-5">
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-xs font-semibold uppercase tracking-wide text-ink-soft">
+                  {stat.label}
+                </p>
+                <span className={`flex h-9 w-9 items-center justify-center rounded-lg ${stat.tone}`}>
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                </span>
+              </div>
+              <p className="mt-2 font-display text-3xl font-bold leading-none">{stat.value}</p>
+              <p className="mt-1.5 text-xs text-ink-soft">{stat.note}</p>
             </div>
-            <p className="mt-2 font-display text-3xl font-bold text-ink">{stat.value}</p>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-2">
-        {/* Produk terpopuler */}
+      <div className="mt-4 grid gap-4 xl:grid-cols-[1.15fr_0.85fr]">
+        {/* Grafik aktivitas */}
         <section className="card p-5">
-          <h2 className="font-display text-xl font-semibold">Produk paling sering direkomendasikan</h2>
-          <p className="mt-1 text-xs text-stone-500">Berdasarkan jumlah kemunculan di hasil kuesioner.</p>
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="font-display text-lg font-bold">Aktivitas kuesioner</h2>
+              <p className="text-xs text-ink-soft">7 hari terakhir</p>
+            </div>
+            <span className="chip chip-rose">
+              <Activity className="h-3 w-3" aria-hidden="true" />
+              {data.activity.reduce((sum, row) => sum + row.count, 0)} total
+            </span>
+          </div>
+
+          <div className="mt-5 flex h-40 items-end gap-2">
+            {data.activity.map((row) => (
+              <div key={row.date} className="flex h-full flex-1 flex-col items-center justify-end gap-1.5">
+                <span className="text-xs font-semibold text-ink-soft">{row.count}</span>
+                <div
+                  className="w-full rounded-t-lg bg-rose/85 transition-all"
+                  style={{ height: `${Math.max(4, (row.count / maxActivity) * 100)}%` }}
+                  title={`${row.count} kuesioner pada ${dayLabel(row.date)}`}
+                />
+                <span className="text-[10px] text-ink-soft">{dayLabel(row.date)}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Produk sering direkomendasikan */}
+        <section className="card p-5">
+          <h2 className="font-display text-lg font-bold">Sering direkomendasikan</h2>
+          <p className="text-xs text-ink-soft">Top 5 produk berdasarkan hasil kuesioner</p>
           {data.topProducts.length === 0 ? (
-            <p className="mt-4 text-sm text-stone-600">Belum ada kuesioner yang menghasilkan rekomendasi.</p>
+            <p className="mt-4 text-sm text-ink-soft">Belum ada rekomendasi tersimpan.</p>
           ) : (
-            <ol className="mt-4 space-y-3">
-              {data.topProducts.map((product, index) => {
-                const max = data.topProducts[0]?.recommended_count || 1;
-                return (
-                  <li key={product.id}>
-                    <div className="flex items-baseline justify-between gap-3 text-sm">
-                      <span className="min-w-0 truncate font-medium">
-                        <span className="mr-1.5 text-stone-400">{index + 1}.</span>
-                        {product.name}{" "}
-                        <span className="text-xs font-normal text-stone-500">· {product.brand}</span>
-                      </span>
-                      <span className="shrink-0 font-semibold text-gold-dark">
-                        {product.recommended_count}×
-                      </span>
-                    </div>
-                    <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[#efe4d7]">
-                      <div
-                        className="h-full rounded-full bg-gradient-to-r from-[#d9b479] to-[#a97736]"
-                        style={{ width: `${Math.max(6, (product.recommended_count / max) * 100)}%` }}
+            <ol className="mt-3 space-y-2.5">
+              {data.topProducts.map((product, index) => (
+                <li key={product.id} className="flex items-center gap-2.5">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-pink text-[11px] font-bold text-rose-dark">
+                    {index + 1}
+                  </span>
+                  <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-lg bg-pink-soft">
+                    {product.image_url && (
+                      <Image
+                        src={product.image_url}
+                        alt=""
+                        fill
+                        sizes="36px"
+                        className="object-contain p-0.5 mix-blend-multiply"
                       />
-                    </div>
-                  </li>
-                );
-              })}
+                    )}
+                  </div>
+                  <p className="min-w-0 flex-1 truncate text-sm font-medium">{product.name}</p>
+                  <span className="shrink-0 text-sm font-semibold text-rose-dark">
+                    {product.recommended_count}×
+                  </span>
+                </li>
+              ))}
             </ol>
           )}
         </section>
-
-        {/* Rating produk */}
-        <section className="card p-5">
-          <h2 className="font-display text-xl font-semibold">Rating pengguna per produk</h2>
-          <p className="mt-1 text-xs text-stone-500">Skala 1–5 bintang dari feedback pengguna.</p>
-          {data.ratings.length === 0 ? (
-            <p className="mt-4 text-sm text-stone-600">
-              Belum ada rating. Rating muncul setelah pengguna menilai rekomendasi di halaman hasil.
-            </p>
-          ) : (
-            <ul className="mt-4 divide-y divide-[#f0e6da]">
-              {data.ratings.map((row) => (
-                <li key={row.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-                  <div className="min-w-0">
-                    <p className="truncate font-medium">{row.name}</p>
-                    <p className="text-xs text-stone-500">{row.brand}</p>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-2">
-                    <span className="text-gold-dark" aria-hidden="true">
-                      ★
-                    </span>
-                    <span className="font-semibold">{row.avg_rating.toFixed(2)}</span>
-                    <span className="text-xs text-stone-500">({row.feedback_count})</span>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
       </div>
 
-      {/* Sebaran jenis kulit */}
+      {/* Aktivitas terbaru */}
       <section className="card mt-4 p-5">
-        <h2 className="font-display text-xl font-semibold">Sebaran jenis kulit pengguna kuesioner</h2>
-        {data.skinTypes.length === 0 ? (
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <h2 className="font-display text-lg font-bold">Aktivitas terbaru</h2>
+            <p className="text-xs text-ink-soft">Kuesioner yang baru diisi pengguna</p>
+          </div>
+          <Link href="/admin/katalog" className="btn btn-ghost btn-sm">
+            <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
+            Katalog
+          </Link>
+        </div>
+
+        {data.recent.length === 0 ? (
           <div className="mt-4">
             <EmptyState
-              icon="📈"
-              title="Belum ada data kuesioner"
-              description="Statistik akan muncul setelah pengguna mengisi kuesioner."
+              title="Belum ada aktivitas"
+              description="Aktivitas akan muncul setelah pengguna mengisi kuesioner."
             />
           </div>
         ) : (
-          <ul className="mt-4 space-y-3">
-            {data.skinTypes.map((row) => {
-              const label = SKIN_TYPE_LABELS[row.skin_type as SkinType] ?? row.skin_type;
-              const percent = Math.round((row.count / (totalAssessmentsForSkin || 1)) * 100);
-              return (
-                <li key={row.skin_type} className="flex items-center gap-3 text-sm">
-                  <span className="w-24 shrink-0 font-medium">{label}</span>
-                  <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-[#efe4d7]">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-[#9fbaa5] to-[#5d7d66]"
-                      style={{ width: `${Math.max(4, (row.count / maxSkinCount) * 100)}%` }}
-                    />
-                  </div>
-                  <span className="w-20 shrink-0 text-right text-xs text-stone-500">
-                    {row.count} ({percent}%)
-                  </span>
-                </li>
-              );
-            })}
+          <ul className="mt-3 divide-y divide-line">
+            {data.recent.map((row) => (
+              <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-medium">
+                    {row.user_name}{" "}
+                    <span className="font-normal text-ink-soft">mengisi kuesioner</span>
+                  </p>
+                  <p className="text-xs text-ink-soft">
+                    {formatTanggal(row.created_at)} ·{" "}
+                    {row.skin_type
+                      ? `Kulit ${SKIN_TYPE_LABELS[row.skin_type as SkinType] ?? row.skin_type}`
+                      : "Tanpa jenis kulit"}{" "}
+                    · {row.item_count} rekomendasi
+                  </p>
+                </div>
+                <Link href={`/hasil/${row.id}`} className="btn btn-outline btn-sm">
+                  Lihat hasil
+                </Link>
+              </li>
+            ))}
           </ul>
         )}
       </section>

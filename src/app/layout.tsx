@@ -1,12 +1,24 @@
 import type { Metadata } from "next";
+import { Inter, Poppins } from "next/font/google";
 import "./globals.css";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+
+const poppins = Poppins({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-poppins",
+  display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
-  title: "SkinMatch L'Oréal — Rekomendasi Skincare Personal",
+  title: "SkinMatch × Emina — Kenali kulitmu, temukan skincare-mu",
   description:
-    "Prototipe akademik: jawab 7 pertanyaan tentang kulitmu dan dapatkan 3 rekomendasi produk perawatan kulit beserta alasannya. Data dummy, bukan diagnosis medis.",
+    "Katalog dan rekomendasi skincare Emina berbasis kuesioner singkat. Temukan produk yang sesuai jenis kulit, keluhan, dan kebutuhanmu.",
 };
 
 export default function RootLayout({
@@ -15,12 +27,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id">
-      <body className="min-h-screen">
-        <Navbar />
-        <main className="min-h-[68vh]">{children}</main>
-        <Footer />
-      </body>
+    <html lang="id" className={`${poppins.variable} ${inter.variable}`}>
+      <body className="min-h-screen bg-bg text-ink">{children}</body>
     </html>
   );
 }

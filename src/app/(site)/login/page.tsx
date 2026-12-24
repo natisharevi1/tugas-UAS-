@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { LogIn } from "lucide-react";
 import Alert from "@/components/Alert";
 import type { User } from "@/lib/types";
 
@@ -28,8 +29,7 @@ export default function LoginPage() {
         setError(data.error ?? "Gagal masuk. Coba lagi.");
         return;
       }
-      // Admin diarahkan ke dashboard (admin tidak mengisi kuesioner).
-      router.push(data.user?.role === "admin" ? "/admin" : "/quiz");
+      router.push(data.user?.role === "admin" ? "/admin" : "/kuesioner");
       router.refresh();
     } catch {
       setError("Tidak dapat terhubung ke server. Periksa koneksi lalu coba lagi.");
@@ -39,27 +39,17 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="page-wrap grid gap-8 py-12 md:grid-cols-[1fr_1fr] md:items-start">
+    <div className="page-wrap grid gap-8 py-10 md:grid-cols-2 md:items-start">
       <div className="mx-auto w-full max-w-md">
-        <span className="eyebrow">
-          <span className="h-1.5 w-1.5 rounded-full bg-gold" aria-hidden="true" /> Masuk
-        </span>
-        <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight">
+        <span className="eyebrow">Masuk</span>
+        <h1 className="mt-1.5 font-display text-2xl font-bold tracking-tight sm:text-3xl">
           Selamat datang kembali
         </h1>
-        <p className="mt-2 text-sm leading-relaxed text-stone-600">
-          Masuk untuk mengisi kuesioner, melihat riwayat, dan menilai rekomendasi.
+        <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+          Masuk untuk mengisi kuesioner dan melihat riwayat rekomendasimu.
         </p>
 
-        <form
-          onSubmit={handleSubmit}
-          className="card relative mt-6 space-y-4 overflow-hidden p-6"
-          noValidate
-        >
-          <span
-            className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#d9b479] via-[#e9c98f] to-[#c97d86]"
-            aria-hidden="true"
-          />
+        <form onSubmit={handleSubmit} className="card mt-5 space-y-4 p-6" noValidate>
           {error && <Alert type="error">{error}</Alert>}
 
           <div>
@@ -72,7 +62,7 @@ export default function LoginPage() {
               autoComplete="email"
               required
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(event) => setEmail(event.target.value)}
               placeholder="nama@contoh.com"
               className="field-input"
             />
@@ -88,33 +78,34 @@ export default function LoginPage() {
               autoComplete="current-password"
               required
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Password Anda"
+              onChange={(event) => setPassword(event.target.value)}
+              placeholder="Password kamu"
               className="field-input"
             />
           </div>
 
-          <button type="submit" disabled={loading} className="btn btn-gold w-full">
+          <button type="submit" disabled={loading} className="btn btn-primary w-full">
+            <LogIn className="h-4 w-4" aria-hidden="true" />
             {loading ? "Memproses..." : "Masuk"}
           </button>
 
-          <p className="text-center text-sm text-stone-600">
+          <p className="text-center text-sm text-ink-soft">
             Belum punya akun?{" "}
-            <Link href="/register" className="font-semibold text-gold-dark underline underline-offset-2">
+            <Link href="/register" className="font-semibold text-rose-dark underline underline-offset-2">
               Daftar di sini
             </Link>
           </p>
         </form>
       </div>
 
-      <aside className="card overflow-hidden bg-gradient-to-br from-[#fdf8f1] to-[#f6ead9] p-6">
-        <h2 className="font-display text-xl font-semibold">Akun demo</h2>
-        <p className="mt-1 text-sm leading-relaxed text-stone-600">
-          Untuk mencoba sistem tanpa mendaftar, gunakan akun dummy berikut:
+      <aside className="card mx-auto w-full max-w-md bg-pink-soft p-6">
+        <h2 className="font-display text-lg font-bold">Akun demo</h2>
+        <p className="mt-1 text-sm leading-relaxed text-ink-soft">
+          Coba sistem tanpa mendaftar dengan akun dummy berikut.
         </p>
         <div className="mt-4 space-y-3">
-          <div className="rounded-2xl border border-[#eadfd2] bg-white p-4 transition hover:border-[#dcc3a0] hover:shadow-[0_14px_28px_-26px_rgba(92,62,30,0.6)]">
-            <p className="text-xs font-semibold uppercase tracking-wide text-gold-dark">Pengguna</p>
+          <div className="rounded-xl bg-white p-4 ring-1 ring-line">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-rose-dark">Pengguna</p>
             <p className="mt-1 font-mono text-sm">user@skinmatch.demo</p>
             <p className="font-mono text-sm">user1234</p>
             <button
@@ -128,8 +119,8 @@ export default function LoginPage() {
               Isi otomatis
             </button>
           </div>
-          <div className="rounded-2xl border border-[#eadfd2] bg-white p-4 transition hover:border-[#dcc3a0] hover:shadow-[0_14px_28px_-26px_rgba(92,62,30,0.6)]">
-            <p className="text-xs font-semibold uppercase tracking-wide text-gold-dark">Admin</p>
+          <div className="rounded-xl bg-white p-4 ring-1 ring-line">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-rose-dark">Admin</p>
             <p className="mt-1 font-mono text-sm">admin@skinmatch.demo</p>
             <p className="font-mono text-sm">admin1234</p>
             <button
@@ -144,8 +135,8 @@ export default function LoginPage() {
             </button>
           </div>
         </div>
-        <p className="mt-4 text-xs leading-relaxed text-stone-500">
-          Akun demo dibuat oleh skrip seed dengan password dummy yang di-hash menggunakan bcrypt.
+        <p className="mt-4 text-xs leading-relaxed text-ink-soft">
+          Akun demo berisi data dummy dan hanya untuk keperluan prototipe.
         </p>
       </aside>
     </div>

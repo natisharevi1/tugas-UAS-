@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import { DEFAULT_QUIZ_QUESTIONS, type QuizQuestion } from "./quiz-config";
 
 /**
- * Mengambil teks kuesioner terbaru (bisa diubah admin).
- * Selama dimuat / bila gagal, dipakai teks bawaan supaya halaman tetap tampil.
+ * Mengambil pertanyaan kuesioner terbaru (dikelola admin).
+ * Selama dimuat / bila gagal, dipakai pertanyaan bawaan agar halaman tetap tampil.
  */
 export function useQuizQuestions(): QuizQuestion[] {
   const [questions, setQuestions] = useState<QuizQuestion[]>(DEFAULT_QUIZ_QUESTIONS);
@@ -22,7 +22,7 @@ export function useQuizQuestions(): QuizQuestion[] {
         if (active && list && list.length > 0) setQuestions(list);
       })
       .catch(() => {
-        // Diamkan: teks bawaan sudah tampil.
+        // Diamkan: pertanyaan bawaan sudah tampil.
       });
     return () => {
       active = false;

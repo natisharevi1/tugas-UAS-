@@ -362,3 +362,68 @@ Error — Perbaikan — File**. Entri ditulis jujur setelah langkah selesai.
 - **Commit:** `feat: pisahkan kuesioner admin dan tambah editor teks kuesioner`.
 - **Menunggu mahasiswa:** cek halaman `/admin/kuesioner` dan `/quiz`; lalu lanjut ke deploy.
 
+---
+
+## 2026-12-24 Redesign — Emina × SkinMatch (katalog & rekomendasi baru)
+
+- **Prompt mahasiswa:** "masukkan gambar ini, saya SETUJU tetapi jangan sama persis dengan
+  loreal sebelumnya" — setuju membangun ulang aplikasi menjadi situs Emina "SkinMatch" dengan
+  desain pink playful, katalog produk Emina asli, kuesioner dinamis, dan admin panel baru.
+- **Yang dikerjakan:**
+  - Rebrand total UI: palet `#FFF8F5 / #F8DCE6 / #E97B9D / #DCD3F2 / #342C35`, heading Poppins,
+    body Inter, radius 12–16px, ikon Lucide, komponen reusable (`Navbar`, `Footer`,
+    `ProductCard`, `Alert`, `EmptyState`, `AdminProductForm`).
+  - Katalog baru di `/` (hero "Kenali kulitmu. Temukan skincare-mu.", pencarian, filter kategori
+    & jenis kulit, grid responsif); halaman detail `/produk/[id]`.
+  - Kuesioner dinamis 4 langkah (`/kuesioner`) dengan progress bar, validasi, dan data pertanyaan
+    dari database; hasil `/hasil/[id]` + riwayat `/riwayat`.
+  - Admin: sidebar vertikal (desktop), dashboard (statistik dari DB, grafik aktivitas 7 hari,
+    top produk, aktivitas terbaru), katalog, kelola produk (CRUD + unggah gambar), kelola
+    kuesioner (CRUD pertanyaan/pilihan, urutan, bobot).
+  - Domain baru: `data/products.json` (12 produk Emina), `data/quiz-questions.json` (4 pertanyaan),
+    `db/schema.sql` (+ `result_mode`), `src/lib/recommender.ts` (rule-based deterministik),
+    `quiz-config.ts`, `labels.ts`, `validation.ts`, `useQuizQuestions.ts`.
+  - Fitur rating/feedback dihapus dari UI & API (tabel `feedback` dipertahankan di schema).
+  - Foto produk: 8 packshot resmi Emina diunduh ke `public/products/`.
+- **Hasil / bukti (nyata):**
+  - `npm run db:init` → 12 produk, 2 akun demo, 4 pertanyaan, 3 assessment contoh.
+  - `npm run lint` exit 0; `npm run typecheck` exit 0; `npm run build` exit 0
+    ("✓ Compiled successfully in 4.5s", 18 route).
+  - API: `GET /api/products` → 12; `GET /api/quiz-questions` → 4; login admin & user → 200;
+    `POST /api/assessments` → 201 `mode=rule_match`, 3 item; `GET /api/assessments/4` →
+    `isOwner=true`; tanpa sesi → 401; user biasa ke admin → 403; jawaban tidak lengkap → 422.
+  - CRUD produk: POST 201 → PATCH 200 → DELETE `mode=deleted`. CRUD kuesioner: POST 201 →
+    PATCH 200 → PUT urutan berubah → DELETE 200 → urutan dipulihkan 1..4.
+  - Dashboard: `products=12 users=2 assessments=5 recommendations=15 top=5`.
+  - Upload: `POST /api/admin/upload` → `/api/uploads/upload-<uuid>.png` → GET 200 `image/png`;
+    produk uji dengan gambar unggahan tampil di katalog (naturalWidth 147). Data uji dihapus.
+  - Browser (800px): katalog 12 kartu, kuesioner 4 langkah → `/hasil/5`, riwayat, dashboard,
+    kelola produk (12 baris), kelola kuesioner (4 baris); `scrollWidth === clientWidth` di semua
+    halaman yang diperiksa.
+  - `npm run eval` → precision@3 0,922 vs baseline 0,490; recall@3 0,680; hard-filter 100%;
+    deterministik.
+- **Error & perbaikan:**
+  1. Gambar produk berlatarbelakang putih terlihat sebagai kotak di atas kartu pink → ditambahkan
+     `mix-blend-multiply` pada semua `object-contain` foto produk.
+  2. Class komponen di `globals.css` menimpa utility Tailwind (`md:hidden` tidak jalan, tombol
+     menu muncul di desktop) → seluruh blok komponen dibungkus `@layer components`.
+  3. `next start` mengembalikan 404 untuk file upload baru karena isi `public/` di-snapshot saat
+     server menyala → ditambahkan route `GET /api/uploads/[file]` yang membaca dari disk, dan
+     URL unggahan diubah ke `/api/uploads/...`.
+  4. `next dev` memblokir HMR dari `127.0.0.1` ("Blocked cross-origin request") sehingga halaman
+     tampak berkedip skeleton → ditambahkan `allowedDevOrigins: ["127.0.0.1"]` di `next.config.ts`.
+  5. Variabel PowerShell `$pid` read-only saat menguji API → diganti `$newId` (bukan bug aplikasi).
+- **Catatan jujur:**
+  - `docs/DESIGN.md`, `docs/LAPORAN.md`, `docs/SCREENSHOT.md`, `docs/DEPLOY.md`, `docs/SLIDE.md`
+    masih menggambarkan versi L'Oréal (cosine, 24 produk, 7 pertanyaan, rating) dan **belum
+    diperbarui** pada tahap ini; sumber kebenaran terbaru ada di `README.md`,
+    `docs/PENGUJIAN.md`, dan entri ini.
+  - Folder proyek masih bernama `loreal-skinmatch/` (nama folder lama) agar konfigurasi dan
+    riwayat tidak rusak.
+- **File:** `src/app/globals.css`, `src/app/layout.tsx`, `src/app/(site)/**`,
+  `src/app/admin/**`, `src/app/api/**`, `src/components/*`, `src/lib/*`, `data/*.json`,
+  `db/schema.sql`, `scripts/init-db.mjs`, `scripts/eval-recommender.ts`,
+  `public/products/*.png`, `next.config.ts`, `README.md`, `docs/PENGUJIAN.md`, `docs/AGENT_LOG.md`.
+- **Commit:** belum dibuat (perlu `git` portable di `%TEMP%\opencode\tools\git\cmd`).
+- **Menunggu mahasiswa:** cek tampilan & alur, lalu konfirmasi untuk commit dan (nanti) deploy.
+

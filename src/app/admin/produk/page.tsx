@@ -1,18 +1,24 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { ImageIcon, Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import Alert from "@/components/Alert";
 import AdminProductForm from "@/components/AdminProductForm";
 import {
+  CATEGORIES,
   CATEGORY_LABELS,
-  formatRupiah,
-  CONCERN_LABELS,
+  SKIN_TYPES,
   SKIN_TYPE_LABELS,
+  formatRupiah,
+  type Category,
+  type SkinType,
 } from "@/lib/labels";
 import type { Product } from "@/lib/types";
 
 type Notice = { type: "success" | "info" | "error"; text: string } | null;
+type StatusFilter = "semua" | "aktif" | "nonaktif";
 
 export default function AdminProdukPage() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -25,10 +31,11 @@ export default function AdminProdukPage() {
   const [editing, setEditing] = useState<Product | null>(null);
   const [deleting, setDeleting] = useState<Product | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
-  const [query, setQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState<"semua" | "aktif" | "nonaktif">("semua");
 
-  const [reloadKey, setReloadKey] = useState(0);
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState<"semua" | Category>("semua");
+  const [skin, setSkin] = useState<"semua" | SkinType>("semua");
+  const [status, setStatus] = useState<StatusFilter>("semua");
 
   useEffect(() => {
     let active = true;
@@ -57,60 +64,22 @@ export default function AdminProdukPage() {
     return () => {
       active = false;
     };
-  }, [reloadKey]);
-
-  function reload() {
-    setLoading(true);
-    setError(null);
-    setForbidden(false);
-    setReloadKey((key) => key + 1);
-  }
+  }, []);
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
     return products.filter((product) => {
-      if (statusFilter === "aktif" && !product.is_active) return false;
-      if (statusFilter === "nonaktif" && product.is_active) return false;
+      if (status === "aktif" && !product.is_active) return false;
+      if (status === "nonaktif" && product.is_active) return false;
+      if (category !== "semua" && product.category !== category) return false;
+      if (skin !== "semua" && !product.skin_types.includes(skin)) return false;
       if (!q) return true;
       return (
         product.name.toLowerCase().includes(q) ||
-        product.brand.toLowerCase().includes(q) ||
         CATEGORY_LABELS[product.category].toLowerCase().includes(q)
       );
     });
-  }, [products, query, statusFilter]);
-
-  const activeCount = products.filter((p) => p.is_active).length;
-
-  async function toggleActive(product: Product) {
-    setBusyId(product.id);
-    setNotice(null);
-    try {
-      const res = await fetch(`/api/admin/products/${product.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ is_active: !product.is_active }),
-      });
-      const data = (await res.json().catch(() => ({}))) as {
-        product?: Product;
-        error?: string;
-      };
-      if (!res.ok || !data.product) {
-        setNotice({ type: "error", text: data.error ?? "Gagal mengubah status produk." });
-        return;
-      }
-      const updated = data.product;
-      setProducts((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
-      setNotice({
-        type: "success",
-        text: `Produk "${updated.name}" sekarang ${updated.is_active ? "aktif" : "nonaktif"}.`,
-      });
-    } catch {
-      setNotice({ type: "error", text: "Tidak dapat terhubung ke server." });
-    } finally {
-      setBusyId(null);
-    }
-  }
+  }, [products, query, category, skin, status]);
 
   async function confirmDelete() {
     if (!deleting) return;
@@ -131,11 +100,11 @@ export default function AdminProdukPage() {
         return;
       }
       if (data.mode === "deleted") {
-        setProducts((prev) => prev.filter((p) => p.id !== target.id));
+        setProducts((prev) => prev.filter((item) => item.id !== target.id));
         setNotice({ type: "success", text: data.message ?? "Produk dihapus permanen." });
       } else {
         setProducts((prev) =>
-          prev.map((p) => (p.id === target.id ? { ...p, is_active: false } : p)),
+          prev.map((item) => (item.id === target.id ? { ...item, is_active: false } : item)),
         );
         setNotice({ type: "info", text: data.message ?? "Produk dinonaktifkan." });
       }
@@ -147,25 +116,13 @@ export default function AdminProdukPage() {
     }
   }
 
-  function openCreate() {
-    setEditing(null);
-    setFormOpen(true);
-    setNotice(null);
-  }
-
-  function openEdit(product: Product) {
-    setEditing(product);
-    setFormOpen(true);
-    setNotice(null);
-  }
-
   function handleSaved(saved: Product, mode: "created" | "updated") {
     if (mode === "created") {
       setProducts((prev) => [...prev, saved].sort((a, b) => a.id - b.id));
-      setNotice({ type: "success", text: `Produk "${saved.name}" berhasil ditambahkan.` });
+      setNotice({ type: "success", text: `Produk "${saved.name}" ditambahkan.` });
     } else {
-      setProducts((prev) => prev.map((p) => (p.id === saved.id ? saved : p)));
-      setNotice({ type: "success", text: `Produk "${saved.name}" berhasil diperbarui.` });
+      setProducts((prev) => prev.map((item) => (item.id === saved.id ? saved : item)));
+      setNotice({ type: "success", text: `Produk "${saved.name}" diperbarui.` });
     }
     setFormOpen(false);
     setEditing(null);
@@ -173,44 +130,42 @@ export default function AdminProdukPage() {
 
   if (forbidden) {
     return (
-      <div className="page-wrap py-14">
-        <div className="mx-auto max-w-md">
-          <Alert type="warning">
-            Halaman ini hanya untuk admin.{" "}
-            <Link href="/login" className="font-semibold underline">
-              Masuk sebagai admin
-            </Link>{" "}
-            atau kembali ke{" "}
-            <Link href="/" className="font-semibold underline">
-              beranda
-            </Link>
-            .
-          </Alert>
-        </div>
+      <div className="mx-auto max-w-md py-14">
+        <Alert type="warning">
+          Halaman ini hanya untuk admin.{" "}
+          <Link href="/login" className="font-semibold underline">
+            Masuk sebagai admin
+          </Link>
+          .
+        </Alert>
       </div>
     );
   }
 
   return (
-    <div className="page-wrap py-10">
+    <div>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <span className="eyebrow">Admin</span>
-          <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight">
-            Kelola produk
+          <span className="eyebrow">Kelola Produk</span>
+          <h1 className="mt-1.5 font-display text-2xl font-bold tracking-tight sm:text-3xl">
+            Daftar produk
           </h1>
-          <p className="mt-1 text-sm text-stone-600">
-            Tambah, ubah, aktif/nonaktifkan, atau hapus produk katalog.
+          <p className="mt-1 text-sm text-ink-soft">
+            Tambah, ubah, atau hapus produk yang tampil di katalog.
           </p>
         </div>
-        <div className="flex gap-2">
-          <Link href="/admin" className="btn btn-outline btn-sm">
-            ← Dashboard
-          </Link>
-          <button type="button" onClick={openCreate} className="btn btn-gold btn-sm">
-            + Tambah produk
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => {
+            setEditing(null);
+            setFormOpen(true);
+            setNotice(null);
+          }}
+          className="btn btn-primary btn-sm"
+        >
+          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+          Tambah produk
+        </button>
       </div>
 
       {notice && (
@@ -230,162 +185,167 @@ export default function AdminProdukPage() {
 
       {error && (
         <Alert type="error" className="mt-4">
-          {error}{" "}
-          <button type="button" onClick={reload} className="font-semibold underline">
-            Coba lagi
-          </button>
+          {error}
         </Alert>
       )}
 
-      {/* Panel form tambah/edit */}
-      {formOpen && (
-        <section className="card mt-5 p-5 sm:p-6" aria-label={editing ? "Ubah produk" : "Tambah produk"}>
-          <h2 className="font-display text-xl font-semibold">
-            {editing ? `Ubah produk: ${editing.name}` : "Tambah produk baru"}
-          </h2>
-          <p className="mt-1 mb-4 text-sm text-stone-600">
-            Perubahan langsung memengaruhi katalog publik dan hasil rekomendasi AI.
-          </p>
-          <AdminProductForm
-            key={editing ? editing.id : "new"}
-            product={editing ?? undefined}
-            onSaved={handleSaved}
-            onCancel={() => {
-              setFormOpen(false);
-              setEditing(null);
-            }}
-          />
-        </section>
-      )}
-
       {/* Filter */}
-      <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap gap-2">
-          {(["semua", "aktif", "nonaktif"] as const).map((status) => (
-            <button
-              key={status}
-              type="button"
-              aria-pressed={statusFilter === status}
-              onClick={() => setStatusFilter(status)}
-              className="option-pill !px-4 !py-1.5 !text-sm"
-            >
-              {status === "semua" ? "Semua" : status === "aktif" ? "Aktif" : "Nonaktif"}{" "}
-              <span className="text-xs text-stone-500">
-                (
-                {status === "semua"
-                  ? products.length
-                  : status === "aktif"
-                    ? activeCount
-                    : products.length - activeCount}
-                )
-              </span>
-            </button>
-          ))}
+      <div className="card mt-4 p-4">
+        <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+          <label className="relative">
+            <span className="sr-only">Cari produk</span>
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-soft"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Cari nama produk..."
+              className="field-input pl-9"
+            />
+          </label>
+          <select
+            value={category}
+            onChange={(event) => setCategory(event.target.value as "semua" | Category)}
+            className="field-input"
+            aria-label="Filter kategori"
+          >
+            <option value="semua">Semua kategori</option>
+            {CATEGORIES.map((item) => (
+              <option key={item} value={item}>
+                {CATEGORY_LABELS[item]}
+              </option>
+            ))}
+          </select>
+          <select
+            value={skin}
+            onChange={(event) => setSkin(event.target.value as "semua" | SkinType)}
+            className="field-input"
+            aria-label="Filter jenis kulit"
+          >
+            <option value="semua">Semua jenis kulit</option>
+            {SKIN_TYPES.map((item) => (
+              <option key={item} value={item}>
+                {SKIN_TYPE_LABELS[item]}
+              </option>
+            ))}
+          </select>
+          <select
+            value={status}
+            onChange={(event) => setStatus(event.target.value as StatusFilter)}
+            className="field-input"
+            aria-label="Filter status"
+          >
+            <option value="semua">Semua status</option>
+            <option value="aktif">Aktif</option>
+            <option value="nonaktif">Nonaktif</option>
+          </select>
         </div>
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Cari nama, merek, kategori..."
-          aria-label="Cari produk"
-          className="field-input sm:max-w-xs"
-        />
       </div>
 
-      {/* Tabel produk */}
+      {/* Tabel */}
       <div className="card mt-4 overflow-hidden">
         {loading ? (
-          <div className="space-y-2 p-5" aria-label="Memuat produk">
+          <div className="space-y-2 p-4">
             {Array.from({ length: 5 }).map((_, index) => (
               <div key={index} className="skeleton h-12 w-full" />
             ))}
           </div>
         ) : visible.length === 0 ? (
-          <div className="p-8 text-center text-sm text-stone-600">
+          <div className="p-8 text-center text-sm text-ink-soft">
             {products.length === 0
-              ? "Belum ada produk. Klik \"Tambah produk\" untuk mulai."
+              ? "Belum ada produk. Klik “Tambah produk” untuk mulai."
               : "Tidak ada produk yang cocok dengan filter."}
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[820px] text-left text-sm">
-              <thead className="bg-[#fbf6ef] text-xs uppercase tracking-wide text-stone-500">
+            <table className="w-full min-w-[780px] text-left text-sm">
+              <thead className="bg-pink-soft text-xs uppercase tracking-wide text-ink-soft">
                 <tr>
                   <th className="px-4 py-3 font-semibold">Produk</th>
                   <th className="px-4 py-3 font-semibold">Kategori</th>
+                  <th className="px-4 py-3 font-semibold">Jenis kulit</th>
                   <th className="px-4 py-3 font-semibold">Harga</th>
-                  <th className="px-4 py-3 font-semibold">Atribut</th>
                   <th className="px-4 py-3 font-semibold">Status</th>
                   <th className="px-4 py-3 text-right font-semibold">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#f0e6da]">
+              <tbody className="divide-y divide-line">
                 {visible.map((product) => (
-                  <tr key={product.id} className={product.is_active ? "" : "bg-[#faf7f3] text-stone-500"}>
+                  <tr key={product.id} className={product.is_active ? "" : "bg-[#fcfafb] text-ink-soft"}>
                     <td className="px-4 py-3">
-                      <p className="font-semibold text-ink">{product.name}</p>
-                      <p className="text-xs text-stone-500">
-                        #{product.id} · {product.brand}
-                      </p>
+                      <div className="flex items-center gap-2.5">
+                        <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-pink-soft">
+                          {product.image_url ? (
+                            <Image
+                              src={product.image_url}
+                              alt=""
+                              fill
+                              sizes="40px"
+                              className="object-contain p-0.5 mix-blend-multiply"
+                            />
+                          ) : (
+                            <div className="flex h-full items-center justify-center text-rose/50">
+                              <ImageIcon className="h-4 w-4" aria-hidden="true" />
+                            </div>
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="max-w-[240px] truncate font-semibold text-ink">
+                            {product.name}
+                          </p>
+                          <p className="text-xs text-ink-soft">#{product.id}</p>
+                        </div>
+                      </div>
                     </td>
                     <td className="px-4 py-3">{CATEGORY_LABELS[product.category]}</td>
+                    <td className="px-4 py-3">
+                      <div className="flex max-w-[190px] flex-wrap gap-1">
+                        {product.skin_types.slice(0, 2).map((item) => (
+                          <span key={item} className="chip chip-lavender !text-[10px]">
+                            {SKIN_TYPE_LABELS[item]}
+                          </span>
+                        ))}
+                        {product.skin_types.length > 2 && (
+                          <span className="chip !text-[10px]">
+                            +{product.skin_types.length - 2}
+                          </span>
+                        )}
+                      </div>
+                    </td>
                     <td className="whitespace-nowrap px-4 py-3 font-medium">
                       {formatRupiah(product.price)}
                     </td>
                     <td className="px-4 py-3">
-                      <div className="flex max-w-[260px] flex-wrap gap-1">
-                        {product.skin_types.slice(0, 2).map((skin) => (
-                          <span key={skin} className="chip chip-sage !text-[11px]">
-                            {SKIN_TYPE_LABELS[skin]}
-                          </span>
-                        ))}
-                        {product.skin_types.length > 2 && (
-                          <span className="chip !text-[11px]">+{product.skin_types.length - 2} kulit</span>
-                        )}
-                        {product.concerns.slice(0, 1).map((concern) => (
-                          <span key={concern} className="chip chip-rose !text-[11px]">
-                            {CONCERN_LABELS[concern]}
-                          </span>
-                        ))}
-                        {product.concerns.length > 1 && (
-                          <span className="chip !text-[11px]">+{product.concerns.length - 1}</span>
-                        )}
-                        {product.fragrance_free && <span className="chip !text-[11px]">Bebas parfum</span>}
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
                       {product.is_active ? (
-                        <span className="chip chip-sage">Aktif</span>
+                        <span className="chip chip-rose">Aktif</span>
                       ) : (
                         <span className="chip">Nonaktif</span>
                       )}
                     </td>
                     <td className="px-4 py-3">
-                      <div className="flex flex-wrap justify-end gap-1.5">
+                      <div className="flex justify-end gap-1.5">
                         <button
                           type="button"
-                          onClick={() => openEdit(product)}
+                          onClick={() => {
+                            setEditing(product);
+                            setFormOpen(true);
+                            setNotice(null);
+                          }}
                           className="btn btn-outline btn-sm"
                         >
+                          <Pencil className="h-3 w-3" aria-hidden="true" />
                           Ubah
                         </button>
                         <button
                           type="button"
                           disabled={busyId === product.id}
-                          onClick={() => toggleActive(product)}
-                          className="btn btn-ghost btn-sm"
-                        >
-                          {product.is_active ? "Nonaktifkan" : "Aktifkan"}
-                        </button>
-                        <button
-                          type="button"
-                          disabled={busyId === product.id}
-                          onClick={() => {
-                            setDeleting(product);
-                            setNotice(null);
-                          }}
+                          onClick={() => setDeleting(product)}
                           className="btn btn-danger btn-sm"
                         >
+                          <Trash2 className="h-3 w-3" aria-hidden="true" />
                           Hapus
                         </button>
                       </div>
@@ -398,28 +358,71 @@ export default function AdminProdukPage() {
         )}
       </div>
 
-      <p className="mt-3 text-xs leading-relaxed text-stone-500">
-        Catatan: produk yang sudah pernah direkomendasikan atau dinilai tidak dihapus permanen —
-        produk hanya dinonaktifkan agar riwayat pengguna tetap utuh. Produk yang belum pernah
-        dipakai akan dihapus permanen.
+      <p className="mt-3 text-xs leading-relaxed text-ink-soft">
+        Produk yang sudah pernah direkomendasikan tidak dihapus permanen, melainkan dinonaktifkan
+        agar riwayat pengguna tetap utuh.
       </p>
 
-      {/* Dialog konfirmasi hapus */}
+      {/* Modal form */}
+      {formOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/40 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="product-form-title"
+        >
+          <div className="card my-6 w-full max-w-3xl p-5 sm:p-6">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 id="product-form-title" className="font-display text-xl font-bold">
+                  {editing ? "Ubah produk" : "Tambah produk baru"}
+                </h2>
+                <p className="mt-0.5 text-sm text-ink-soft">
+                  Perubahan langsung memengaruhi katalog dan rekomendasi.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setFormOpen(false);
+                  setEditing(null);
+                }}
+                className="btn btn-ghost btn-sm"
+                aria-label="Tutup form"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="mt-4">
+              <AdminProductForm
+                key={editing ? editing.id : "new"}
+                product={editing ?? undefined}
+                onSaved={handleSaved}
+                onCancel={() => {
+                  setFormOpen(false);
+                  setEditing(null);
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Konfirmasi hapus */}
       {deleting && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           aria-labelledby="delete-title"
         >
           <div className="card w-full max-w-md p-6">
-            <h2 id="delete-title" className="font-display text-xl font-semibold">
+            <h2 id="delete-title" className="font-display text-xl font-bold">
               Hapus produk ini?
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-stone-600">
-              <strong>{deleting.name}</strong> ({deleting.brand}) akan dihapus. Jika produk sudah
-              pernah muncul di rekomendasi atau dinilai pengguna, produk hanya dinonaktifkan agar
-              riwayat tetap utuh. Jika belum pernah dipakai, produk dihapus permanen.
+            <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+              <strong className="text-ink">{deleting.name}</strong> akan dihapus. Jika produk sudah
+              pernah muncul di rekomendasi, produk hanya dinonaktifkan agar riwayat tetap utuh.
             </p>
             <div className="mt-5 flex justify-end gap-2">
               <button

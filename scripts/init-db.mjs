@@ -1,4 +1,4 @@
-// Membuat ulang tabel + mengisi data dummy (produk, akun demo).
+// Membuat ulang tabel + mengisi data dummy (produk, akun demo, pertanyaan kuesioner).
 // Jalankan: npm run db:init   (membaca DATABASE_URL dari .env.local)
 
 import { readFile } from "node:fs/promises";
@@ -43,52 +43,126 @@ async function main() {
   // 2) Akun demo (password dummy, di-hash bcrypt)
   const adminHash = await bcrypt.hash("admin1234", 10);
   const userHash = await bcrypt.hash("user1234", 10);
-  await sql`
+  const users = await sql`
     INSERT INTO users (name, email, password_hash, role) VALUES
-      ('Admin Demo', 'admin@skinmatch.demo', ${adminHash}, 'admin'),
+      ('Admin Emina', 'admin@skinmatch.demo', ${adminHash}, 'admin'),
       ('Pengguna Demo', 'user@skinmatch.demo', ${userHash}, 'user')
+    RETURNING id, email
   `;
   console.log("[ok] 2 akun demo dibuat: admin@skinmatch.demo, user@skinmatch.demo");
 
-  // 3) Produk dummy dari data/products.json
+  // 3) Produk dari data/products.json
   const products = JSON.parse(await readFile(path.join(root, "data", "products.json"), "utf8"));
   for (const p of products) {
     await sql`
       INSERT INTO products
-        (id, name, brand, category, price, description, skin_types, concerns, ingredients,
-         texture, fragrance_free, alcohol_free, popularity, is_active)
+        (id, name, brand, category, price, description, benefits, skin_types, concerns, needs,
+         ingredients, texture, fragrance_free, alcohol_free, popularity, image_url, is_active)
       VALUES
         (${p.id}, ${p.name}, ${p.brand}, ${p.category}, ${p.price}, ${p.description},
-         ${p.skin_types}, ${p.concerns}, ${p.ingredients}, ${p.texture},
-         ${p.fragrance_free}, ${p.alcohol_free}, ${p.popularity}, true)
+         ${p.benefits ?? []}, ${p.skin_types}, ${p.concerns}, ${p.needs ?? []},
+         ${p.ingredients}, ${p.texture}, ${p.fragrance_free}, ${p.alcohol_free},
+         ${p.popularity}, ${p.image_url ?? ""}, ${p.is_active ?? true})
     `;
   }
   await sql`SELECT setval(pg_get_serial_sequence('products', 'id'), (SELECT MAX(id) FROM products))`;
-  console.log(`[ok] ${products.length} produk dummy dimasukkan.`);
+  console.log(`[ok] ${products.length} produk Emina dimasukkan.`);
 
-  // 4) Teks kuesioner awal (bisa diubah admin lewat /admin/kuesioner)
+  // 4) Pertanyaan kuesioner awal (bisa dikelola admin lewat /admin/kuesioner)
   const quizQuestions = JSON.parse(
     await readFile(path.join(root, "data", "quiz-questions.json"), "utf8"),
   );
   for (const q of quizQuestions) {
     await sql`
-      INSERT INTO quiz_questions (key, step, title, help, options)
-      VALUES (${q.key}, ${q.step}, ${q.title}, ${q.help}, ${sql.json(q.options)})
+      INSERT INTO quiz_questions
+        (key, step, title, help, type, dimension, weight, max_select, options, is_active)
+      VALUES
+        (${q.key}, ${q.step}, ${q.title}, ${q.help}, ${q.type}, ${q.dimension},
+         ${q.weight}, ${q.max_select}, ${sql.json(q.options)}, ${q.is_active ?? true})
     `;
   }
   console.log(`[ok] ${quizQuestions.length} pertanyaan kuesioner dimasukkan.`);
 
-  // 5) Verifikasi
+  // 5) Contoh riwayat kuesioner (DATA DUMMY) agar dashboard tidak kosong.
+  const demoUser = users.find((user) => user.email === "user@skinmatch.demo");
+  if (demoUser) {
+    const samples = [
+      {
+        answers: {
+          skin_type: "oily",
+          concerns: ["acne", "oiliness"],
+          need: "acne_care",
+          texture_pref: "gel",
+        },
+        skin_type: "oily",
+        concerns: ["acne", "oiliness"],
+        texture_pref: "gel",
+        ageDays: 1,
+        productIds: [5, 7, 9],
+      },
+      {
+        answers: {
+          skin_type: "combination",
+          concerns: ["dullness", "dark_spots"],
+          need: "brightening",
+          texture_pref: "light",
+        },
+        skin_type: "combination",
+        concerns: ["dullness", "dark_spots"],
+        texture_pref: "light",
+        ageDays: 4,
+        productIds: [3, 11, 1],
+      },
+      {
+        answers: {
+          skin_type: "sensitive",
+          concerns: ["redness", "dryness"],
+          need: "soothing",
+          texture_pref: "gel",
+        },
+        skin_type: "sensitive",
+        concerns: ["redness", "dryness"],
+        texture_pref: "gel",
+        ageDays: 9,
+        productIds: [9, 10, 11],
+      },
+    ];
+
+    for (const sample of samples) {
+      const inserted = await sql`
+        INSERT INTO assessments
+          (user_id, answers, skin_type, concerns, texture_pref, result_mode, created_at)
+        VALUES
+          (${demoUser.id}, ${sql.json(sample.answers)}, ${sample.skin_type}, ${sample.concerns},
+           ${sample.texture_pref}, 'rule_match', now() - (${sample.ageDays} || ' days')::interval)
+        RETURNING id
+      `;
+      const assessmentId = inserted[0].id;
+      for (const [index, productId] of sample.productIds.entries()) {
+        await sql`
+          INSERT INTO recommendations (assessment_id, product_id, score, rank, reasons)
+          VALUES (${assessmentId}, ${productId}, ${0.9 - index * 0.1}, ${index + 1},
+                  ${["Sesuai profil kulit dan kebutuhan", "Banyak dipilih pengguna Emina"]})
+        `;
+      }
+    }
+    console.log("[ok] 3 contoh riwayat kuesioner dummy dimasukkan.");
+  }
+
+  // 6) Verifikasi
   const [{ products: productCount }] = await sql`SELECT COUNT(*)::int AS products FROM products`;
   const [{ users: userCount }] = await sql`SELECT COUNT(*)::int AS users FROM users`;
   const [{ quiz: quizCount }] = await sql`SELECT COUNT(*)::int AS quiz FROM quiz_questions`;
+  const [{ assessments: assessmentCount }] = await sql`
+    SELECT COUNT(*)::int AS assessments FROM assessments
+  `;
   const tables = await sql`
     SELECT table_name FROM information_schema.tables
     WHERE table_schema = 'public' ORDER BY table_name
   `;
   console.log("[verifikasi] tabel :", tables.map((t) => t.table_name).join(", "));
   console.log(
-    `[verifikasi] produk : ${productCount}, pengguna : ${userCount}, pertanyaan kuesioner : ${quizCount}`,
+    `[verifikasi] produk : ${productCount}, pengguna : ${userCount}, pertanyaan : ${quizCount}, kuesioner : ${assessmentCount}`,
   );
 }
 

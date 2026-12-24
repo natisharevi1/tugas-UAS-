@@ -1,6 +1,7 @@
 import type {
   Category,
   Concern,
+  Need,
   Sensitivity,
   SkinType,
   Texture,
@@ -23,37 +24,40 @@ export type Product = {
   category: Category;
   price: number;
   description: string;
+  benefits: string[];
   skin_types: SkinType[];
   concerns: Concern[];
+  needs: Need[];
   ingredients: string[];
   texture: Texture;
   fragrance_free: boolean;
   alcohol_free: boolean;
   popularity: number;
+  image_url: string;
   is_active: boolean;
   created_at?: string;
   updated_at?: string;
 };
 
-/** Jawaban kuesioner yang sudah tervalidasi. */
-export type QuizAnswers = {
-  skin_type: SkinType;
+export type AnswerValue = string | string[] | null;
+export type AnswerMap = Record<string, AnswerValue>;
+
+/** Profil yang diturunkan dari jawaban kuesioner dinamis. */
+export type SkinProfile = {
+  skin_type: SkinType | null;
   concerns: Concern[];
-  sensitivity: Sensitivity;
-  budget_max: number | null;
-  texture_pref: TexturePref;
-  prefer_fragrance_free: boolean;
-  had_irritation: boolean;
+  need: Need | null;
+  texture_pref: TexturePref | null;
+  sensitivity: Sensitivity | null;
 };
 
-export type RecommendationMode = "cosine" | "popular_fallback" | "no_candidate";
+export type RecommendationMode = "rule_match" | "popular_fallback" | "no_candidate";
 
 export type RecommendedItem = {
   rank: number;
   product: Product;
-  /** 0..1 hasil cosine similarity; null untuk mode popular_fallback */
+  /** Skor 0..1 (hasil aturan berbobot); null untuk fallback populer. */
   score: number | null;
-  /** 0..100; null untuk mode popular_fallback */
   matchPercent: number | null;
   reasons: string[];
 };
@@ -68,13 +72,8 @@ export type RecommendationResult = {
 export type AssessmentDetail = {
   id: number;
   user_id: number;
-  skin_type: SkinType;
-  concerns: Concern[];
-  sensitivity: Sensitivity;
-  budget_max: number | null;
-  texture_pref: TexturePref;
-  prefer_fragrance_free: boolean;
-  had_irritation: boolean;
+  answers: AnswerMap;
+  profile: SkinProfile;
   result_mode: RecommendationMode;
   created_at: string;
 };
@@ -85,17 +84,15 @@ export type AssessmentItem = {
   matchPercent: number | null;
   reasons: string[];
   product: Product;
-  feedbackRating: number | null;
 };
 
 export type AssessmentSummary = {
   id: number;
-  skin_type: SkinType;
-  concerns: Concern[];
+  answers: AnswerMap;
+  profile: SkinProfile;
   result_mode: RecommendationMode;
   created_at: string;
   item_count: number;
-  rating_count: number;
   top_product_name: string | null;
-  top_product_brand: string | null;
+  top_product_image: string | null;
 };

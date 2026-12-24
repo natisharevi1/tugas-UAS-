@@ -1,17 +1,21 @@
 // ============================================================================
 // EVALUASI OFFLINE MESIN REKOMENDASI (npm run eval)
-// Membandingkan model cosine similarity vs baseline "filter lalu populer".
-// Data uji: data/eval_profiles.json (60 profil dummy + label relevan dummy).
-// Label relevan = produk yang lolos filter wajib DAN menargetkan >= 1 keluhan
-// yang dipilih profil (lihat docs/DESIGN.md §8.5).
-// Skrip ini memakai fungsi `recommend` yang SAMA dengan API (src/lib/recommender.ts).
+// Membandingkan aturan berbobot (rule-based) vs baseline "filter lalu populer".
+//
+// Data uji dibuat otomatis dari katalog & pertanyaan kuesioner saat ini:
+// setiap kombinasi jenis kulit × kebutuhan utama menjadi satu profil dummy.
+// Label relevan = produk yang cocok untuk jenis kulit DAN kebutuhan tersebut.
+//
+// Skrip ini memakai fungsi `recommend` yang SAMA dengan API (src/lib/recommender.ts),
+// jadi hasilnya mencerminkan perilaku aplikasi, bukan salinan logika.
 // ============================================================================
 
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { deriveProfile, type QuizQuestion } from "../src/lib/quiz-config";
 import { passesHardFilter, recommend } from "../src/lib/recommender";
-import type { Product, QuizAnswers } from "../src/lib/types";
+import type { AnswerMap, Product } from "../src/lib/types";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, "..");
@@ -19,8 +23,8 @@ const root = path.resolve(__dirname, "..");
 type EvalProfile = {
   id: string;
   label: string;
-  quiz: QuizAnswers;
-  relevant_product_ids: number[];
+  answers: AnswerMap;
+  relevant_ids: number[];
 };
 
 type Metrics = { precision: number; recall: number };
@@ -35,9 +39,9 @@ function evaluateTop3(topIds: number[], relevantIds: number[]): Metrics {
 }
 
 /** Baseline non-AI: filter wajib yang sama, lalu urutkan berdasarkan popularitas. */
-function baselineTop3(products: Product[], quiz: QuizAnswers): number[] {
+function baselineTop3(products: Product[], profile: ReturnType<typeof deriveProfile>): number[] {
   return products
-    .filter((product) => passesHardFilter(product, quiz))
+    .filter((product) => passesHardFilter(product, profile))
     .sort((a, b) => b.popularity - a.popularity || a.id - b.id)
     .slice(0, 3)
     .map((product) => product.id);
@@ -51,15 +55,50 @@ function average(values: number[]): number {
 async function main() {
   const rawProducts = JSON.parse(
     await readFile(path.join(root, "data", "products.json"), "utf8"),
-  ) as Omit<Product, "is_active">[];
-  const products: Product[] = rawProducts.map((product) => ({ ...product, is_active: true }));
+  ) as Product[];
+  const products: Product[] = rawProducts.map((product) => ({
+    ...product,
+    is_active: product.is_active ?? true,
+  }));
 
-  const profiles = JSON.parse(
-    await readFile(path.join(root, "data", "eval_profiles.json"), "utf8"),
-  ) as EvalProfile[];
+  const questions = JSON.parse(
+    await readFile(path.join(root, "data", "quiz-questions.json"), "utf8"),
+  ) as QuizQuestion[];
 
-  if (profiles.length !== 60) {
-    console.warn(`[peringatan] jumlah profil = ${profiles.length}, rencana 60.`);
+  const skinValues = questions
+    .filter((question) => question.is_active && question.dimension === "skin_type")
+    .flatMap((question) => question.options.map((option) => option.value));
+  const needValues = questions
+    .filter((question) => question.is_active && question.dimension === "need")
+    .flatMap((question) => question.options.map((option) => option.value));
+
+  if (skinValues.length === 0 || needValues.length === 0) {
+    throw new Error("Pertanyaan jenis kulit / kebutuhan tidak ditemukan di data kuesioner.");
+  }
+
+  // Susun profil dummy: setiap pasangan jenis kulit × kebutuhan utama.
+  const profiles: EvalProfile[] = [];
+  for (const skin of skinValues) {
+    for (const need of needValues) {
+      const answers: AnswerMap = {
+        skin_type: skin,
+        concerns: [],
+        need,
+        texture_pref: "any",
+      };
+      const relevant = products.filter(
+        (product) =>
+          product.is_active &&
+          product.skin_types.includes(skin as Product["skin_types"][number]) &&
+          product.needs.includes(need as Product["needs"][number]),
+      );
+      profiles.push({
+        id: `${skin}-${need}`,
+        label: `Kulit ${skin}, kebutuhan ${need}`,
+        answers,
+        relevant_ids: relevant.map((product) => product.id),
+      });
+    }
   }
 
   const rows: {
@@ -76,29 +115,45 @@ async function main() {
   let fallbackCount = 0;
   let totalItems = 0;
   let totalItemsPassing = 0;
+  let deterministic = true;
+  let skipped = 0;
 
   for (const profile of profiles) {
-    const result = recommend(products, profile.quiz, 3);
+    // Kombinasi yang tidak punya produk relevan di katalog tidak bisa dinilai;
+    // lewati dan laporkan jumlahnya secara jujur.
+    if (profile.relevant_ids.length === 0) {
+      skipped += 1;
+      continue;
+    }
+
+    const profileData = deriveProfile(profile.answers, questions);
+    const result = recommend(products, profile.answers, questions, 3);
     if (result.mode === "popular_fallback") fallbackCount += 1;
 
+    // Uji determinisme: jawaban yang sama harus menghasilkan urutan yang sama.
+    const repeat = recommend(products, profile.answers, questions, 3);
+    const resultIds = result.items.map((item) => item.product.id).join(",");
+    const repeatIds = repeat.items.map((item) => item.product.id).join(",");
+    if (resultIds !== repeatIds) deterministic = false;
+
     const modelTop = result.items.map((item) => item.product.id);
-    const baseTop = baselineTop3(products, profile.quiz);
+    const baseTop = baselineTop3(products, profileData);
 
     // Cek independen: semua produk yang dikembalikan model harus lolos filter wajib.
     for (const item of result.items) {
       totalItems += 1;
-      if (passesHardFilter(item.product, profile.quiz)) totalItemsPassing += 1;
+      if (passesHardFilter(item.product, profileData)) totalItemsPassing += 1;
     }
 
     rows.push({
       id: profile.id,
-      skin: profile.quiz.skin_type,
+      skin: profile.answers.skin_type as string,
       mode: result.mode,
       modelTop,
       baseTop,
-      model: evaluateTop3(modelTop, profile.relevant_product_ids),
-      base: evaluateTop3(baseTop, profile.relevant_product_ids),
-      hardFilterPass: result.items.every((item) => passesHardFilter(item.product, profile.quiz)),
+      model: evaluateTop3(modelTop, profile.relevant_ids),
+      base: evaluateTop3(baseTop, profile.relevant_ids),
+      hardFilterPass: result.items.every((item) => passesHardFilter(item.product, profileData)),
     });
   }
 
@@ -112,21 +167,25 @@ async function main() {
   const fmt = (value: number) => value.toFixed(3);
 
   console.log("================================================================");
-  console.log(" EVALUASI SKINMATCH — MODEL COSINE VS BASELINE POPULARITAS");
+  console.log(" EVALUASI SKINMATCH — ATURAN BERBOBOT VS BASELINE POPULARITAS");
   console.log("================================================================");
-  console.log(`Jumlah profil uji     : ${profiles.length} (data dummy)`);
+  console.log(`Jumlah profil uji     : ${profiles.length} (data dummy kombinasi kuesioner)`);
   console.log(`Jumlah produk katalog : ${products.length} (data dummy)`);
+  console.log(
+    `Profil dinilai         : ${profiles.length - skipped} (${skipped} kombinasi dilewati karena tidak ada produk relevan)`,
+  );
   console.log("");
 
   console.log("--- Ringkasan keseluruhan ---");
   console.log(
-    `Model (cosine)      precision@3 = ${fmt(modelPrecision)}   recall@3 = ${fmt(modelRecall)}   hard-filter pass = ${hardFilterRate.toFixed(1)}%`,
+    `Model (rule-based)  precision@3 = ${fmt(modelPrecision)}   recall@3 = ${fmt(modelRecall)}   hard-filter pass = ${hardFilterRate.toFixed(1)}%`,
   );
   console.log(
     `Baseline (populer)  precision@3 = ${fmt(basePrecision)}   recall@3 = ${fmt(baseRecall)}`,
   );
-  console.log(`Fallback (popular_fallback): ${fallbackCount} dari ${profiles.length} profil`);
+  console.log(`Fallback (popular_fallback): ${fallbackCount} dari ${rows.length} profil`);
   console.log(`Semua item lolos hard filter di tiap profil: ${allRowsPass ? "YA" : "TIDAK"}`);
+  console.log(`Hasil deterministik (dua kali jalan sama): ${deterministic ? "YA" : "TIDAK"}`);
   console.log("");
 
   // Ringkasan per jenis kulit
@@ -144,17 +203,21 @@ async function main() {
   // Pemeriksaan target (dilaporkan apa adanya, tidak mengubah angka)
   const targetMet = modelPrecision >= 0.8;
   const beatsBaseline = modelPrecision > basePrecision;
-  console.log("--- Pemeriksaan target (rencana di DESIGN §8.5) ---");
-  console.log(`Target precision@3 >= 0.80 : ${fmt(modelPrecision)} -> ${targetMet ? "TERCAPAI" : "BELUM TERCAPAI"}`);
-  console.log(`Model > baseline           : ${fmt(modelPrecision)} vs ${fmt(basePrecision)} -> ${beatsBaseline ? "YA" : "TIDAK"}`);
+  console.log("--- Pemeriksaan target ---");
+  console.log(
+    `Target precision@3 >= 0.80 : ${fmt(modelPrecision)} -> ${targetMet ? "TERCAPAI" : "BELUM TERCAPAI"}`,
+  );
+  console.log(
+    `Model > baseline           : ${fmt(modelPrecision)} vs ${fmt(basePrecision)} -> ${beatsBaseline ? "YA" : "TIDAK"}`,
+  );
   console.log("");
 
   // Detail per profil
   console.log("--- Detail per profil ---");
-  console.log("id    kulit         mode               top3 model      P@3   top3 baseline   P@3");
+  console.log("id                    mode               top3 model      P@3   top3 baseline   P@3");
   for (const row of rows) {
     console.log(
-      `${row.id.padEnd(5)} ${row.skin.padEnd(13)} ${row.mode.padEnd(18)} ${JSON.stringify(row.modelTop).padEnd(15)} ${fmt(row.model.precision)} ${JSON.stringify(row.baseTop).padEnd(15)} ${fmt(row.base.precision)}`,
+      `${row.id.padEnd(21)} ${row.mode.padEnd(18)} ${JSON.stringify(row.modelTop).padEnd(15)} ${fmt(row.model.precision)} ${JSON.stringify(row.baseTop).padEnd(15)} ${fmt(row.base.precision)}`,
     );
   }
 
@@ -162,8 +225,8 @@ async function main() {
   console.log("Catatan: label relevan dibuat dari atribut produk dummy yang sama (ground truth dummy),");
   console.log("sehingga evaluasi ini mengukur konsistensi internal sistem, bukan kepuasan pengguna nyata.");
 
-  if (!allRowsPass) {
-    console.error("[GAGAL] Ada produk rekomendasi yang tidak lolos filter wajib.");
+  if (!allRowsPass || !deterministic) {
+    console.error("[GAGAL] Ada item yang tidak lolos filter wajib atau hasil tidak deterministik.");
     process.exitCode = 1;
   }
 }

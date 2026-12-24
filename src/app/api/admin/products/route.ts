@@ -26,12 +26,13 @@ export async function POST(request: NextRequest) {
 
     const rows = await sql<Product[]>`
       INSERT INTO products
-        (name, brand, category, price, description, skin_types, concerns, ingredients,
-         texture, fragrance_free, alcohol_free, popularity, is_active)
+        (name, brand, category, price, description, benefits, skin_types, concerns, needs,
+         ingredients, texture, fragrance_free, alcohol_free, popularity, image_url, is_active)
       VALUES
         (${input.name}, ${input.brand}, ${input.category}, ${input.price}, ${input.description},
-         ${input.skin_types}, ${input.concerns}, ${input.ingredients}, ${input.texture},
-         ${input.fragrance_free}, ${input.alcohol_free}, ${input.popularity}, ${input.is_active})
+         ${input.benefits}, ${input.skin_types}, ${input.concerns}, ${input.needs},
+         ${input.ingredients}, ${input.texture}, ${input.fragrance_free}, ${input.alcohol_free},
+         ${input.popularity}, ${input.image_url}, ${input.is_active})
       RETURNING *
     `;
     return ok({ product: rows[0] }, 201);

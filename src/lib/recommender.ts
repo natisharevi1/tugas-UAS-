@@ -1,120 +1,130 @@
 // ============================================================================
 // MESIN REKOMENDASI (FITUR AI)
-// Content-based recommendation dengan cosine similarity berbobot.
-// Fungsi murni: tidak menyentuh database / jaringan, sehingga bisa dipakai
-// oleh API (src/app/api/assessments) DAN skrip evaluasi (scripts/eval-*.ts).
+// Rule-based content scoring: bobot tiap dimensi jawaban (jenis kulit, keluhan,
+// kebutuhan, tekstur) dikalikan kecocokan atribut produk. Deterministik, tanpa
+// API luar, dan memakai produk nyata dari database.
 // ============================================================================
 
 import {
-  CONCERNS,
   CONCERN_LABELS,
+  NEED_LABELS,
   SKIN_TYPE_LABELS,
-  type Concern,
+  TEXTURE_PREF_LABELS,
 } from "./labels";
-import type { Product, QuizAnswers, RecommendationResult } from "./types";
+import { deriveProfile, dimensionWeights, type QuizQuestion } from "./quiz-config";
+import type {
+  AnswerMap,
+  Product,
+  RecommendationResult,
+  SkinProfile,
+} from "./types";
 
-/** Bobot tiap dimensi vektor. Ditetapkan dari penalaran domain SEBELUM evaluasi. */
-export const WEIGHTS = {
-  concern: 3, // 8 dimensi keluhan
-  alcoholFree: 1.5, // 1 dimensi: produk bebas alkohol
-  lightTexture: 1, // 1 dimensi: produk bertekstur ringan
-} as const;
+export type RuleWeights = {
+  skin_type: number;
+  concern: number;
+  need: number;
+  texture: number;
+};
 
-/** Urutan dimensi vektor: 8 keluhan + bebas alkohol + tekstur ringan = 10 dimensi. */
-export const VECTOR_LENGTH = CONCERNS.length + 2;
+export const DEFAULT_WEIGHTS: RuleWeights = {
+  skin_type: 2,
+  concern: 3,
+  need: 3,
+  texture: 1,
+};
 
-export function needsFragranceFree(quiz: QuizAnswers): boolean {
-  return quiz.prefer_fragrance_free || quiz.sensitivity !== "low" || quiz.had_irritation;
-}
-
-export function needsAlcoholFree(quiz: QuizAnswers): boolean {
-  return quiz.sensitivity === "high" || quiz.had_irritation;
-}
-
-export function wantsLightTexture(quiz: QuizAnswers): boolean {
-  return quiz.texture_pref === "light";
+export function ruleWeights(questions: QuizQuestion[]): RuleWeights {
+  const weights = dimensionWeights(questions);
+  return {
+    skin_type: Math.max(0, weights.skin_type),
+    concern: Math.max(0, weights.concern),
+    need: Math.max(0, weights.need),
+    texture: Math.max(0, weights.texture),
+  };
 }
 
 /**
- * Filter wajib (aturan aman): produk harus aktif, harganya <= budget,
- * jenis kulitnya cocok, dan bebas parfum bila pengguna membutuhkannya.
+ * Filter wajib: produk aktif dan (bila jenis kulit diketahui) cocok untuk jenis
+ * kulit tersebut. Filter lain dipakai sebagai skor agar rekomendasi tidak kosong.
  */
-export function passesHardFilter(product: Product, quiz: QuizAnswers): boolean {
+export function passesHardFilter(product: Product, profile: SkinProfile): boolean {
   if (!product.is_active) return false;
-  if (quiz.budget_max !== null && product.price > quiz.budget_max) return false;
-  if (!product.skin_types.includes(quiz.skin_type)) return false;
-  if (needsFragranceFree(quiz) && !product.fragrance_free) return false;
+  if (profile.skin_type && !product.skin_types.includes(profile.skin_type)) return false;
   return true;
 }
 
-/** Vektor preferensi pengguna (10 angka 0/1). */
-export function buildUserVector(quiz: QuizAnswers): number[] {
-  const vector = new Array<number>(VECTOR_LENGTH).fill(0);
-  CONCERNS.forEach((concern, index) => {
-    if (quiz.concerns.includes(concern)) vector[index] = 1;
-  });
-  vector[CONCERNS.length] = needsAlcoholFree(quiz) ? 1 : 0;
-  vector[CONCERNS.length + 1] = wantsLightTexture(quiz) ? 1 : 0;
-  return vector;
+export function maxPossibleScore(profile: SkinProfile, weights: RuleWeights): number {
+  const concerns = Math.min(profile.concerns.length, 3);
+  return (
+    (profile.skin_type ? weights.skin_type : 0) +
+    concerns * weights.concern +
+    (profile.need ? weights.need : 0) +
+    (profile.texture_pref && profile.texture_pref !== "any" ? weights.texture : 0) +
+    0.5
+  );
 }
 
-/** Vektor atribut produk (10 angka 0/1). */
-export function buildProductVector(product: Product): number[] {
-  const vector = new Array<number>(VECTOR_LENGTH).fill(0);
-  CONCERNS.forEach((concern, index) => {
-    if (product.concerns.includes(concern)) vector[index] = 1;
-  });
-  vector[CONCERNS.length] = product.alcohol_free ? 1 : 0;
-  vector[CONCERNS.length + 1] = product.texture === "light" ? 1 : 0;
-  return vector;
-}
+/** Skor mentah 0..maxPossibleScore, dihitung dari atribut nyata produk. */
+export function rawScore(product: Product, profile: SkinProfile, weights: RuleWeights): number {
+  let score = 0;
 
-function weightAt(index: number): number {
-  if (index < CONCERNS.length) return WEIGHTS.concern;
-  if (index === CONCERNS.length) return WEIGHTS.alcoholFree;
-  return WEIGHTS.lightTexture;
-}
-
-/**
- * Cosine similarity berbobot:
- *   cos(U,P) = Σ(w·U·P) / ( √(Σ(w·U²)) × √(Σ(w·P²)) )
- * Hasil selalu di rentang 0..1 karena semua nilai vektor 0/1 dan bobot positif.
- */
-export function weightedCosine(userVector: number[], productVector: number[]): number {
-  let dot = 0;
-  let normUser = 0;
-  let normProduct = 0;
-  for (let i = 0; i < VECTOR_LENGTH; i++) {
-    const weight = weightAt(i);
-    const u = userVector[i] ?? 0;
-    const p = productVector[i] ?? 0;
-    dot += weight * u * p;
-    normUser += weight * u * u;
-    normProduct += weight * p * p;
+  if (profile.skin_type && product.skin_types.includes(profile.skin_type)) {
+    score += weights.skin_type;
   }
-  if (normUser === 0 || normProduct === 0) return 0;
-  return dot / (Math.sqrt(normUser) * Math.sqrt(normProduct));
+
+  for (const concern of profile.concerns.slice(0, 3)) {
+    if (product.concerns.includes(concern)) score += weights.concern;
+  }
+
+  if (profile.need && product.needs.includes(profile.need)) {
+    score += weights.need;
+  }
+
+  if (
+    profile.texture_pref &&
+    profile.texture_pref !== "any" &&
+    product.texture === profile.texture_pref
+  ) {
+    score += weights.texture;
+  }
+
+  // Bonus kecil untuk kulit sensitif: produk bebas parfum lebih aman.
+  if (profile.sensitivity === "high" && product.fragrance_free) score += 0.5;
+
+  return score;
 }
 
 /** Alasan kecocokan yang disusun dari atribut nyata produk (maksimal 4). */
-export function buildReasons(product: Product, quiz: QuizAnswers): string[] {
+export function buildReasons(product: Product, profile: SkinProfile): string[] {
   const reasons: string[] = [];
 
-  reasons.push(`Cocok untuk kulit ${SKIN_TYPE_LABELS[quiz.skin_type].toLowerCase()}`);
+  if (profile.skin_type && product.skin_types.includes(profile.skin_type)) {
+    reasons.push(`Cocok untuk kulit ${SKIN_TYPE_LABELS[profile.skin_type].toLowerCase()}`);
+  }
 
-  const matchedConcerns = quiz.concerns.filter((c) => product.concerns.includes(c));
-  matchedConcerns.slice(0, 2).forEach((concern: Concern) => {
+  const matched = profile.concerns.filter((concern) => product.concerns.includes(concern));
+  matched.slice(0, 2).forEach((concern) => {
     reasons.push(`Membantu mengatasi ${CONCERN_LABELS[concern].toLowerCase()}`);
   });
 
-  if (product.fragrance_free && needsFragranceFree(quiz)) {
-    reasons.push("Bebas parfum, sesuai kebutuhan kulit Anda");
+  if (profile.need && product.needs.includes(profile.need)) {
+    reasons.push(`Sesuai kebutuhan: ${NEED_LABELS[profile.need].toLowerCase()}`);
   }
-  if (product.alcohol_free && needsAlcoholFree(quiz)) {
-    reasons.push("Bebas alkohol");
+
+  if (
+    profile.texture_pref &&
+    profile.texture_pref !== "any" &&
+    product.texture === profile.texture_pref
+  ) {
+    reasons.push(`Tekstur ${TEXTURE_PREF_LABELS[profile.texture_pref].toLowerCase()} sesuai preferensi`);
   }
-  if (product.texture === "light" && wantsLightTexture(quiz)) {
-    reasons.push("Bertekstur ringan");
+
+  if (profile.sensitivity === "high" && product.fragrance_free) {
+    reasons.push("Bebas parfum untuk kulit sensitif");
+  }
+
+  if (reasons.length === 0) {
+    reasons.push("Produk aktif yang tersedia di katalog Emina");
   }
 
   return reasons.slice(0, 4);
@@ -122,36 +132,42 @@ export function buildReasons(product: Product, quiz: QuizAnswers): string[] {
 
 /**
  * Fungsi utama: pilih maksimal `limit` produk untuk jawaban kuesioner.
- * 1) filter wajib -> 2) cosine similarity -> 3) urutkan -> 4) ambil teratas.
+ * 1) filter wajib -> 2) skor aturan -> 3) urutkan -> 4) ambil teratas.
  * Fallback jujur:
- *  - tidak ada kandidat  -> mode "no_candidate"
- *  - semua skor 0        -> mode "popular_fallback" (urut popularitas, skor null)
+ *  - tidak ada produk aktif sama sekali -> mode "no_candidate"
+ *  - tidak ada skor > 0 -> mode "popular_fallback" (urut popularitas)
  */
 export function recommend(
   products: Product[],
-  quiz: QuizAnswers,
+  answers: AnswerMap,
+  questions: QuizQuestion[],
   limit = 3,
 ): RecommendationResult {
-  const candidates = products.filter((product) => passesHardFilter(product, quiz));
+  const profile = deriveProfile(answers, questions);
+  const weights = ruleWeights(questions);
 
-  if (candidates.length === 0) {
+  const active = products.filter((product) => product.is_active);
+  if (active.length === 0) {
     return {
       mode: "no_candidate",
       items: [],
       message:
-        "Belum ada produk aktif yang cocok dengan jenis kulit, budget, dan preferensi Anda. Coba naikkan budget atau ubah jawaban kuesioner.",
+        "Belum ada produk aktif di katalog. Silakan hubungi admin untuk menambahkan produk.",
     };
   }
 
-  const userVector = buildUserVector(quiz);
-  const scored = candidates.map((product) => ({
+  // Tahap 1: filter jenis kulit. Bila hasilnya kosong, jangan biarkan pengguna
+  // tanpa rekomendasi: gunakan seluruh produk aktif pada tahap fallback.
+  const strict = active.filter((product) => passesHardFilter(product, profile));
+  const candidates = strict.length > 0 ? strict : active;
+
+  const scores = candidates.map((product) => ({
     product,
-    score: weightedCosine(userVector, buildProductVector(product)),
+    raw: rawScore(product, profile, weights),
   }));
+  const best = Math.max(...scores.map((entry) => entry.raw));
 
-  const bestScore = Math.max(...scored.map((entry) => entry.score));
-
-  if (bestScore <= 0) {
+  if (best <= 0) {
     const topByPopularity = [...candidates]
       .sort((a, b) => b.popularity - a.popularity || a.id - b.id)
       .slice(0, limit);
@@ -163,30 +179,29 @@ export function recommend(
         product,
         score: null,
         matchPercent: null,
-        reasons: buildReasons(product, quiz),
+        reasons: buildReasons(product, profile),
       })),
       message:
-        "Tidak ditemukan produk yang secara spesifik menangani keluhan pilihan Anda. Berikut produk yang cocok untuk jenis kulit dan budget Anda.",
+        "Belum ada produk yang sangat spesifik untuk jawabanmu. Berikut produk Emina yang paling banyak dipilih pengguna.",
     };
   }
 
-  const top = scored
-    .sort(
-      (a, b) =>
-        b.score - a.score ||
-        b.product.popularity - a.product.popularity ||
-        a.product.id - b.product.id,
-    )
+  const maxScore = Math.max(1, maxPossibleScore(profile, weights));
+  const top = scores
+    .sort((a, b) => b.raw - a.raw || b.product.popularity - a.product.popularity || a.product.id - b.product.id)
     .slice(0, limit);
 
   return {
-    mode: "cosine",
-    items: top.map((entry, index) => ({
-      rank: index + 1,
-      product: entry.product,
-      score: Number(entry.score.toFixed(4)),
-      matchPercent: Math.round(entry.score * 100),
-      reasons: buildReasons(entry.product, quiz),
-    })),
+    mode: "rule_match",
+    items: top.map((entry, index) => {
+      const score = Math.min(1, entry.raw / maxScore);
+      return {
+        rank: index + 1,
+        product: entry.product,
+        score: Number(score.toFixed(4)),
+        matchPercent: Math.round(score * 100),
+        reasons: buildReasons(entry.product, profile),
+      };
+    }),
   };
 }

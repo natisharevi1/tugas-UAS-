@@ -1,4 +1,4 @@
--- Skema database SkinMatch L'Oréal (PostgreSQL)
+-- Skema database SkinMatch × Emina (PostgreSQL)
 -- Dijalankan oleh scripts/init-db.mjs. Skrip ini MENGHAPUS lalu membuat ulang tabel.
 
 DROP TABLE IF EXISTS feedback CASCADE;
@@ -22,17 +22,20 @@ CREATE TABLE users (
 CREATE TABLE products (
   id             SERIAL PRIMARY KEY,
   name           TEXT NOT NULL,
-  brand          TEXT NOT NULL,
+  brand          TEXT NOT NULL DEFAULT 'Emina',
   category       TEXT NOT NULL CHECK (category IN ('cleanser', 'toner', 'serum', 'moisturizer', 'sunscreen', 'treatment')),
-  price          INTEGER NOT NULL CHECK (price > 0),
+  price          INTEGER NOT NULL CHECK (price >= 0),
   description    TEXT NOT NULL,
+  benefits       TEXT[] NOT NULL DEFAULT '{}',
   skin_types     TEXT[] NOT NULL,
   concerns       TEXT[] NOT NULL DEFAULT '{}',
+  needs          TEXT[] NOT NULL DEFAULT '{}',
   ingredients    TEXT[] NOT NULL DEFAULT '{}',
-  texture        TEXT NOT NULL CHECK (texture IN ('light', 'rich')),
+  texture        TEXT NOT NULL CHECK (texture IN ('light', 'gel', 'cream', 'rich')),
   fragrance_free BOOLEAN NOT NULL DEFAULT false,
   alcohol_free   BOOLEAN NOT NULL DEFAULT false,
   popularity     INTEGER NOT NULL DEFAULT 0 CHECK (popularity >= 0),
+  image_url      TEXT NOT NULL DEFAULT '',
   is_active      BOOLEAN NOT NULL DEFAULT true,
   created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at     TIMESTAMPTZ NOT NULL DEFAULT now()
@@ -40,15 +43,20 @@ CREATE TABLE products (
 
 CREATE INDEX idx_products_active ON products (is_active);
 
--- ------------------------------------------------------------------ teks kuesioner
--- Hanya teks/pertanyaan/pilihan yang bisa diubah admin. Kolom key dan value pilihan
--- TIDAK boleh berubah karena dipakai oleh validasi server dan perhitungan AI.
+-- ------------------------------------------------------------------ pertanyaan kuesioner
+-- Pertanyaan dan pilihan dikelola admin. `dimension` menentukan cara jawaban
+-- dipakai oleh mesin rekomendasi. `options` berisi array {value,label,hint}.
 CREATE TABLE quiz_questions (
   key         TEXT PRIMARY KEY,
-  step        INTEGER NOT NULL UNIQUE,
+  step        INTEGER NOT NULL,
   title       TEXT NOT NULL,
   help        TEXT NOT NULL DEFAULT '',
+  type        TEXT NOT NULL DEFAULT 'single' CHECK (type IN ('single', 'multi')),
+  dimension   TEXT NOT NULL DEFAULT 'info' CHECK (dimension IN ('skin_type', 'concern', 'need', 'texture', 'info')),
+  weight      INTEGER NOT NULL DEFAULT 1 CHECK (weight >= 0),
+  max_select  INTEGER NOT NULL DEFAULT 1 CHECK (max_select >= 1),
   options     JSONB NOT NULL,
+  is_active   BOOLEAN NOT NULL DEFAULT true,
   updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
@@ -56,14 +64,16 @@ CREATE TABLE quiz_questions (
 CREATE TABLE assessments (
   id                     SERIAL PRIMARY KEY,
   user_id                INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-  skin_type              TEXT NOT NULL CHECK (skin_type IN ('normal', 'dry', 'oily', 'combination', 'sensitive')),
-  concerns               TEXT[] NOT NULL,
-  sensitivity            TEXT NOT NULL CHECK (sensitivity IN ('low', 'medium', 'high')),
+  answers                JSONB NOT NULL DEFAULT '{}'::jsonb,
+  -- Kolom lama dipertahankan agar data/riwayat lama tetap bisa ditampilkan.
+  skin_type              TEXT NULL,
+  concerns               TEXT[] NOT NULL DEFAULT '{}',
+  sensitivity            TEXT NULL,
   budget_max             INTEGER NULL,
-  texture_pref           TEXT NOT NULL CHECK (texture_pref IN ('light', 'rich', 'any')),
-  prefer_fragrance_free  BOOLEAN NOT NULL,
-  had_irritation         BOOLEAN NOT NULL,
-  result_mode            TEXT NOT NULL CHECK (result_mode IN ('cosine', 'popular_fallback', 'no_candidate')),
+  texture_pref           TEXT NULL,
+  prefer_fragrance_free  BOOLEAN NOT NULL DEFAULT false,
+  had_irritation         BOOLEAN NOT NULL DEFAULT false,
+  result_mode            TEXT NOT NULL CHECK (result_mode IN ('rule_match', 'cosine', 'popular_fallback', 'no_candidate')),
   created_at             TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
@@ -83,7 +93,7 @@ CREATE TABLE recommendations (
 
 CREATE INDEX idx_recommendations_product ON recommendations (product_id);
 
--- ------------------------------------------------------------------ rating pengguna
+-- ------------------------------------------------------------------ rating pengguna (opsional)
 CREATE TABLE feedback (
   id            SERIAL PRIMARY KEY,
   assessment_id INTEGER NOT NULL REFERENCES assessments (id) ON DELETE CASCADE,

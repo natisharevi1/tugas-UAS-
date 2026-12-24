@@ -4,30 +4,28 @@ import { ApiError } from "./api";
 import {
   CATEGORIES,
   CONCERNS,
-  MAX_CONCERNS,
-  SENSITIVITIES,
+  NEEDS,
   SKIN_TYPES,
-  TEXTURE_PREFS,
   TEXTURES,
   type Category,
   type Concern,
-  type Sensitivity,
+  type Need,
   type SkinType,
   type Texture,
-  type TexturePref,
 } from "./labels";
-import type { QuizAnswers } from "./types";
 import {
-  DEFAULT_QUIZ_QUESTIONS,
-  QUIZ_KEYS,
-  withDefaults,
-  type QuizKey,
+  QUIZ_DIMENSIONS,
+  allowedValues,
+  answerValues,
+  normalizeQuestions,
+  type QuizDimension,
   type QuizOption,
   type QuizQuestion,
 } from "./quiz-config";
+import type { AnswerMap } from "./types";
 
-const BUDGET_VALUES = [150000, 300000, 500000];
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const KEY_PATTERN = /^[a-z][a-z0-9_]{1,39}$/;
 
 function asObject(body: unknown): Record<string, unknown> {
   if (typeof body !== "object" || body === null || Array.isArray(body)) {
@@ -44,6 +42,13 @@ function text(value: unknown, label: string, min: number, max: number): string {
   }
   if (trimmed.length > max) throw new ApiError(422, `${label} maksimal ${max} karakter.`);
   return trimmed;
+}
+
+function optionalText(value: unknown, label: string, max: number): string {
+  if (value === undefined || value === null) return "";
+  if (typeof value !== "string") throw new ApiError(422, `${label} tidak valid.`);
+  if (value.trim().length > max) throw new ApiError(422, `${label} maksimal ${max} karakter.`);
+  return value.trim();
 }
 
 function boolean(value: unknown, label: string): boolean {
@@ -88,6 +93,23 @@ function listOf<T extends string>(
   return result;
 }
 
+function stringList(value: unknown, label: string, min: number, max: number, maxLength: number): string[] {
+  if (value === undefined) return [];
+  if (!Array.isArray(value)) throw new ApiError(422, `${label} harus berupa daftar.`);
+  const result: string[] = [];
+  for (const item of value) {
+    if (typeof item !== "string") throw new ApiError(422, `${label} berisi nilai yang tidak valid.`);
+    const trimmed = item.trim();
+    if (trimmed.length === 0) continue;
+    if (trimmed.length < min || trimmed.length > maxLength) {
+      throw new ApiError(422, `Setiap ${label.toLowerCase()} harus ${min}–${maxLength} karakter.`);
+    }
+    if (!result.includes(trimmed)) result.push(trimmed);
+  }
+  if (result.length > max) throw new ApiError(422, `${label} maksimal ${max} item.`);
+  return result;
+}
+
 // ---------------------------------------------------------------- auth
 
 export type RegisterInput = { name: string; email: string; password: string };
@@ -115,37 +137,53 @@ export function validateLogin(body: unknown): LoginInput {
   return { email, password: data.password };
 }
 
-// ---------------------------------------------------------------- kuesioner
+// ---------------------------------------------------------------- jawaban kuesioner
 
-export function validateQuiz(body: unknown): QuizAnswers {
+/** Validasi jawaban terhadap pertanyaan aktif yang tersimpan di database. */
+export function validateQuizAnswers(body: unknown, questions: QuizQuestion[]): AnswerMap {
   const data = asObject(body);
-
-  const skin_type = oneOf<SkinType>(data.skin_type, "Jenis kulit", SKIN_TYPES);
-  const concerns = listOf<Concern>(data.concerns, "Keluhan", CONCERNS, 1, MAX_CONCERNS);
-  const sensitivity = oneOf<Sensitivity>(data.sensitivity, "Tingkat sensitivitas", SENSITIVITIES);
-
-  let budget_max: number | null;
-  if (data.budget_max === null) {
-    budget_max = null;
-  } else if (typeof data.budget_max === "number" && BUDGET_VALUES.includes(data.budget_max)) {
-    budget_max = data.budget_max;
-  } else {
-    throw new ApiError(422, "Pilihan budget tidak valid.");
+  const rawAnswers = data.answers;
+  if (typeof rawAnswers !== "object" || rawAnswers === null || Array.isArray(rawAnswers)) {
+    throw new ApiError(422, "Jawaban kuesioner wajib dikirim.");
+  }
+  const answers = rawAnswers as Record<string, unknown>;
+  const active = normalizeQuestions(questions.filter((question) => question.is_active));
+  if (active.length === 0) {
+    throw new ApiError(422, "Kuesioner belum memiliki pertanyaan aktif.");
   }
 
-  const texture_pref = oneOf<TexturePref>(data.texture_pref, "Preferensi tekstur", TEXTURE_PREFS);
-  const prefer_fragrance_free = boolean(data.prefer_fragrance_free, "Wajib bebas parfum");
-  const had_irritation = boolean(data.had_irritation, "Riwayat iritasi");
+  const result: AnswerMap = {};
+  for (const question of active) {
+    const values = answerValues(answers[question.key]);
+    if (values.length === 0) {
+      throw new ApiError(422, `Pertanyaan "${question.title}" belum dijawab.`);
+    }
 
-  return {
-    skin_type,
-    concerns,
-    sensitivity,
-    budget_max,
-    texture_pref,
-    prefer_fragrance_free,
-    had_irritation,
-  };
+    const validValues = question.options.map((option) => option.value);
+    for (const value of values) {
+      if (!validValues.includes(value)) {
+        throw new ApiError(422, `Jawaban untuk "${question.title}" tidak valid.`);
+      }
+    }
+
+    if (question.type === "single") {
+      if (values.length !== 1) {
+        throw new ApiError(422, `Pertanyaan "${question.title}" hanya boleh satu jawaban.`);
+      }
+      result[question.key] = values[0];
+    } else {
+      const unique = [...new Set(values)];
+      if (unique.length > Math.max(1, question.max_select)) {
+        throw new ApiError(
+          422,
+          `Pertanyaan "${question.title}" maksimal ${question.max_select} pilihan.`,
+        );
+      }
+      result[question.key] = unique;
+    }
+  }
+
+  return result;
 }
 
 // ---------------------------------------------------------------- produk
@@ -156,46 +194,48 @@ export type ProductCreateInput = {
   category: Category;
   price: number;
   description: string;
+  benefits: string[];
   skin_types: SkinType[];
   concerns: Concern[];
+  needs: Need[];
   ingredients: string[];
   texture: Texture;
   fragrance_free: boolean;
   alcohol_free: boolean;
   popularity: number;
+  image_url: string;
   is_active: boolean;
 };
 
 export type ProductUpdateInput = Partial<ProductCreateInput>;
 
-function parseIngredients(value: unknown): string[] {
-  if (!Array.isArray(value)) throw new ApiError(422, "Kandungan harus berupa daftar.");
-  const result: string[] = [];
-  for (const item of value) {
-    if (typeof item !== "string" || item.trim().length === 0 || item.trim().length > 60) {
-      throw new ApiError(422, "Setiap kandungan harus berupa teks 1–60 karakter.");
-    }
-    if (!result.includes(item.trim())) result.push(item.trim());
+function parseImageUrl(value: unknown): string {
+  const url = optionalText(value, "URL gambar", 500);
+  if (url.length === 0) return "";
+  if (!/^(https?:\/\/|\/)/.test(url)) {
+    throw new ApiError(422, "URL gambar harus diawali http(s):// atau /.");
   }
-  if (result.length > 20) throw new ApiError(422, "Kandungan maksimal 20 item.");
-  return result;
+  return url;
 }
 
 export function validateProductCreate(body: unknown): ProductCreateInput {
   const data = asObject(body);
   const name = text(data.name, "Nama produk", 2, 120);
-  const brand = text(data.brand, "Merek", 1, 60);
+  const brand = data.brand === undefined ? "Emina" : text(data.brand, "Merek", 1, 60);
   const category = oneOf<Category>(data.category, "Kategori", CATEGORIES);
   const price = integer(data.price, "Harga", 1000, 10_000_000);
-  const description = text(data.description, "Deskripsi", 5, 1000);
+  const description = text(data.description, "Deskripsi", 5, 1200);
+  const benefits = stringList(data.benefits, "Manfaat", 3, 10, 160);
   const skin_types = listOf<SkinType>(data.skin_types, "Jenis kulit yang cocok", SKIN_TYPES, 1, 5);
-  const concerns = listOf<Concern>(data.concerns ?? [], "Keluhan yang ditangani", CONCERNS, 0, 8);
-  const ingredients = parseIngredients(data.ingredients ?? []);
+  const concerns = listOf<Concern>(data.concerns, "Keluhan yang ditangani", CONCERNS, 0, 8);
+  const needs = listOf<Need>(data.needs, "Kebutuhan skincare", NEEDS, 0, 6);
+  const ingredients = stringList(data.ingredients, "Kandungan", 1, 20, 80);
   const texture = oneOf<Texture>(data.texture, "Tekstur", TEXTURES);
   const fragrance_free = boolean(data.fragrance_free, "Bebas parfum");
   const alcohol_free = boolean(data.alcohol_free, "Bebas alkohol");
   const popularity =
     data.popularity === undefined ? 0 : integer(data.popularity, "Skor popularitas", 0, 100000);
+  const image_url = parseImageUrl(data.image_url);
   const is_active = data.is_active === undefined ? true : boolean(data.is_active, "Status aktif");
 
   return {
@@ -204,13 +244,16 @@ export function validateProductCreate(body: unknown): ProductCreateInput {
     category,
     price,
     description,
+    benefits,
     skin_types,
     concerns,
+    needs,
     ingredients,
     texture,
     fragrance_free,
     alcohol_free,
     popularity,
+    image_url,
     is_active,
   };
 }
@@ -223,20 +266,23 @@ export function validateProductUpdate(body: unknown): ProductUpdateInput {
   if ("brand" in data) update.brand = text(data.brand, "Merek", 1, 60);
   if ("category" in data) update.category = oneOf<Category>(data.category, "Kategori", CATEGORIES);
   if ("price" in data) update.price = integer(data.price, "Harga", 1000, 10_000_000);
-  if ("description" in data) update.description = text(data.description, "Deskripsi", 5, 1000);
+  if ("description" in data) update.description = text(data.description, "Deskripsi", 5, 1200);
+  if ("benefits" in data) update.benefits = stringList(data.benefits, "Manfaat", 3, 10, 160);
   if ("skin_types" in data) {
     update.skin_types = listOf<SkinType>(data.skin_types, "Jenis kulit yang cocok", SKIN_TYPES, 1, 5);
   }
   if ("concerns" in data) {
     update.concerns = listOf<Concern>(data.concerns, "Keluhan yang ditangani", CONCERNS, 0, 8);
   }
-  if ("ingredients" in data) update.ingredients = parseIngredients(data.ingredients);
+  if ("needs" in data) update.needs = listOf<Need>(data.needs, "Kebutuhan skincare", NEEDS, 0, 6);
+  if ("ingredients" in data) update.ingredients = stringList(data.ingredients, "Kandungan", 1, 20, 80);
   if ("texture" in data) update.texture = oneOf<Texture>(data.texture, "Tekstur", TEXTURES);
   if ("fragrance_free" in data) update.fragrance_free = boolean(data.fragrance_free, "Bebas parfum");
   if ("alcohol_free" in data) update.alcohol_free = boolean(data.alcohol_free, "Bebas alkohol");
   if ("popularity" in data) {
     update.popularity = integer(data.popularity, "Skor popularitas", 0, 100000);
   }
+  if ("image_url" in data) update.image_url = parseImageUrl(data.image_url);
   if ("is_active" in data) update.is_active = boolean(data.is_active, "Status aktif");
 
   if (Object.keys(update).length === 0) {
@@ -245,81 +291,120 @@ export function validateProductUpdate(body: unknown): ProductUpdateInput {
   return update;
 }
 
-// ---------------------------------------------------------------- feedback
+// ---------------------------------------------------------------- pertanyaan kuesioner (admin)
 
-export type FeedbackInput = { assessment_id: number; product_id: number; rating: number };
+export type QuizQuestionInput = {
+  key: string;
+  step: number;
+  title: string;
+  help: string;
+  type: "single" | "multi";
+  dimension: QuizDimension;
+  weight: number;
+  max_select: number;
+  options: QuizOption[];
+  is_active: boolean;
+};
 
-export function validateFeedback(body: unknown): FeedbackInput {
-  const data = asObject(body);
-  const assessment_id = integer(data.assessment_id, "ID kuesioner", 1, Number.MAX_SAFE_INTEGER);
-  const product_id = integer(data.product_id, "ID produk", 1, Number.MAX_SAFE_INTEGER);
-  const rating = integer(data.rating, "Rating", 1, 5);
-  return { assessment_id, product_id, rating };
-}
+function parseOptions(value: unknown, dimension: QuizDimension): QuizOption[] {
+  if (!Array.isArray(value)) throw new ApiError(422, "Pilihan jawaban harus berupa daftar.");
+  if (value.length < 2) throw new ApiError(422, "Setiap pertanyaan minimal punya 2 pilihan.");
+  if (value.length > 12) throw new ApiError(422, "Setiap pertanyaan maksimal 12 pilihan.");
 
-// ---------------------------------------------------------------- teks kuesioner
-
-/**
- * Admin hanya boleh mengubah teks. Nilai (value) tiap pilihan dan jumlahnya harus
- * tetap sama seperti bawaan, karena nilai itu yang disimpan di database dan dipakai AI.
- */
-export function validateQuizQuestionsUpdate(body: unknown): QuizQuestion[] {
-  const data = asObject(body);
-  if (!Array.isArray(data.questions)) {
-    throw new ApiError(422, "Daftar pertanyaan wajib dikirim.");
-  }
-  if (data.questions.length !== QUIZ_KEYS.length) {
-    throw new ApiError(422, `Kuesioner harus berisi ${QUIZ_KEYS.length} pertanyaan.`);
-  }
-
-  const result: QuizQuestion[] = [];
-  for (const [index, raw] of data.questions.entries()) {
+  const allowed = allowedValues(dimension);
+  const options: QuizOption[] = [];
+  for (const [index, raw] of value.entries()) {
     const item = asObject(raw);
-    const key = oneOf<QuizKey>(item.key, `Pertanyaan ke-${index + 1}`, QUIZ_KEYS);
-    if (result.some((question) => question.key === key)) {
-      throw new ApiError(422, "Setiap pertanyaan hanya boleh muncul satu kali.");
+    const valueText = text(item.value, `Nilai pilihan ke-${index + 1}`, 1, 40);
+    if (!/^[a-z0-9_]+$/.test(valueText)) {
+      throw new ApiError(422, "Nilai pilihan hanya boleh huruf kecil, angka, dan garis bawah.");
     }
-
-    const expected = DEFAULT_QUIZ_QUESTIONS.find((question) => question.key === key);
-    if (!expected) throw new ApiError(422, "Pertanyaan tidak dikenali.");
-
-    const title = text(item.title, `Judul pertanyaan ${index + 1}`, 5, 160);
-    const help = text(item.help ?? "", `Penjelasan pertanyaan ${index + 1}`, 0, 300);
-
-    if (!Array.isArray(item.options)) {
-      throw new ApiError(422, `Pilihan pertanyaan ${index + 1} harus berupa daftar.`);
-    }
-    if (item.options.length !== expected.options.length) {
+    if (allowed && !allowed.includes(valueText)) {
       throw new ApiError(
         422,
-        `Jumlah pilihan pertanyaan ${index + 1} tidak boleh diubah (harus ${expected.options.length}).`,
+        `Nilai "${valueText}" tidak sesuai dimensi. Gunakan salah satu: ${allowed.join(", ")}.`,
       );
     }
-
-    const options: QuizOption[] = [];
-    for (const rawOption of item.options) {
-      const option = asObject(rawOption);
-      const canonical = expected.options.find((row) => row.value === option.value);
-      if (!canonical) {
-        throw new ApiError(
-          422,
-          "Nilai pilihan tidak boleh diubah karena dipakai untuk menghitung rekomendasi.",
-        );
-      }
-      if (options.some((row) => row.value === canonical.value)) {
-        throw new ApiError(422, "Pilihan tidak boleh duplikat.");
-      }
-      const label = text(option.label, "Label pilihan", 1, 80);
-      const hint =
-        option.hint === undefined || option.hint === ""
-          ? undefined
-          : text(option.hint, "Petunjuk pilihan", 1, 120);
-      options.push(hint ? { value: canonical.value, label, hint } : { value: canonical.value, label });
+    if (options.some((option) => option.value === valueText)) {
+      throw new ApiError(422, "Nilai pilihan tidak boleh duplikat.");
     }
-    result.push({ key, step: index + 1, title, help, options });
+    const label = text(item.label, "Label pilihan", 1, 80);
+    const hint = optionalText(item.hint, "Petunjuk pilihan", 120);
+    options.push(hint ? { value: valueText, label, hint } : { value: valueText, label });
+  }
+  return options;
+}
+
+export function validateQuizQuestionCreate(body: unknown): QuizQuestionInput {
+  const data = asObject(body);
+  const key = text(data.key, "Kunci pertanyaan", 2, 40).toLowerCase();
+  if (!KEY_PATTERN.test(key)) {
+    throw new ApiError(422, "Kunci pertanyaan harus huruf kecil, angka, atau garis bawah.");
+  }
+  const title = text(data.title, "Judul pertanyaan", 5, 160);
+  const help = optionalText(data.help, "Penjelasan pertanyaan", 300);
+  const type = oneOf<"single" | "multi">(data.type, "Tipe pertanyaan", ["single", "multi"]);
+  const dimension = oneOf<QuizDimension>(data.dimension, "Dimensi rekomendasi", QUIZ_DIMENSIONS);
+  const weight = integer(data.weight ?? 1, "Bobot", 0, 10);
+  const options = parseOptions(data.options, dimension);
+  const maxSelectRaw = data.max_select === undefined ? 1 : integer(data.max_select, "Maksimal pilihan", 1, 12);
+  const max_select = type === "single" ? 1 : Math.min(maxSelectRaw, options.length);
+  const is_active = data.is_active === undefined ? true : boolean(data.is_active, "Status aktif");
+
+  return {
+    key,
+    step: 1,
+    title,
+    help,
+    type,
+    dimension,
+    weight,
+    max_select,
+    options,
+    is_active,
+  };
+}
+
+export function validateQuizQuestionUpdate(body: unknown): Partial<QuizQuestionInput> {
+  const data = asObject(body);
+  const update: Partial<QuizQuestionInput> = {};
+
+  if ("title" in data) update.title = text(data.title, "Judul pertanyaan", 5, 160);
+  if ("help" in data) update.help = optionalText(data.help, "Penjelasan pertanyaan", 300);
+  if ("type" in data) update.type = oneOf<"single" | "multi">(data.type, "Tipe pertanyaan", ["single", "multi"]);
+  if ("dimension" in data) {
+    update.dimension = oneOf<QuizDimension>(data.dimension, "Dimensi rekomendasi", QUIZ_DIMENSIONS);
+  }
+  if ("weight" in data) update.weight = integer(data.weight, "Bobot", 0, 10);
+  if ("is_active" in data) update.is_active = boolean(data.is_active, "Status aktif");
+  if ("options" in data) {
+    const dimension = update.dimension ?? oneOf<QuizDimension>(data.dimension, "Dimensi rekomendasi", QUIZ_DIMENSIONS);
+    update.options = parseOptions(data.options, dimension);
+  }
+  if ("max_select" in data) {
+    update.max_select = integer(data.max_select, "Maksimal pilihan", 1, 12);
   }
 
-  return withDefaults(result);
+  if (Object.keys(update).length === 0) {
+    throw new ApiError(422, "Tidak ada data pertanyaan yang dikirim untuk diubah.");
+  }
+  return update;
+}
+
+/** Susun ulang langkah pertanyaan sesuai urutan key yang dikirim admin. */
+export function validateQuizReorder(body: unknown): string[] {
+  const data = asObject(body);
+  if (!Array.isArray(data.keys)) throw new ApiError(422, "Urutan pertanyaan wajib dikirim.");
+  const keys: string[] = [];
+  for (const key of data.keys) {
+    if (typeof key !== "string" || key.length === 0) {
+      throw new ApiError(422, "Urutan pertanyaan tidak valid.");
+    }
+    if (keys.includes(key)) throw new ApiError(422, "Urutan pertanyaan tidak boleh duplikat.");
+    keys.push(key);
+  }
+  if (keys.length === 0) throw new ApiError(422, "Urutan pertanyaan tidak boleh kosong.");
+  return keys;
 }
 
 // ---------------------------------------------------------------- util

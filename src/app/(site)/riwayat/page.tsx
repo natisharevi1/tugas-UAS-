@@ -1,18 +1,20 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { ArrowRight, CalendarDays, ClipboardList, ImageIcon, Sparkles } from "lucide-react";
 import Alert from "@/components/Alert";
 import EmptyState from "@/components/EmptyState";
 import { formatTanggal } from "@/lib/labels";
-import { quizLabel } from "@/lib/quiz-config";
+import { labelForValue } from "@/lib/quiz-config";
 import { useQuizQuestions } from "@/lib/useQuizQuestions";
 import type { AssessmentSummary, User } from "@/lib/types";
 
 const MODE_LABELS: Record<AssessmentSummary["result_mode"], string> = {
-  cosine: "Skor kemiripan",
-  popular_fallback: "Produk populer (fallback)",
-  no_candidate: "Tidak ada kandidat",
+  rule_match: "Sesuai profil",
+  popular_fallback: "Pilihan populer",
+  no_candidate: "Belum ada produk",
 };
 
 export default function RiwayatPage() {
@@ -27,10 +29,10 @@ export default function RiwayatPage() {
     let active = true;
     fetch("/api/auth/me", { cache: "no-store" })
       .then(async (res) => (res.ok ? ((await res.json()) as { user: User }).user : null))
+      .catch(() => null)
       .then((user) => {
         if (active && user?.role === "admin") setIsAdmin(true);
-      })
-      .catch(() => null);
+      });
     return () => {
       active = false;
     };
@@ -70,16 +72,20 @@ export default function RiwayatPage() {
       <div className="mx-auto max-w-3xl">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <span className="eyebrow">Riwayat</span>
-            <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight">
-              Riwayat kuesioner Anda
+            <span className="eyebrow">
+              <ClipboardList className="h-3.5 w-3.5" aria-hidden="true" />
+              Riwayat
+            </span>
+            <h1 className="mt-1.5 font-display text-2xl font-bold tracking-tight sm:text-3xl">
+              Hasil kuesionermu
             </h1>
-            <p className="mt-1 text-sm text-stone-600">
-              Semua hasil rekomendasi yang pernah Anda buat, terbaru di atas.
+            <p className="mt-1 text-sm text-ink-soft">
+              Semua rekomendasi yang pernah dibuat, terbaru di atas.
             </p>
           </div>
           {!isAdmin && (
-            <Link href="/quiz" className="btn btn-gold btn-sm">
+            <Link href="/kuesioner" className="btn btn-primary btn-sm">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               Kuesioner baru
             </Link>
           )}
@@ -87,9 +93,9 @@ export default function RiwayatPage() {
 
         {isAdmin && (
           <Alert type="info" className="mt-4">
-            Akun admin tidak mengisi kuesioner. Anda bisa mengubah teks pertanyaannya di{" "}
+            Akun admin tidak mengisi kuesioner. Kamu bisa mengelola pertanyaannya di{" "}
             <Link href="/admin/kuesioner" className="font-semibold underline">
-              Kelola kuesioner
+              Kelola Kuesioner
             </Link>
             .
           </Alert>
@@ -101,7 +107,7 @@ export default function RiwayatPage() {
               {Array.from({ length: 3 }).map((_, index) => (
                 <div key={index} className="card p-5">
                   <div className="skeleton h-4 w-32" />
-                  <div className="skeleton mt-2 h-6 w-2/3" />
+                  <div className="skeleton mt-2 h-5 w-2/3" />
                   <div className="skeleton mt-3 h-4 w-1/2" />
                 </div>
               ))}
@@ -110,11 +116,11 @@ export default function RiwayatPage() {
 
           {!loading && needLogin && (
             <Alert type="warning">
-              Anda belum masuk.{" "}
+              Kamu belum masuk.{" "}
               <Link href="/login" className="font-semibold underline">
                 Masuk
               </Link>{" "}
-              untuk melihat riwayat kuesioner Anda.
+              untuk melihat riwayat kuesioner.
             </Alert>
           )}
 
@@ -122,13 +128,13 @@ export default function RiwayatPage() {
 
           {!loading && !needLogin && !error && items.length === 0 && (
             <EmptyState
-              icon="🗂️"
+              icon={<ClipboardList className="h-6 w-6" />}
               title="Belum ada riwayat kuesioner"
-              description="Isi kuesioner pertama Anda untuk mendapatkan rekomendasi produk yang dipersonalisasi."
+              description="Isi kuesioner pertamamu untuk mendapatkan rekomendasi produk yang dipersonalisasi."
               action={
                 isAdmin ? undefined : (
-                  <Link href="/quiz" className="btn btn-gold">
-                    Mulai kuesioner
+                  <Link href="/kuesioner" className="btn btn-primary">
+                    Mulai Kuesioner
                   </Link>
                 )
               }
@@ -139,41 +145,59 @@ export default function RiwayatPage() {
             <ul className="space-y-3">
               {items.map((item) => (
                 <li key={item.id}>
-                  <Link
-                    href={`/hasil/${item.id}`}
-                    className="card card-lift block p-5"
-                  >
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div className="min-w-0">
+                  <Link href={`/hasil/${item.id}`} className="card card-lift block p-4">
+                    <div className="flex items-center gap-4">
+                      <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-pink-soft">
+                        {item.top_product_image ? (
+                          <Image
+                            src={item.top_product_image}
+                            alt=""
+                            fill
+                            sizes="64px"
+                            className="object-contain p-1.5 mix-blend-multiply"
+                          />
+                        ) : (
+                          <div className="flex h-full items-center justify-center text-rose/50">
+                            <ImageIcon className="h-5 w-5" aria-hidden="true" />
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="chip chip-gold">
-                            Kulit {quizLabel(questions, "skin_type", item.skin_type)}
-                          </span>
-                          {item.concerns.slice(0, 3).map((concern) => (
-                            <span key={concern} className="chip chip-rose">
-                              {quizLabel(questions, "concerns", concern)}
+                          {item.profile.skin_type && (
+                            <span className="chip chip-rose">
+                              Kulit {labelForValue(questions, item.profile.skin_type)}
+                            </span>
+                          )}
+                          {item.profile.concerns.slice(0, 2).map((concern) => (
+                            <span key={concern} className="chip">
+                              {labelForValue(questions, concern)}
                             </span>
                           ))}
-                        </div>
-                        <p className="mt-2.5 font-display text-lg font-semibold">
-                          {item.top_product_name ? (
-                            <>
-                              {item.top_product_name}{" "}
-                              <span className="text-sm font-normal text-stone-500">
-                                · {item.top_product_brand}
-                              </span>
-                            </>
-                          ) : (
-                            <span className="text-stone-500">Tidak ada rekomendasi</span>
+                          {item.profile.concerns.length > 2 && (
+                            <span className="chip">+{item.profile.concerns.length - 2}</span>
                           )}
+                        </div>
+                        <p className="mt-1.5 line-clamp-1 text-sm font-semibold text-ink">
+                          {item.top_product_name ?? "Belum ada rekomendasi"}
                         </p>
-                        <p className="mt-1 text-xs text-stone-500">
-                          {formatTanggal(item.created_at)} · {MODE_LABELS[item.result_mode]} ·{" "}
-                          {item.item_count} produk
-                          {item.rating_count > 0 && ` · ${item.rating_count} dinilai`}
+                        <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-ink-soft">
+                          <span className="inline-flex items-center gap-1">
+                            <CalendarDays className="h-3 w-3" aria-hidden="true" />
+                            {formatTanggal(item.created_at)}
+                          </span>
+                          <span aria-hidden="true">·</span>
+                          <span>{MODE_LABELS[item.result_mode]}</span>
+                          <span aria-hidden="true">·</span>
+                          <span>{item.item_count} produk</span>
                         </p>
                       </div>
-                      <span className="text-sm font-semibold text-gold-dark">Lihat hasil →</span>
+
+                      <span className="hidden shrink-0 items-center gap-1 text-xs font-semibold text-rose-dark sm:flex">
+                        Lihat Hasil
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </span>
                     </div>
                   </Link>
                 </li>
