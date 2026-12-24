@@ -466,3 +466,39 @@ Error — Perbaikan — File**. Entri ditulis jujur setelah langkah selesai.
 - **Menunggu mahasiswa:** cek `/login`; bila setuju, halaman `/register` bisa disamakan
   (ketik LANJUT).
 
+---
+
+## 2026-12-24 Halaman daftar — disamakan dengan layout masuk
+
+- **Prompt mahasiswa:** "lanjutkan" (melanjutkan permintaan sebelumnya: samakan `/register`
+  dengan gaya split-screen baru).
+- **Yang dikerjakan:**
+  - `/register` ditulis ulang memakai pola visual yang sama dengan `/login`, tetapi urutannya
+    **dibalik**: formulir di kiri, panel cerita di kanan, agar kedua halaman terasa satu keluarga
+    tanpa terlihat identik.
+  - Panel cerita berisi label Emina × SkinMatch, judul "Empat langkah. Tiga produk yang pas.",
+    daftar langkah bernomor (kenali kulit → lihat hasil → simpan riwayat), kartu tiga avatar
+    packshot produk, dan disclaimer.
+  - Form: Nama lengkap, Email, Password dengan ikon; toggle tampilkan/sembunyikan password;
+    indikator kekuatan password 3 bar (Minimal 8 karakter / Cukup kuat / Kuat / Sangat kuat);
+    validasi per kolom dengan fokus otomatis ke kolom bermasalah; tombol gradasi + spinner.
+  - Memakai ulang kelas yang sudah ada (`.auth-canvas`, `.auth-stage`, `.auth-card`,
+    `.btn-luxe`) sehingga tidak menambah CSS baru.
+- **Hasil / bukti (nyata):**
+  - `npm run typecheck` exit 0, `npm run lint` exit 0, `npm run build` exit 0
+    ("✓ Compiled successfully in 4.8s").
+  - Browser (800px): `/register` 200, `scrollWidth == clientWidth` (785).
+  - Submit kosong → "Nama minimal 2 karakter." / "Email wajib diisi." /
+    "Password minimal 8 karakter.".
+  - Indikator kekuatan berubah sesuai input: `abc` → "Minimal 8 karakter",
+    `RahasiaKuat123!` → "Sangat kuat"; toggle mengubah tipe input `password` → `text`.
+  - Pendaftaran akun baru nyata (`uji993536@skinmatch.demo`) → redirect ke `/kuesioner`
+    (h1 "Kenali kebutuhan kulitmu"), navbar menampilkan "Uji Daftar" + "Keluar", `/riwayat`
+    menampilkan empty state.
+  - Akun uji dihapus lagi dari database agar data demo tetap 2 pengguna / 5 kuesioner.
+- **Error:** tidak ada error aplikasi.
+- **File:** `src/app/(site)/register/page.tsx`, `docs/AGENT_LOG.md`.
+- **Commit:** `feat: samakan halaman daftar dengan layout split-screen`.
+- **Menunggu mahasiswa:** cek `/register`; berikutnya dokumen lama (DESIGN/LAPORAN/SCREENSHOT/
+  DEPLOY/SLIDE) masih versi L'Oréal dan perlu diperbarui bila diminta (ketik LANJUT).
+
