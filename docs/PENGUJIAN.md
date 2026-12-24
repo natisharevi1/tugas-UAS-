@@ -38,6 +38,19 @@
 > next build        (exit 0)  ✓ Compiled successfully
 ```
 
+### 2.1 Waktu respons terukur (lokal, 5 permintaan)
+
+Diukur dengan `performance.now()` di skrip Node terhadap server `npm start` (bukan estimasi):
+
+```text
+POST /api/assessments (5 profil berbeda): min 16.9 ms | rata-rata 31.2 ms | maks 82.1 ms
+GET / (HTML): 15.6 ms | status 200
+GET /api/assessments/1 (detail): 25.8 ms | status 200
+```
+
+Semua di bawah target PRD (< 2 detik untuk API; < 3 detik halaman). Angka ini hanya untuk
+lingkungan lokal, belum diuji lewat internet/Vercel.
+
 ---
 
 ## 3. Evaluasi AI (output nyata `npm run eval`)

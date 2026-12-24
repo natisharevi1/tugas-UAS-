@@ -2,11 +2,11 @@
 
 | Item | Isi |
 |---|---|
-| Versi | 1.0 (Tahap 2 — Spesifikasi) |
+| Versi | 1.1 (Tahap 2 — Spesifikasi; direvisi Tahap 3 agar sesuai implementasi) |
 | Tanggal | 2026-12-24 |
 | Proyek | UAS AI dalam Bisnis — proyek individu |
 | Opsi | **A** (sistem informasi + fitur AI yang benar-benar berjalan) |
-| Status | Dokumen spesifikasi. **Belum ada kode aplikasi.** |
+| Status | Spesifikasi. Aplikasi sudah diimplementasikan dan diuji lokal (lihat `docs/PENGUJIAN.md`); deploy online belum dilakukan. |
 
 > **Catatan penting:** proyek ini adalah prototipe akademik dan **tidak terafiliasi** dengan L'Oréal.
 > Semua produk, harga, pengguna, dan ulasan di aplikasi adalah **DATA DUMMY**.
@@ -176,7 +176,7 @@ Aturan ditegakkan **di server** pada setiap route handler dan halaman terproteks
 | ID | User story | Kriteria penerimaan (definition of done) |
 |---|---|---|
 | US-01 | Sebagai pengunjung, saya ingin mendaftar dan login agar bisa memakai kuesioner. | Email unik; password minimal 8 karakter; password tersimpan sebagai hash; login salah menampilkan pesan jelas; logout menghapus sesi; setelah login diarahkan ke kuesioner/landing. |
-| US-02 | Sebagai pengguna, saya ingin mengisi kuesioner kulit agar mendapat rekomendasi produk yang cocok. | 8 pertanyaan; keluhan maksimal 3; field wajib divalidasi di client dan server; submit membuat data assessment + 3 rekomendasi tersimpan; halaman hasil menampilkan produk, skor kemiripan (0–100), alasan, disclaimer. |
+| US-02 | Sebagai pengguna, saya ingin mengisi kuesioner kulit agar mendapat rekomendasi produk yang cocok. | 7 pertanyaan; keluhan maksimal 3; field wajib divalidasi di client dan server; submit membuat data assessment + 3 rekomendasi tersimpan; halaman hasil menampilkan produk, skor kemiripan (0–100), alasan, disclaimer. |
 | US-03 | Sebagai pengguna, saya ingin melihat riwayat hasil kuesioner saya. | Daftar riwayat hanya milik saya, urut terbaru; bisa membuka detail hasil; pengguna lain mendapat 403/404 jika mencoba membuka ID milik orang lain. |
 | US-04 | Sebagai pengguna, saya ingin memberi rating pada produk yang direkomendasikan. | Rating 1–5; satu rating per (assessment, produk), mengirim ulang memperbarui nilai; hanya pemilik assessment yang boleh; rata-rata rating muncul di dashboard admin. |
 | US-05 | Sebagai admin, saya ingin mengelola katalog produk agar rekomendasi tetap relevan. | CRUD produk (nama, merek, kategori, harga, jenis kulit, keluhan, kandungan, tekstur, bebas parfum, bebas alkohol, deskripsi, status aktif); validasi server; produk nonaktif tidak pernah direkomendasikan; hanya admin yang boleh (pengguna biasa → 403). |
@@ -232,7 +232,7 @@ Aturan ditegakkan **di server** pada setiap route handler dan halaman terproteks
 
 **Pemetaan ke model (ringkas; detail di DESIGN §8):**
 
-- Q1 → dimensi jenis kulit (bobot 3).
+- Q1 → **filter wajib** jenis kulit (produk harus memuat jenis kulit tersebut; bukan dimensi vektor).
 - Q2 → dimensi keluhan (bobot 3).
 - Q3, Q6, Q7 → dimensi "bebas parfum" dan "bebas alkohol": bila sensitivitas sedang/tinggi, atau Q6 = ya, atau Q7 = ya → butuh bebas parfum; bila sensitivitas tinggi atau Q7 = ya → butuh bebas alkohol.
 - Q5 → dimensi "tekstur ringan".

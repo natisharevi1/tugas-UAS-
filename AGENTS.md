@@ -8,7 +8,7 @@ diikuti setiap saat.
 - **Repo root:** folder `loreal-skinmatch/` (di dalam `Documents/Default Project/`).
 - **Bahasa:** semua penjelasan ke mahasiswa dan teks UI memakai **Bahasa Indonesia yang sederhana**.
   Nama variabel/kolom/tabel dalam bahasa Inggris; komentar kode Bahasa Indonesia secukupnya.
-- **Status:** Tahap 3 berjalan — fitur inti (DB, auth, CRUD produk, kuesioner + AI, rating, dashboard, halaman) sudah dibuat, build sukses, dan diuji lokal (bukti di `docs/AGENT_LOG.md` dan `docs/PENGUJIAN.md`). **Deploy belum dilakukan** (menunggu akun mahasiswa). Evaluasi AI sudah dijalankan (`npm run eval`).
+- **Status:** Tahap 3 selesai kecuali deploy — fitur inti (DB, auth, CRUD produk, kuesioner + AI, rating, dashboard, halaman) sudah dibuat, build sukses, diuji lokal, dan dievaluasi (bukti di `docs/AGENT_LOG.md` dan `docs/PENGUJIAN.md`). Dokumen laporan, daftar screenshot, dan slide juga sudah disiapkan. **Deploy belum dilakukan** (menunggu akun mahasiswa).
 
 > Jangan menyentuh file/folder lain di luar `loreal-skinmatch/` (ada proyek lain di folder induk).
 
@@ -68,7 +68,7 @@ loreal-skinmatch/
 ├─ data/      products.json  eval_profiles.json
 ├─ scripts/   init-db.mjs  eval-recommender.ts
 ├─ docs/      PRD.md DESIGN.md RENCANA.md AGENT_LOG.md PENGUJIAN.md
-│             (LAPORAN.md SCREENSHOT.md SLIDE.md menyusul Tahap 4–5)
+│             LAPORAN.md SCREENSHOT.md SLIDE.md screenshots/
 └─ src/
    ├─ app/          halaman (page.tsx) + route handler (api/**/route.ts)
    ├─ components/   Navbar, Footer, ProductCard, RatingStars, Alert, EmptyState, AdminProductForm

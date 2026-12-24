@@ -200,3 +200,33 @@ Error — Perbaikan — File**. Entri ditulis jujur setelah langkah selesai.
   `.env.example`, `.gitignore`, `package.json`, `package-lock.json`, `next.config.ts`, `tsconfig.json`,
   `eslint.config.mjs`, `public/`, `docs/screenshots/`.
 - **Menunggu mahasiswa:** akun Neon + GitHub + Vercel untuk deploy (langkah 3.10) dan uji pengguna nyata (opsional).
+
+---
+
+## 2026-12-24 — Tahap 4–5 (Laporan, daftar screenshot, slide, pengukuran waktu)
+
+- **Prompt mahasiswa:** "ok lanjut" (melanjutkan setelah Tahap 3 selesai).
+- **Yang dikerjakan:**
+  - Mengukur waktu respons nyata terhadap server build produksi: 5 permintaan `POST /api/assessments`
+    (profil berbeda) + `GET /` + `GET /api/assessments/[id]` memakai `performance.now()`.
+  - Menulis `docs/LAPORAN.md`: ringkasan eksekutif, analisis masalah & sumber, kebutuhan, rancangan
+    arsitektur/data/AI, implementasi & keamanan, evaluasi (tabel hasil nyata), dampak & KPI
+    (rumus + skenario berlabel ASUMSI), etika/keterbatasan, kesimpulan, lampiran commit & pustaka.
+  - Menulis `docs/SCREENSHOT.md`: 3 screenshot yang sudah ada + daftar 10 screenshot inti yang perlu
+    diambil, cara mengambil, dan checklist.
+  - Menulis `docs/SLIDE.md`: kerangka 13 slide, skrip demo 7 menit, dan 20 tanya jawab.
+  - Merevisi `docs/PRD.md` agar sesuai implementasi: status, “8 pertanyaan” → **7 pertanyaan**, dan
+    Q1 sebagai filter wajib (bukan dimensi vektor). Menambahkan §2.1 waktu respons di `PENGUJIAN.md`.
+  - Memperbarui status & struktur folder di `AGENTS.md`.
+  - Mereset database dengan `npm run db:init` setelah pengukuran (state bersih: 2 akun demo, 24 produk).
+- **Hasil/bukti:**
+  - `POST /api/assessments`: min **16.9 ms**, rata-rata **31.2 ms**, maks **82.1 ms** (5 permintaan).
+  - `GET /` **15.6 ms** (200); `GET /api/assessments/1` **25.8 ms** (200).
+  - Dokumen `LAPORAN.md`, `SCREENSHOT.md`, `SLIDE.md` dibuat; angka evaluasi yang dipakai sama dengan
+    output `npm run eval` (precision@3 0.956 vs 0.561; recall 0.638 vs 0.379; hard-filter 100%).
+- **Error:** tidak ada.
+- **Perbaikan:** PRD yang masih menyebut 8 pertanyaan dan pemetaan Q1 ke vektor diperbaiki agar tidak
+  bertentangan dengan kode (`src/app/quiz/page.tsx`, `src/lib/recommender.ts`).
+- **File:** `docs/LAPORAN.md`, `docs/SCREENSHOT.md`, `docs/SLIDE.md`, `docs/PENGUJIAN.md`, `docs/PRD.md`,
+  `docs/AGENT_LOG.md`, `AGENTS.md`.
+- **Commit:** `docs: tambah laporan, daftar screenshot, slide, dan hasil pengukuran waktu`.
