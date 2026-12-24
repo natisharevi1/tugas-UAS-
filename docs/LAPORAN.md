@@ -206,7 +206,7 @@ kelola produk (tambah/ubah/aktif-nonaktif/hapus).
 | Password | bcrypt 10 rounds; API tidak mengembalikan hash | hash `$2b$10$…`; respons user tanpa hash |
 | Sesi | JWT HS256 di cookie `sm_session`; HttpOnly, SameSite=Lax, Secure di produksi, 7 hari | header `Set-Cookie` nyata |
 | Validasi | semua input divalidasi di server | 422 + pesan Indonesia (mis. password < 8, keluhan kosong, harga 500) |
-| Otorisasi | cek role & kepemilikan di server | 401 tanpa login; 403 user lain/admin; 403 non-admin |
+| Otorisasi | cek role & kepemilikan di server | 401 tanpa login; 403 saat mengakses data pengguna lain; 403 untuk non-admin di endpoint admin |
 | SQL injection | tagged template parameterized | tidak ada string SQL dari input pengguna |
 | Rahasia | `.env*` di `.gitignore`, hanya `.env.example` | `.env.local` tidak pernah masuk riwayat Git |
 
