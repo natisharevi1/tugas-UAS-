@@ -38,7 +38,7 @@ export default function Navbar() {
   function linkClass(href: string): string {
     const active =
       href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
-    return `rounded-full px-3 py-1.5 text-sm font-medium transition ${
+    return `rounded-full px-2.5 py-1.5 text-sm font-medium transition sm:px-3 ${
       active ? "bg-ink text-white" : "text-stone-700 hover:bg-sand"
     }`;
   }
@@ -102,7 +102,7 @@ export default function Navbar() {
           )}
           {user && (
             <>
-              <span className="hidden text-sm text-stone-600 sm:inline">
+              <span className="hidden text-sm text-stone-600 lg:inline">
                 Hai, <span className="font-semibold text-ink">{user.name.split(" ")[0]}</span>
                 {user.role === "admin" && (
                   <span className="ml-1.5 rounded-full bg-[#f7eedf] px-2 py-0.5 text-[11px] font-semibold text-gold-dark">
