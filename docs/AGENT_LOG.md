@@ -56,3 +56,147 @@ Error — Perbaikan — File**. Entri ditulis jujur setelah langkah selesai.
   1. Siap membuat akun Neon, GitHub, dan Vercel saat diminta?
   2. Boleh agen memasang Node.js LTS & Git lewat `winget` (atau zip portable bila gagal)?
   3. Konfirmasi stack: Next.js + Tailwind + Neon Postgres + Vercel.
+
+---
+
+## 2026-12-24 — Tahap 3.1 (Setup proyek & Git)
+
+- **Prompt mahasiswa:** "LANJUT sampai tahap pembuatan sistem" (melanjutkan dari Tahap 2 yang selesai).
+- **Yang dikerjakan:**
+  - Memasang alat portable ke `%TEMP%\opencode\tools` (bukan installer global): Node.js v26.15.1
+    (zip), MinGit 2.56.1 (zip), PostgreSQL 18.7 (zip) — karena `winget`/hak admin tidak dipakai.
+  - `initdb` PostgreSQL dengan data di `%TEMP%\opencode\tools\pgdata`, auth `trust`, lalu menjalankan
+    server di `127.0.0.1:55432`.
+  - Scaffold Next.js 16.5.3 (App Router, TypeScript strict, Tailwind CSS v4) dengan `create-next-app`
+    ke folder sementara, lalu menyalin isinya ke `loreal-skinmatch/` agar dokumen Tahap 2 tidak tertimpa.
+  - `git init -b main` di `loreal-skinmatch/`, konfigurasi `user.name`/`user.email` lokal, cek
+    `.gitignore` (`.env*`, `!.env.example`, `node_modules`, `.next`).
+  - Environment: `.env.local` (tidak di-commit) berisi `DATABASE_URL=postgresql://postgres@127.0.0.1:55432/postgres`,
+    `DATABASE_SSL=false`, `SESSION_SECRET` acak 48 karakter, `COOKIE_SECURE=false`. `.env.example` di-commit.
+- **Hasil/bukti:** `node -v` → v26.15.1; `git --version` → 2.56.1; PostgreSQL menerima koneksi di
+  port 55432; `npm run build` sukses; commit awal proyek `3ed302d docs: tambah dokumen perencanaan Tahap 2`.
+- **Error:** PowerShell memblokir `npx.ps1`/`npm.ps1` (execution policy) → selalu pakai `npm.cmd`/`npx.cmd`.
+  `npx` juga tidak menemukan `node` bila PATH sesi belum memuat folder Node portable.
+- **Perbaikan:** Menambahkan folder `node\node-v26.15.1-win-x64` dan `git\cmd` ke `$env:Path` tiap sesi;
+  memanggil `npm.cmd`, bukan `npm`.
+- **File:** `.env.example`, `.gitignore`, `package.json`, `package-lock.json`, `next.config.ts`,
+  `tsconfig.json`, `eslint.config.mjs`, `public/`, `src/app/*` (scaffold).
+
+---
+
+## 2026-12-24 — Tahap 3.2 (Database & data dummy)
+
+- **Prompt mahasiswa:** (lanjutan perintah yang sama; agen bekerja per langkah lalu melapor).
+- **Yang dikerjakan:**
+  - `db/schema.sql`: 5 tabel (`users`, `products`, `assessments`, `recommendations`, `feedback`)
+    dengan constraint, foreign key, index, dan urutan `DROP`→`CREATE` agar bisa dijalankan ulang.
+  - `data/products.json`: 24 produk dummy (6 kategori, 5 jenis kulit, 8 keluhan, harga Rp45.000–Rp385.000).
+  - `scripts/init-db.mjs`: menjalankan `db/schema.sql`, menghitung hash `bcryptjs` untuk 2 akun demo,
+    menyisipkan 24 produk, mereset sequence, lalu memverifikasi jumlah tabel/baris.
+  - Rencana awal memakai driver `@neondatabase/serverless`; diganti ke `postgres` (postgres.js) agar
+    satu driver bisa dipakai untuk PostgreSQL lokal maupun Neon (`prepare: false`, SSL dari `DATABASE_SSL`).
+- **Hasil/bukti:** `node --env-file=.env.local scripts/init-db.mjs` →
+  `[ok] 14 perintah SQL dijalankan (tabel dibuat ulang)`; `[ok] 2 akun demo dibuat`; `[ok] 24 produk dummy dimasukkan`;
+  `[verifikasi] tabel : assessments, feedback, products, recommendations, users`; produk 24, pengguna 2.
+  Hash password tersimpan berawalan `$2b$10$`.
+- **Error:** `psql.exe` tidak ditemukan saat dipanggil lewat path `$t\pg\bin` (kesalahan path sementara di skrip uji)
+  → verifikasi DB akhirnya memakai skrip Node + `postgres` dari dalam proyek.
+- **Perbaikan:** Verifikasi jumlah baris dilakukan lewat modul `scripts/_check.mjs` sementara (dihapus setelah dipakai).
+- **File:** `db/schema.sql`, `data/products.json`, `scripts/init-db.mjs`, `src/lib/db.ts`.
+- **Commit:** `4ffc733 feat(db): skema 5 tabel, 24 produk dummy, dan skrip seed`.
+
+---
+
+## 2026-12-24 — Tahap 3.3–3.8 (Auth, API, kuesioner + AI, feedback, dashboard, UI)
+
+- **Prompt mahasiswa:** (lanjutan; fitur dikerjakan berurutan: library → API → halaman → perbaikan lint).
+- **Yang dikerjakan:**
+  - Library: `types.ts`, `labels.ts`, `validation.ts` (validasi manual, pesan Bahasa Indonesia),
+    `auth.ts` (bcrypt + JWT `jose` HS256 di cookie `sm_session` HttpOnly/SameSite=Lax/Secure di produksi,
+    `getCurrentUser`/`requireUser`/`requireAdmin`), `api.ts` (helper respons JSON konsisten),
+    `recommender.ts` (filter wajib → vektor 10 dimensi berbobot → cosine → alasan; mode `cosine`/`popular_fallback`/`no_candidate`).
+  - Route handler API: auth (`register`, `login`, `logout`, `me`), `products` (filter kategori + validasi 422),
+    `assessments` (GET riwayat, POST simpan + rekomendasi), `assessments/[id]` (GET detail + cek pemilik/admin),
+    `feedback` (POST upsert 1–5, hanya pemilik, produk harus bagian rekomendasi), admin
+    (`products` GET/POST, `products/[id]` PATCH/DELETE dengan logika `deleted` vs `deactivated` bila sudah
+    direferensikan, `dashboard` agregat dari DB).
+  - Halaman: `/`, `/produk`, `/login`, `/register`, `/quiz` (wizard 7 langkah), `/hasil/[id]` (skor, alasan,
+    rating bintang, banner per mode), `/riwayat`, `/admin`, `/admin/produk` (tabel + form tambah/ubah + dialog hapus).
+    Komponen: `Navbar`, `Footer`, `Alert`, `EmptyState`, `ProductCard`, `RatingStars`, `AdminProductForm`.
+  - Database di-seed ulang dengan `init-db.mjs` (tabel + 24 produk + 2 akun demo).
+- **Hasil/bukti:** `npm run lint` exit 0, `npm run typecheck` exit 0, `npm run build` exit 0 (16 route/halaman).
+- **Error:** 4 error lint `react-hooks/set-state-in-effect` (halaman `admin`, `admin/produk`, `hasil/[id]`, `produk`)
+  karena `setLoading(true)` dipanggil sinkron di dalam `useEffect`; variabel `CATEGORIES` tidak terpakai.
+- **Perbaikan:** Fetch dipindah ke fungsi `reload()` yang dipanggil dari effect (dengan `reloadKey` untuk memicu
+  muat ulang); `CATEGORIES` dihapus; `window.location.href` di Navbar diganti `router.push("/")` + `router.refresh()`.
+- **File:** `src/lib/*`, `src/components/*`, `src/app/**` (API + halaman).
+- **Commit:** `01e252b feat: autentikasi, API, dan halaman SkinMatch (kuesioner, hasil, rating, admin)`.
+
+---
+
+## 2026-12-24 — Tahap 3.9 (Evaluasi AI + data profil uji)
+
+- **Prompt mahasiswa:** (lanjutan).
+- **Yang dikerjakan:**
+  - `scripts/eval-recommender.ts`: memanggil `recommend()` yang sama dengan API; membandingkan model cosine
+    vs baseline popularitas (3 produk terpopuler yang lolos filter wajib) pada 60 profil dummy; menghitung
+    precision@3, recall@3, hard-filter pass, jumlah fallback, ringkasan per jenis kulit, dan status target.
+  - `data/eval_profiles.json`: 60 profil dummy (N01–N10, D01–D12, O01–O12, C01–C12, S01–S14) dengan label
+    relevan dihitung aturan deterministik (lolos filter wajib **dan** menargetkan ≥ 1 keluhan; setiap profil ≥ 2 relevan).
+    Dibuat lewat skrip generator sementara di `%TEMP%` (bukan bagian repo, tidak dipanggil saat runtime).
+  - Bobot cosine (keluhan 3, alkohol 1,5, tekstur 1) tidak diubah setelah melihat hasil.
+- **Hasil/bukti:** `npm run eval` exit 0 →
+  Model cosine **precision@3 = 0.956, recall@3 = 0.638, hard-filter pass = 100.0%**;
+  Baseline populer **precision@3 = 0.561, recall@3 = 0.379**; fallback `popular_fallback` 0 dari 60;
+  target ≥ 0.80 TERCAPAI. Per jenis kulit (model P@3/base P@3/R@3/base R@3): normal 0.967/0.467/0.570/0.277;
+  dry 0.917/0.639/0.646/0.471; oily 1.000/0.694/0.640/0.431; combination 1.000/0.472/0.604/0.272;
+  sensitive 0.905/0.524/0.707/0.419. Output lengkap ditempel di `docs/PENGUJIAN.md` §3.
+- **Error/temuan:** 8 profil (N07, D01, D04, D12, S02, S03, S07, S14) hanya punya 2 produk relevan sehingga
+  precision@3 = 0.667; katalog dummy tidak punya produk `acne` untuk kulit `sensitive`.
+- **Perbaikan:** Tidak melakukan tuning model/data terhadap data uji; temuan dilaporkan apa adanya di
+  `docs/PENGUJIAN.md` dan `README.md`.
+- **File:** `scripts/eval-recommender.ts`, `data/eval_profiles.json`.
+- **Commit:** `f76a8ee feat(ai): mesin rekomendasi cosine similarity, 60 profil uji, dan skrip evaluasi`.
+
+---
+
+## 2026-12-24 — Tahap 3.9b (Uji E2E API + UI browser, perbaikan)
+
+- **Prompt mahasiswa:** (lanjutan; "LANJUT sampai tahap pembuatan sistem").
+- **Yang dikerjakan:**
+  - Build produksi (`npm run build`, exit 0) lalu menjalankan `npm start` (port 3100, lalu 3000).
+  - Uji E2E API dengan skrip Node `fetch` + cookie jar: halaman (9 URL → 200), auth & cookie HttpOnly,
+    validasi 422, role 401/403, kuesioner 3 mode (`cosine`, `popular_fallback`, `no_candidate`), kepemilikan
+    data (pemilik/admin/403/404/400), feedback upsert + aturan, CRUD produk admin (POST/PATCH/DELETE
+    `deleted` vs `deactivated` lalu dipulihkan), dashboard, logout. Hasil lengkap di `docs/PENGUJIAN.md` §4.
+  - Uji tampilan di browser in-app (viewport 800px): login isi otomatis → kuesioner 7 langkah → `/hasil/5`
+    → rating 5 bintang → `/riwayat` → keluar → login admin → `/admin` (3 pengguna, 5 kuesioner, 2 rating,
+    4.00/5) → `/admin/produk` (24 baris) → tambah "Produk Uji UI" (25 baris) → hapus (24 baris).
+    Tangkapan layar disimpan di `docs/screenshots/` (01-landing, 02-hasil-rekomendasi, 03-dashboard-admin).
+  - Menemukan navbar meluap di lebar ±800px (tautan terpotong) → padding tautan dibuat responsif
+    (`px-2.5 sm:px-3`) dan teks "Hai, …" baru tampil mulai `lg:` di `src/components/Navbar.tsx`.
+  - Reset database dengan `npm run db:init` agar state bersih (2 akun demo, 24 produk, 0 kuesioner).
+- **Hasil/bukti:** seluruh 63 langkah uji sesuai harapan; setelah reset: `[ok] 24 produk dummy dimasukkan`,
+  `GET /api/products` → 24 produk, `GET /api/auth/me` tanpa login → 401.
+- **Error:** Server background port 3100 berhenti setelah rebuild → dijalankan ulang di port 3000;
+  `npm run eval` dari PowerShell tanpa folder Node di PATH gagal `"node" is not recognized` → ulangi
+  dengan `$env:Path` memuat folder Node portable (exit 0).
+- **Perbaikan:** Perbaikan navbar; pembersihan file sementara (`scripts/_check*.ts`, `_check.mjs`).
+- **File:** `src/components/Navbar.tsx`, `docs/PENGUJIAN.md`, `docs/screenshots/*`.
+
+---
+
+## 2026-12-24 — Tahap 3 (Dokumentasi & commit konfigurasi)
+
+- **Prompt mahasiswa:** (lanjutan).
+- **Yang dikerjakan:** Menulis `README.md` (deskripsi, fitur, teknologi, cara pasang/run dengan PostgreSQL lokal
+  atau Neon, akun demo, hasil evaluasi nyata, alur halaman, langkah deploy, keamanan); menulis
+  `docs/PENGUJIAN.md`; memperbarui `AGENTS.md` dan `docs/DESIGN.md` (driver `postgres`, seed di
+  `scripts/init-db.mjs`, status Tahap 3, catatan lingkungan & keterbatasan); memperbarui status `docs/RENCANA.md`;
+  commit file konfigurasi & screenshot.
+- **Hasil/bukti:** dokumen di atas; `git log --oneline` memuat commit `chore:`/`docs:`.
+- **Error:** tidak ada.
+- **File:** `README.md`, `docs/PENGUJIAN.md`, `docs/AGENT_LOG.md`, `AGENTS.md`, `docs/DESIGN.md`, `docs/RENCANA.md`,
+  `.env.example`, `.gitignore`, `package.json`, `package-lock.json`, `next.config.ts`, `tsconfig.json`,
+  `eslint.config.mjs`, `public/`, `docs/screenshots/`.
+- **Menunggu mahasiswa:** akun Neon + GitHub + Vercel untuk deploy (langkah 3.10) dan uji pengguna nyata (opsional).
