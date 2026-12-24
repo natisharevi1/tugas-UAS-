@@ -242,14 +242,14 @@ export default function AdminDashboardPage() {
                   <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-pink text-[11px] font-bold text-rose-dark">
                     {index + 1}
                   </span>
-                  <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-lg bg-pink-soft">
+                  <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-lg bg-white">
                     {product.image_url && (
                       <Image
                         src={product.image_url}
                         alt=""
                         fill
                         sizes="36px"
-                        className="object-contain p-0.5 mix-blend-multiply"
+                        className="object-contain p-0.5"
                       />
                     )}
                   </div>

@@ -91,7 +91,7 @@ export default function ProductDetailPage() {
       </Link>
 
       <div className="mt-5 grid gap-8 lg:grid-cols-[0.95fr_1.05fr]">
-        <div className="card overflow-hidden bg-pink-soft">
+        <div className="card overflow-hidden bg-white">
           <div className="relative aspect-square w-full">
             {product.image_url ? (
               <Image
@@ -100,7 +100,7 @@ export default function ProductDetailPage() {
                 fill
                 sizes="(max-width: 1024px) 100vw, 45vw"
                 priority
-                className="object-contain p-8 mix-blend-multiply"
+                className="object-contain p-6 sm:p-8"
               />
             ) : (
               <div className="flex h-full items-center justify-center text-rose/60">

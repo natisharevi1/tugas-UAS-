@@ -6,11 +6,31 @@
     "category": "cleanser",
     "price": 30000,
     "description": "Sabun pembersih wajah bertekstur creamy foam yang membantu mengangkat kotoran dan minyak tanpa membuat kulit terasa kering. Diperkaya niacinamide dan oxyceramide untuk kulit yang tampak lebih cerah dan lembap.",
-    "benefits": ["Membersihkan wajah dari debu dan minyak", "Membantu mencerahkan kulit kusam", "Menjaga kelembapan skin barrier"],
-    "skin_types": ["normal", "dry", "oily", "combination", "sensitive"],
-    "concerns": ["dullness", "dryness"],
-    "needs": ["brightening", "moisturizing"],
-    "ingredients": ["Niacinamide", "Oxyceramide", "Summer Plum Extract"],
+    "benefits": [
+      "Membersihkan wajah dari debu dan minyak",
+      "Membantu mencerahkan kulit kusam",
+      "Menjaga kelembapan skin barrier"
+    ],
+    "skin_types": [
+      "normal",
+      "dry",
+      "oily",
+      "combination",
+      "sensitive"
+    ],
+    "concerns": [
+      "dullness",
+      "dryness"
+    ],
+    "needs": [
+      "brightening",
+      "moisturizing"
+    ],
+    "ingredients": [
+      "Niacinamide",
+      "Oxyceramide",
+      "Summer Plum Extract"
+    ],
     "texture": "cream",
     "fragrance_free": true,
     "alcohol_free": true,
@@ -25,11 +45,31 @@
     "category": "cleanser",
     "price": 19500,
     "description": "Versi praktis dari Bright Stuff Facial Cleanser untuk mencoba rutinitas mencerahkan. Formula lembut dengan niacinamide dan oxyceramide, cocok untuk pemakaian harian.",
-    "benefits": ["Ukuran travel friendly", "Membersihkan tanpa rasa kencang", "Membantu merawat kulit kusam"],
-    "skin_types": ["normal", "dry", "oily", "combination", "sensitive"],
-    "concerns": ["dullness", "dryness"],
-    "needs": ["brightening", "moisturizing"],
-    "ingredients": ["Niacinamide", "Oxyceramide", "Summer Plum Extract"],
+    "benefits": [
+      "Ukuran travel friendly",
+      "Membersihkan tanpa rasa kencang",
+      "Membantu merawat kulit kusam"
+    ],
+    "skin_types": [
+      "normal",
+      "dry",
+      "oily",
+      "combination",
+      "sensitive"
+    ],
+    "concerns": [
+      "dullness",
+      "dryness"
+    ],
+    "needs": [
+      "brightening",
+      "moisturizing"
+    ],
+    "ingredients": [
+      "Niacinamide",
+      "Oxyceramide",
+      "Summer Plum Extract"
+    ],
     "texture": "cream",
     "fragrance_free": true,
     "alcohol_free": true,
@@ -44,11 +84,30 @@
     "category": "cleanser",
     "price": 34000,
     "description": "Pembersih wajah dengan prebiotic dan tranexamic acid yang membantu merawat kulit kusam serta menjaga keseimbangan kulit. Teksturnya ringan dan mudah dibilas.",
-    "benefits": ["Membantu menyamarkan noda gelap", "Menjaga keseimbangan mikrobiom kulit", "Membuat kulit terasa lebih segar"],
-    "skin_types": ["normal", "oily", "combination"],
-    "concerns": ["dullness", "dark_spots", "pores"],
-    "needs": ["brightening", "oil_control"],
-    "ingredients": ["Prebiotic", "Tranexamic Acid", "Niacinamide"],
+    "benefits": [
+      "Membantu menyamarkan noda gelap",
+      "Menjaga keseimbangan mikrobiom kulit",
+      "Membuat kulit terasa lebih segar"
+    ],
+    "skin_types": [
+      "normal",
+      "oily",
+      "combination"
+    ],
+    "concerns": [
+      "dullness",
+      "dark_spots",
+      "pores"
+    ],
+    "needs": [
+      "brightening",
+      "oil_control"
+    ],
+    "ingredients": [
+      "Prebiotic",
+      "Tranexamic Acid",
+      "Niacinamide"
+    ],
     "texture": "gel",
     "fragrance_free": true,
     "alcohol_free": true,
@@ -63,11 +122,30 @@
     "category": "cleanser",
     "price": 21500,
     "description": "Ukuran 50ml dari Bright Stuff Prebiotic Cleanser yang praktis dibawa bepergian. Membantu membersihkan wajah sekaligus merawat kulit kusam dan pori-pori.",
-    "benefits": ["Praktis untuk dibawa", "Membantu merawat pori-pori", "Kulit terasa bersih dan segar"],
-    "skin_types": ["normal", "oily", "combination"],
-    "concerns": ["dullness", "dark_spots", "pores"],
-    "needs": ["brightening", "oil_control"],
-    "ingredients": ["Prebiotic", "Tranexamic Acid", "Niacinamide"],
+    "benefits": [
+      "Praktis untuk dibawa",
+      "Membantu merawat pori-pori",
+      "Kulit terasa bersih dan segar"
+    ],
+    "skin_types": [
+      "normal",
+      "oily",
+      "combination"
+    ],
+    "concerns": [
+      "dullness",
+      "dark_spots",
+      "pores"
+    ],
+    "needs": [
+      "brightening",
+      "oil_control"
+    ],
+    "ingredients": [
+      "Prebiotic",
+      "Tranexamic Acid",
+      "Niacinamide"
+    ],
     "texture": "gel",
     "fragrance_free": true,
     "alcohol_free": true,
@@ -82,11 +160,29 @@
     "category": "cleanser",
     "price": 33000,
     "description": "Sabun pembersih untuk kulit berminyak dan berjerawat. Membantu mengangkat minyak berlebih serta menjaga kulit tetap nyaman setelah mencuci.",
-    "benefits": ["Membantu mengurangi minyak berlebih", "Merawat kulit berjerawat", "Membersihkan pori-pori"],
-    "skin_types": ["oily", "combination"],
-    "concerns": ["acne", "oiliness", "pores"],
-    "needs": ["acne_care", "oil_control"],
-    "ingredients": ["Summer Plum Extract", "Niacinamide", "Cinnamon Bark Extract"],
+    "benefits": [
+      "Membantu mengurangi minyak berlebih",
+      "Merawat kulit berjerawat",
+      "Membersihkan pori-pori"
+    ],
+    "skin_types": [
+      "oily",
+      "combination"
+    ],
+    "concerns": [
+      "acne",
+      "oiliness",
+      "pores"
+    ],
+    "needs": [
+      "acne_care",
+      "oil_control"
+    ],
+    "ingredients": [
+      "Summer Plum Extract",
+      "Niacinamide",
+      "Cinnamon Bark Extract"
+    ],
     "texture": "gel",
     "fragrance_free": true,
     "alcohol_free": true,
@@ -101,11 +197,29 @@
     "category": "cleanser",
     "price": 20500,
     "description": "Versi 50ml dari face wash untuk kulit berjerawat. Cocok untuk mencoba rutinitas sederhana sebelum membeli ukuran besar.",
-    "benefits": ["Ukuran praktis", "Membantu mengontrol minyak", "Merawat kulit berjerawat"],
-    "skin_types": ["oily", "combination"],
-    "concerns": ["acne", "oiliness", "pores"],
-    "needs": ["acne_care", "oil_control"],
-    "ingredients": ["Summer Plum Extract", "Niacinamide", "Cinnamon Bark Extract"],
+    "benefits": [
+      "Ukuran praktis",
+      "Membantu mengontrol minyak",
+      "Merawat kulit berjerawat"
+    ],
+    "skin_types": [
+      "oily",
+      "combination"
+    ],
+    "concerns": [
+      "acne",
+      "oiliness",
+      "pores"
+    ],
+    "needs": [
+      "acne_care",
+      "oil_control"
+    ],
+    "ingredients": [
+      "Summer Plum Extract",
+      "Niacinamide",
+      "Cinnamon Bark Extract"
+    ],
     "texture": "gel",
     "fragrance_free": true,
     "alcohol_free": true,
@@ -120,11 +234,30 @@
     "category": "moisturizer",
     "price": 30000,
     "description": "Pelembap gel ringan untuk kulit berjerawat. Membantu meredakan kemerahan dan menjaga kelembapan tanpa rasa lengket.",
-    "benefits": ["Melembapkan kulit berjerawat", "Membantu meredakan kemerahan", "Tekstur ringan dan cepat meresap"],
-    "skin_types": ["oily", "combination"],
-    "concerns": ["acne", "redness", "oiliness"],
-    "needs": ["acne_care", "soothing", "moisturizing"],
-    "ingredients": ["Rosebay Willowherb Extract", "Trehalose", "Mild BHA"],
+    "benefits": [
+      "Melembapkan kulit berjerawat",
+      "Membantu meredakan kemerahan",
+      "Tekstur ringan dan cepat meresap"
+    ],
+    "skin_types": [
+      "oily",
+      "combination"
+    ],
+    "concerns": [
+      "acne",
+      "redness",
+      "oiliness"
+    ],
+    "needs": [
+      "acne_care",
+      "soothing",
+      "moisturizing"
+    ],
+    "ingredients": [
+      "Rosebay Willowherb Extract",
+      "Trehalose",
+      "Mild BHA"
+    ],
     "texture": "gel",
     "fragrance_free": true,
     "alcohol_free": true,
@@ -139,11 +272,29 @@
     "category": "moisturizer",
     "price": 32000,
     "description": "Gel penenang untuk kulit berjerawat dan mudah merah. Membantu memberikan sensasi segar serta merawat kulit saat breakout.",
-    "benefits": ["Menenangkan kulit kemerahan", "Membantu merawat jerawat", "Ringan untuk pemakaian malam"],
-    "skin_types": ["oily", "combination", "sensitive"],
-    "concerns": ["acne", "redness"],
-    "needs": ["acne_care", "soothing"],
-    "ingredients": ["Rosebay Willowherb Extract", "Mild BHA", "Trehalose"],
+    "benefits": [
+      "Menenangkan kulit kemerahan",
+      "Membantu merawat jerawat",
+      "Ringan untuk pemakaian malam"
+    ],
+    "skin_types": [
+      "oily",
+      "combination",
+      "sensitive"
+    ],
+    "concerns": [
+      "acne",
+      "redness"
+    ],
+    "needs": [
+      "acne_care",
+      "soothing"
+    ],
+    "ingredients": [
+      "Rosebay Willowherb Extract",
+      "Mild BHA",
+      "Trehalose"
+    ],
     "texture": "gel",
     "fragrance_free": true,
     "alcohol_free": true,
@@ -158,11 +309,32 @@
     "category": "moisturizer",
     "price": 42000,
     "description": "Pelembap gel dengan madecassoside dan cicapro untuk kulit yang mudah merah. Membantu menghidrasi dan menenangkan kulit tanpa rasa lengket.",
-    "benefits": ["Menenangkan kemerahan", "Menghidrasi hingga lapisan kulit", "Cocok untuk kulit sensitif"],
-    "skin_types": ["sensitive", "dry", "combination", "oily"],
-    "concerns": ["redness", "dryness", "acne"],
-    "needs": ["soothing", "moisturizing", "acne_care"],
-    "ingredients": ["Madecassoside", "Cicapro", "Hyaluronic Acid"],
+    "benefits": [
+      "Menenangkan kemerahan",
+      "Menghidrasi hingga lapisan kulit",
+      "Cocok untuk kulit sensitif"
+    ],
+    "skin_types": [
+      "sensitive",
+      "dry",
+      "combination",
+      "oily"
+    ],
+    "concerns": [
+      "redness",
+      "dryness",
+      "acne"
+    ],
+    "needs": [
+      "soothing",
+      "moisturizing",
+      "acne_care"
+    ],
+    "ingredients": [
+      "Madecassoside",
+      "Cicapro",
+      "Hyaluronic Acid"
+    ],
     "texture": "gel",
     "fragrance_free": true,
     "alcohol_free": true,
@@ -175,13 +347,33 @@
     "name": "Bright Stuff Moisturizing Cream",
     "brand": "Emina",
     "category": "moisturizer",
-    "price": 27500,
+    "price": 26000,
     "description": "Pelembap harian dengan summer plum extract dan vitamin E. Membantu mencerahkan serta menjaga kulit tetap lembap sepanjang hari.",
-    "benefits": ["Melembapkan kulit", "Membantu mencerahkan", "Membuat kulit tampak lebih halus"],
-    "skin_types": ["normal", "dry", "combination", "sensitive"],
-    "concerns": ["dullness", "dryness", "dark_spots"],
-    "needs": ["moisturizing", "brightening"],
-    "ingredients": ["Summer Plum Extract", "Vitamin E", "Niacinamide"],
+    "benefits": [
+      "Melembapkan kulit",
+      "Membantu mencerahkan",
+      "Membuat kulit tampak lebih halus"
+    ],
+    "skin_types": [
+      "normal",
+      "dry",
+      "combination",
+      "sensitive"
+    ],
+    "concerns": [
+      "dullness",
+      "dryness",
+      "dark_spots"
+    ],
+    "needs": [
+      "moisturizing",
+      "brightening"
+    ],
+    "ingredients": [
+      "Summer Plum Extract",
+      "Vitamin E",
+      "Niacinamide"
+    ],
     "texture": "cream",
     "fragrance_free": true,
     "alcohol_free": true,
@@ -196,11 +388,32 @@
     "category": "sunscreen",
     "price": 35000,
     "description": "Tabir surya bertekstur gel yang ringan dan tidak lengket. Memberikan perlindungan SPF 50 PA++++ untuk aktivitas sehari-hari.",
-    "benefits": ["Melindungi kulit dari sinar UVA dan UVB", "Tekstur ringan tanpa white cast", "Cocok untuk kulit berminyak"],
-    "skin_types": ["normal", "dry", "oily", "combination", "sensitive"],
-    "concerns": ["aging", "dark_spots", "dullness"],
-    "needs": ["protection", "brightening"],
-    "ingredients": ["SymWhite 377+", "UV Filters", "Glycerin"],
+    "benefits": [
+      "Melindungi kulit dari sinar UVA dan UVB",
+      "Tekstur ringan tanpa white cast",
+      "Cocok untuk kulit berminyak"
+    ],
+    "skin_types": [
+      "normal",
+      "dry",
+      "oily",
+      "combination",
+      "sensitive"
+    ],
+    "concerns": [
+      "aging",
+      "dark_spots",
+      "dullness"
+    ],
+    "needs": [
+      "protection",
+      "brightening"
+    ],
+    "ingredients": [
+      "SymWhite 377+",
+      "UV Filters",
+      "Glycerin"
+    ],
     "texture": "gel",
     "fragrance_free": true,
     "alcohol_free": true,
@@ -215,16 +428,490 @@
     "category": "moisturizer",
     "price": 27500,
     "description": "Krim malam yang membantu merawat kulit kusam saat tidur. Teksturnya nyaman dan cocok untuk rutinitas malam sederhana.",
-    "benefits": ["Merawat kulit saat tidur", "Membantu mencerahkan", "Melembapkan kulit"],
-    "skin_types": ["normal", "dry", "combination", "sensitive"],
-    "concerns": ["dullness", "dryness", "aging"],
-    "needs": ["moisturizing", "brightening"],
-    "ingredients": ["Summer Plum Extract", "Niacinamide", "Vitamin E"],
+    "benefits": [
+      "Merawat kulit saat tidur",
+      "Membantu mencerahkan",
+      "Melembapkan kulit"
+    ],
+    "skin_types": [
+      "normal",
+      "dry",
+      "combination",
+      "sensitive"
+    ],
+    "concerns": [
+      "dullness",
+      "dryness",
+      "aging"
+    ],
+    "needs": [
+      "moisturizing",
+      "brightening"
+    ],
+    "ingredients": [
+      "Summer Plum Extract",
+      "Niacinamide",
+      "Vitamin E"
+    ],
     "texture": "rich",
     "fragrance_free": true,
     "alcohol_free": true,
     "popularity": 74,
-    "image_url": "",
+    "image_url": "/products/moisturizer-night-cream.png",
+    "is_active": true
+  },
+  {
+    "id": 13,
+    "name": "Bright Stuff Face Wash 100ml",
+    "brand": "Emina",
+    "category": "cleanser",
+    "price": 30000,
+    "description": "Pembersih wajah harian dengan Summer Plum Extract dan Vitamin B3 yang membersihkan kotoran serta kulit kusam, sekaligus menjaga kelembapan wajah.",
+    "benefits": [
+      "Membersihkan kotoran dan minyak berlebih",
+      "Membantu mencerahkan kulit kusam",
+      "Menjaga kelembapan setelah cuci muka"
+    ],
+    "skin_types": [
+      "normal",
+      "dry",
+      "oily",
+      "combination",
+      "sensitive"
+    ],
+    "concerns": [
+      "dullness",
+      "oiliness"
+    ],
+    "needs": [
+      "brightening",
+      "oil_control"
+    ],
+    "ingredients": [
+      "Summer Plum Extract",
+      "Vitamin B3 (Niacinamide)"
+    ],
+    "texture": "cream",
+    "fragrance_free": false,
+    "alcohol_free": false,
+    "popularity": 91,
+    "image_url": "/products/cleanser-facewash-bright.png",
+    "is_active": true
+  },
+  {
+    "id": 14,
+    "name": "Bright Stuff Face Wash 50ml",
+    "brand": "Emina",
+    "category": "cleanser",
+    "price": 19000,
+    "description": "Versi praktis Bright Stuff Face Wash untuk dibawa traveling. Formula yang sama dengan ukuran 100ml: membersihkan tanpa membuat kulit kering.",
+    "benefits": [
+      "Ukuran kecil, mudah dibawa",
+      "Membersihkan wajah setiap hari",
+      "Membantu menjaga kecerahan kulit"
+    ],
+    "skin_types": [
+      "normal",
+      "dry",
+      "oily",
+      "combination",
+      "sensitive"
+    ],
+    "concerns": [
+      "dullness",
+      "oiliness"
+    ],
+    "needs": [
+      "brightening",
+      "oil_control"
+    ],
+    "ingredients": [
+      "Summer Plum Extract",
+      "Vitamin B3 (Niacinamide)"
+    ],
+    "texture": "cream",
+    "fragrance_free": false,
+    "alcohol_free": false,
+    "popularity": 74,
+    "image_url": "/products/cleanser-facewash-bright-50.png",
+    "is_active": true
+  },
+  {
+    "id": 15,
+    "name": "Emina Oat Made Cica Acne Calm Low pH Cleanser 70ml",
+    "brand": "Emina",
+    "category": "cleanser",
+    "price": 38000,
+    "description": "Pembersih wajah pH rendah dengan oat dan centella (cica) yang membantu menenangkan kulit berjerawat. Membersihkan tanpa meninggalkan rasa kencang.",
+    "benefits": [
+      "Membersihkan tanpa membuat kulit kering",
+      "Menenangkan kulit yang mudah berjerawat",
+      "Menjaga keseimbangan pH kulit"
+    ],
+    "skin_types": [
+      "normal",
+      "oily",
+      "combination",
+      "sensitive"
+    ],
+    "concerns": [
+      "acne",
+      "redness",
+      "oiliness"
+    ],
+    "needs": [
+      "acne_care",
+      "soothing",
+      "oil_control"
+    ],
+    "ingredients": [
+      "Oat Extract",
+      "Centella Asiatica (Cica)"
+    ],
+    "texture": "gel",
+    "fragrance_free": false,
+    "alcohol_free": false,
+    "popularity": 88,
+    "image_url": "/products/cleanser-oat-cica.png",
+    "is_active": true
+  },
+  {
+    "id": 16,
+    "name": "Emina Made-Calm & Purify Low pH Micellar Water 300ml",
+    "brand": "Emina",
+    "category": "cleanser",
+    "price": 53000,
+    "description": "Micellar water pH rendah dengan salicylic acid dan madecassoside. Mengangkat makeup, sunscreen, dan minyak berlebih sambil menenangkan kulit berjerawat.",
+    "benefits": [
+      "Mengangkat makeup dan minyak berlebih",
+      "Meredakan kemerahan akibat jerawat",
+      "Membersihkan pori-pori dengan salicylic acid"
+    ],
+    "skin_types": [
+      "oily",
+      "combination",
+      "sensitive"
+    ],
+    "concerns": [
+      "acne",
+      "oiliness",
+      "redness",
+      "pores"
+    ],
+    "needs": [
+      "acne_care",
+      "oil_control",
+      "soothing"
+    ],
+    "ingredients": [
+      "Salicylic Acid",
+      "Madecassoside"
+    ],
+    "texture": "light",
+    "fragrance_free": false,
+    "alcohol_free": false,
+    "popularity": 85,
+    "image_url": "/products/micellar-madecalm.png",
+    "is_active": true
+  },
+  {
+    "id": 17,
+    "name": "Emina Made-Calm & Purify Low pH Micellar Water 125ml",
+    "brand": "Emina",
+    "category": "cleanser",
+    "price": 35000,
+    "description": "Ukuran 125ml dari Made-Calm & Purify Micellar Water. Praktis untuk mencoba atau dibawa bepergian, dengan formula lembut untuk kulit berminyak dan sensitif.",
+    "benefits": [
+      "Ukuran praktis untuk traveling",
+      "Mengangkat sisa makeup dan kotoran",
+      "Formula lembut untuk kulit sensitif"
+    ],
+    "skin_types": [
+      "oily",
+      "combination",
+      "sensitive"
+    ],
+    "concerns": [
+      "acne",
+      "oiliness",
+      "redness"
+    ],
+    "needs": [
+      "acne_care",
+      "oil_control",
+      "soothing"
+    ],
+    "ingredients": [
+      "Salicylic Acid",
+      "Madecassoside"
+    ],
+    "texture": "light",
+    "fragrance_free": false,
+    "alcohol_free": false,
+    "popularity": 70,
+    "image_url": "/products/micellar-madecalm.png",
+    "is_active": true
+  },
+  {
+    "id": 18,
+    "name": "Micellar Water Drop Cleanser – Bright Stuff 100ml",
+    "brand": "Emina",
+    "category": "cleanser",
+    "price": 35000,
+    "description": "Micellar water yang membantu mengangkat kotoran dan makeup membandel tanpa perlu dibilas. Diperkaya ekstrak summer plum agar wajah tampak lebih cerah dan segar.",
+    "benefits": [
+      "Mengangkat makeup tanpa dibilas",
+      "Membantu mencerahkan kulit kusam",
+      "Menyegarkan wajah setelah beraktivitas"
+    ],
+    "skin_types": [
+      "normal",
+      "dry",
+      "oily",
+      "combination",
+      "sensitive"
+    ],
+    "concerns": [
+      "dullness",
+      "pores"
+    ],
+    "needs": [
+      "brightening",
+      "oil_control"
+    ],
+    "ingredients": [
+      "Summer Plum Extract"
+    ],
+    "texture": "light",
+    "fragrance_free": false,
+    "alcohol_free": false,
+    "popularity": 82,
+    "image_url": "/products/micellar-bright-stuff.png",
+    "is_active": true
+  },
+  {
+    "id": 19,
+    "name": "Bright Stuff Tone Up Cream",
+    "brand": "Emina",
+    "category": "moisturizer",
+    "price": 26500,
+    "description": "Krim tone up dengan ekstrak summer plum yang mencerahkan kulit seketika dan membuat kulit terasa halus. Membantu menyamarkan noda hitam akibat sinar matahari atau bekas jerawat.",
+    "benefits": [
+      "Mencerahkan kulit seketika",
+      "Menyamarkan noda hitam dan bekas jerawat",
+      "Membuat kulit terasa halus"
+    ],
+    "skin_types": [
+      "normal",
+      "oily",
+      "combination"
+    ],
+    "concerns": [
+      "dullness",
+      "dark_spots"
+    ],
+    "needs": [
+      "brightening"
+    ],
+    "ingredients": [
+      "Summer Plum Extract"
+    ],
+    "texture": "cream",
+    "fragrance_free": false,
+    "alcohol_free": false,
+    "popularity": 79,
+    "image_url": "/products/moisturizer-tone-up.png",
+    "is_active": true
+  },
+  {
+    "id": 20,
+    "name": "Emina Sun Battle SPF 50 PA++++ Barrier Hydraburst Sunscreen 30ml",
+    "brand": "Emina",
+    "category": "sunscreen",
+    "price": 45000,
+    "description": "Tabir surya dengan perlindungan maksimal SPF 50 PA++++ dan Encapsulated UV Filter. Teksturnya ringan, melembapkan, dan tidak lengket untuk pemakaian harian.",
+    "benefits": [
+      "Perlindungan UV maksimal SPF 50 PA++++",
+      "Meningkatkan kelembapan kulit",
+      "Ringan dan nyaman dipakai setiap hari"
+    ],
+    "skin_types": [
+      "normal",
+      "dry",
+      "oily",
+      "combination",
+      "sensitive"
+    ],
+    "concerns": [
+      "dryness",
+      "dullness"
+    ],
+    "needs": [
+      "protection",
+      "moisturizing"
+    ],
+    "ingredients": [
+      "Encapsulated UV Filter"
+    ],
+    "texture": "light",
+    "fragrance_free": false,
+    "alcohol_free": false,
+    "popularity": 93,
+    "image_url": "/products/sunscreen-spf50-hydraburst.png",
+    "is_active": true
+  },
+  {
+    "id": 21,
+    "name": "Emina Sun Battle SPF 50 PA++++ Cica Acne Fighter Sunscreen",
+    "brand": "Emina",
+    "category": "sunscreen",
+    "price": 45000,
+    "description": "Tabir surya ringan dengan SPF 50 PA++++, cica, dan salicylic acid untuk membantu mengurangi ukuran dan jumlah jerawat sekaligus melindungi kulit dari sinar UV.",
+    "benefits": [
+      "Melindungi kulit dari sinar UV",
+      "Membantu mengurangi jerawat",
+      "Menenangkan kulit dengan cica"
+    ],
+    "skin_types": [
+      "normal",
+      "oily",
+      "combination",
+      "sensitive"
+    ],
+    "concerns": [
+      "acne",
+      "redness",
+      "oiliness"
+    ],
+    "needs": [
+      "protection",
+      "acne_care",
+      "soothing"
+    ],
+    "ingredients": [
+      "Cica",
+      "Salicylic Acid",
+      "Encapsulated UV Filter"
+    ],
+    "texture": "light",
+    "fragrance_free": false,
+    "alcohol_free": false,
+    "popularity": 90,
+    "image_url": "/products/sunscreen-spf50-cica.png",
+    "is_active": true
+  },
+  {
+    "id": 22,
+    "name": "Emina Sun Battle SPF 35 PA+++ Acne Clear Cica",
+    "brand": "Emina",
+    "category": "sunscreen",
+    "price": 35750,
+    "description": "Sunscreen SPF 35 PA+++ dengan tekstur ringan, mudah meresap, dan tanpa white cast. Dilengkapi cica dan allantoin untuk membantu melawan jerawat sekaligus menenangkan kulit.",
+    "benefits": [
+      "SPF 35 PA+++ dengan next generation UV filter",
+      "Tanpa white cast dan tidak lengket",
+      "Cica + allantoin menenangkan kulit"
+    ],
+    "skin_types": [
+      "normal",
+      "oily",
+      "combination",
+      "sensitive"
+    ],
+    "concerns": [
+      "acne",
+      "redness"
+    ],
+    "needs": [
+      "protection",
+      "acne_care",
+      "soothing"
+    ],
+    "ingredients": [
+      "Cica",
+      "Allantoin",
+      "Encapsulated UV Filter"
+    ],
+    "texture": "light",
+    "fragrance_free": false,
+    "alcohol_free": false,
+    "popularity": 84,
+    "image_url": "/products/sunscreen-spf35-acne.png",
+    "is_active": true
+  },
+  {
+    "id": 23,
+    "name": "Emina Sun Battle Bright Glow SPF 35 PA+++",
+    "brand": "Emina",
+    "category": "sunscreen",
+    "price": 35750,
+    "description": "Sunscreen SPF 35 PA+++ yang ringan dan tanpa white cast, dengan Amino Vit C untuk merawat skin barrier sekaligus membuat kulit tampak lebih cerah dan terhidrasi.",
+    "benefits": [
+      "Melindungi kulit dari sinar UV",
+      "Membantu mencerahkan kulit",
+      "Menjaga kelembapan skin barrier"
+    ],
+    "skin_types": [
+      "normal",
+      "dry",
+      "oily",
+      "combination",
+      "sensitive"
+    ],
+    "concerns": [
+      "dullness",
+      "dark_spots",
+      "dryness"
+    ],
+    "needs": [
+      "protection",
+      "brightening",
+      "moisturizing"
+    ],
+    "ingredients": [
+      "Amino Vit C",
+      "Encapsulated UV Filter"
+    ],
+    "texture": "light",
+    "fragrance_free": false,
+    "alcohol_free": false,
+    "popularity": 87,
+    "image_url": "/products/sunscreen-spf35-bright.png",
+    "is_active": true
+  },
+  {
+    "id": 24,
+    "name": "Emina HyaluBright & Smooth Low pH Micellar Water 300ml",
+    "brand": "Emina",
+    "category": "cleanser",
+    "price": 53000,
+    "description": "Micellar water pH rendah bertekstur ringan untuk mengangkat sisa makeup, sunscreen, dan kotoran tanpa membuat kulit terasa kencang. Cocok untuk double cleansing harian.",
+    "benefits": [
+      "Mengangkat sisa makeup dan sunscreen",
+      "Membersihkan tanpa rasa kencang",
+      "Ringan untuk pemakaian harian"
+    ],
+    "skin_types": [
+      "normal",
+      "dry",
+      "oily",
+      "combination",
+      "sensitive"
+    ],
+    "concerns": [
+      "dullness",
+      "dryness"
+    ],
+    "needs": [
+      "brightening",
+      "moisturizing"
+    ],
+    "ingredients": [],
+    "texture": "light",
+    "fragrance_free": false,
+    "alcohol_free": false,
+    "popularity": 76,
+    "image_url": "/products/micellar-hyalubright.png",
     "is_active": true
   }
 ]

@@ -8,7 +8,8 @@
 | Akun uji | `admin@skinmatch.demo` / `admin1234`, `user@skinmatch.demo` / `user1234` |
 | Status | Semua skenario di bawah **lulus** sesuai output nyata yang ditempel |
 
-> Semua data adalah **data dummy**: 12 produk Emina, 2 akun demo, 4 pertanyaan kuesioner.
+> Semua data adalah **data dummy**: 24 produk Emina (nama, harga, dan gambar mengacu pada situs
+> resmi Emina), 2 akun demo, 4 pertanyaan kuesioner.
 > Foto produk memakai packshot resmi Emina sebagai materi prototipe; bukan katalog resmi dan
 > tidak ada transaksi.
 
@@ -60,7 +61,7 @@ Route hasil build (ringkas):
 ### 3.1 Data publik
 
 ```text
-GET /api/products        -> 12 produk
+GET /api/products        -> 24 produk
 GET /api/quiz-questions  -> 4 pertanyaan (skin_type, concerns, need, texture_pref)
 ```
 
@@ -95,6 +96,10 @@ POST /api/assessments (jawaban tidak lengkap) -> 422
 POST   /api/admin/products      -> 201 (id=14, "Uji Produk Emina")
 PATCH  /api/admin/products/14   -> 200, price 25000 -> 27000
 DELETE /api/admin/products/14   -> 200, mode=deleted ("Produk dihapus permanen.")
+```
+
+> Catatan: pengujian CRUD ini dilakukan saat katalog masih 12 produk sehingga id uji = 14.
+> Setelah katalog diperluas menjadi 24 produk, id produk baru dimulai dari 25.
 ```
 
 ### 3.5 CRUD kuesioner (admin)
@@ -133,12 +138,12 @@ Angka dihitung dari query database, bukan konstanta.
 
 | Halaman | Yang diperiksa | Hasil |
 |---|---|---|
-| `/` | hero, 12 kartu produk, gambar termuat, filter & pencarian | berhasil; gambar tampil menyatu dengan latar kartu (`mix-blend-multiply`) |
+| `/` | hero, 24 kartu produk, gambar termuat, filter & pencarian | berhasil; packshot tampil bersih di latar putih |
 | `/kuesioner` | progress bar 25% → 100%, 4 langkah, tombol Kembali/Lanjut | berhasil; langkah 1 "Lanjut" nonaktif sebelum memilih |
 | `/hasil/5` | ringkasan kulit, keluhan, 3 kartu + kecocokan + alasan, disclaimer | berhasil |
 | `/riwayat` | daftar terbaru di atas, jumlah produk, tautan detail | berhasil |
 | `/admin` | 4 kartu statistik, grafik aktivitas 7 hari, top 5 produk, aktivitas terbaru | berhasil |
-| `/admin/produk` | tabel 12 produk, filter, tombol aksi | berhasil (tabel bisa digeser horizontal pada layar sempit) |
+| `/admin/produk` | tabel 24 produk, filter, tombol aksi | berhasil (tabel bisa digeser horizontal pada layar sempit) |
 | `/admin/kuesioner` | tabel 4 pertanyaan, dimensi, bobot, jumlah pilihan, aksi | berhasil |
 | `/admin` sebagai user biasa | pesan "Halaman ini hanya untuk admin" | berhasil |
 
@@ -153,25 +158,25 @@ melewati lebar viewport. Grid produk 1 kolom di ponsel, 2 kolom di tablet, 3–4
 
 ```text
 Jumlah profil uji     : 20 (data dummy kombinasi kuesioner)
-Jumlah produk katalog : 12 (data dummy)
-Profil dinilai        : 17 (3 kombinasi dilewati karena tidak ada produk relevan)
+Jumlah produk katalog : 24 (data dummy)
+Profil dinilai        : 20 (0 kombinasi dilewati karena tidak ada produk relevan)
 
-Model (rule-based)  precision@3 = 0.922   recall@3 = 0.680   hard-filter pass = 100.0%
-Baseline (populer)  precision@3 = 0.490   recall@3 = 0.369
-Fallback (popular_fallback): 0 dari 17 profil
+Model (rule-based)  precision@3 = 0.967   recall@3 = 0.445   hard-filter pass = 100.0%
+Baseline (populer)  precision@3 = 0.400   recall@3 = 0.174
+Fallback (popular_fallback): 0 dari 20 profil
 Semua item lolos hard filter di tiap profil: YA
 Hasil deterministik (dua kali jalan sama): YA
 
 --- Ringkasan per jenis kulit ---
 jenis kulit     n   model P@3   base P@3   model R@3   base R@3
-normal          3      0.889      0.556      0.726      0.393
-dry             3      0.778      0.556      0.733      0.600
-oily            4      1.000      0.417      0.675      0.275
-combination     4      1.000      0.417      0.570      0.226
-sensitive       3      0.889      0.556      0.733      0.433
+normal          4      1.000      0.333      0.540      0.110
+dry             4      0.833      0.417      0.669      0.362
+oily            4      1.000      0.417      0.325      0.131
+combination     4      1.000      0.417      0.291      0.116
+sensitive       4      1.000      0.417      0.401      0.148
 
-Target precision@3 >= 0.80 : 0.922 -> TERCAPAI
-Model > baseline           : 0.922 vs 0.490 -> YA
+Target precision@3 >= 0.80 : 0.967 -> TERCAPAI
+Model > baseline           : 0.967 vs 0.400 -> YA
 ```
 
 Catatan jujur: label relevan dibuat dari atribut produk dummy yang sama (ground truth dummy),

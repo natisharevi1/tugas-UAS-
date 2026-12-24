@@ -15,7 +15,7 @@ produk dan pertanyaan kuesioner (termasuk bobot dan urutan) tanpa mengubah kode.
 
 | Peran | Fitur |
 |---|---|
-| Pengunjung | Katalog 12 produk Emina, pencarian, filter kategori & jenis kulit, halaman detail produk (deskripsi, manfaat, jenis kulit, bahan), daftar & masuk akun |
+| Pengunjung | Katalog 24 produk Emina, pencarian, filter kategori & jenis kulit, halaman detail produk (deskripsi, manfaat, jenis kulit, bahan), daftar & masuk akun |
 | Pengguna | Kuesioner 4 langkah dengan progress bar & validasi, hasil 3 rekomendasi + persentase kecocokan + alasan, riwayat hasil (terbaru di atas), halaman detail hasil, ulangi kuesioner, disclaimer |
 | Admin | Dashboard (total produk/pengguna/kuesioner/rekomendasi, grafik aktivitas 7 hari, produk sering direkomendasikan, aktivitas terbaru), katalog, kelola produk (tambah/ubah/hapus/cari/filter/unggah gambar), kelola kuesioner (tambah/ubah/hapus/urutkan pertanyaan & pilihan, atur bobot) |
 | Umum | Sesi login aman (cookie HttpOnly), validasi input di server, pengecekan kepemilikan data, tampilan responsif, loading/empty/error state, notifikasi sukses, konfirmasi hapus |
@@ -47,7 +47,7 @@ Struktur folder:
 ```text
 loreal-skinmatch/                 # nama folder lama, isi sudah Emina × SkinMatch
 ├─ db/schema.sql                  # users, products, quiz_questions, assessments, recommendations, feedback
-├─ data/products.json             # 12 produk Emina
+├─ data/products.json             # 24 produk Emina
 ├─ data/quiz-questions.json       # 4 pertanyaan kuesioner bawaan
 ├─ data/eval_profiles.json        # 60 profil uji dummy
 ├─ public/products/               # packshot produk
@@ -86,7 +86,7 @@ COOKIE_SECURE=false
 
 ```powershell
 npm install
-npm run db:init        # PERINGATAN: menghapus & membuat ulang tabel, seed 12 produk + 2 akun demo
+npm run db:init        # PERINGATAN: menghapus & membuat ulang tabel, seed 24 produk + 2 akun demo
 npm run dev            # http://localhost:3000
 ```
 
@@ -98,6 +98,7 @@ npm run start          # jalankan hasil build
 npm run lint           # ESLint
 npm run typecheck      # tsc --noEmit
 npm run eval           # evaluasi rekomendasi vs baseline popularitas
+npm run db:products    # sinkronkan katalog dari data/products.json tanpa menghapus data lain
 ```
 
 ### Akun demo

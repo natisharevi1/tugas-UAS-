@@ -277,14 +277,14 @@ export default function AdminProdukPage() {
                   <tr key={product.id} className={product.is_active ? "" : "bg-[#fcfafb] text-ink-soft"}>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2.5">
-                        <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-pink-soft">
+                        <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-white">
                           {product.image_url ? (
                             <Image
                               src={product.image_url}
                               alt=""
                               fill
                               sizes="40px"
-                              className="object-contain p-0.5 mix-blend-multiply"
+                              className="object-contain p-0.5"
                             />
                           ) : (
                             <div className="flex h-full items-center justify-center text-rose/50">

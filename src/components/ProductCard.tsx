@@ -23,14 +23,14 @@ export default function ProductCard({
 }) {
   return (
     <article className="card card-lift group flex h-full flex-col overflow-hidden">
-      <div className="relative aspect-[4/3] w-full overflow-hidden bg-pink-soft">
+      <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-line bg-white">
         {product.image_url ? (
           <Image
             src={product.image_url}
             alt={product.name}
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-            className="object-contain p-4 mix-blend-multiply transition-transform duration-300 group-hover:scale-[1.04]"
+            className="object-contain p-4 transition-transform duration-300 group-hover:scale-[1.04]"
           />
         ) : (
           <div className="flex h-full items-center justify-center text-rose/60" aria-hidden="true">

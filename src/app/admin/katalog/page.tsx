@@ -184,14 +184,14 @@ export default function AdminKatalogPage() {
           <div className="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {visible.map((product) => (
               <article key={product.id} className="card card-lift flex flex-col overflow-hidden">
-                <div className="relative aspect-[4/3] w-full bg-pink-soft">
+                <div className="relative aspect-[4/3] w-full bg-white">
                   {product.image_url ? (
                     <Image
                       src={product.image_url}
                       alt={product.name}
                       fill
                       sizes="(max-width: 640px) 100vw, 33vw"
-                      className="object-contain p-4 mix-blend-multiply"
+                      className="object-contain p-4"
                     />
                   ) : (
                     <div className="flex h-full items-center justify-center text-rose/50">
@@ -259,14 +259,14 @@ export default function AdminKatalogPage() {
             </div>
 
             <div className="mt-4 grid gap-4 sm:grid-cols-[180px_1fr]">
-              <div className="relative aspect-square overflow-hidden rounded-xl bg-pink-soft">
+              <div className="relative aspect-square overflow-hidden rounded-xl bg-white">
                 {detail.image_url ? (
                   <Image
                     src={detail.image_url}
                     alt={detail.name}
                     fill
                     sizes="180px"
-                    className="object-contain p-3 mix-blend-multiply"
+                    className="object-contain p-3"
                   />
                 ) : (
                   <div className="flex h-full items-center justify-center text-rose/50">

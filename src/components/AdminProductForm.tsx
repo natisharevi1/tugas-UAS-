@@ -275,14 +275,14 @@ export default function AdminProductForm({
 
         <div className="space-y-3">
           <p className="field-label">Gambar produk</p>
-          <div className="relative aspect-square overflow-hidden rounded-xl border border-line bg-pink-soft">
+          <div className="relative aspect-square overflow-hidden rounded-xl border border-line bg-white">
             {values.image_url ? (
               <Image
                 src={values.image_url}
                 alt="Pratinjau gambar produk"
                 fill
                 sizes="260px"
-                className="object-contain p-3 mix-blend-multiply"
+                className="object-contain p-3"
               />
             ) : (
               <div className="flex h-full flex-col items-center justify-center gap-1 text-rose/60">

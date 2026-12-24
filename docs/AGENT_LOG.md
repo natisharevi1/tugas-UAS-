@@ -504,3 +504,38 @@ Error — Perbaikan — File**. Entri ditulis jujur setelah langkah selesai.
 - **Menunggu mahasiswa:** cek `/register`; berikutnya dokumen lama (DESIGN/LAPORAN/SCREENSHOT/
   DEPLOY/SLIDE) masih versi L'Oréal dan perlu diperbarui bila diminta (ketik LANJUT).
 
+
+## 2026-12-24 Katalog - tambah 12 produk resmi Emina
+
+- **Prompt mahasiswa:** "Lanjut, https://www.eminacosmetics.com/id tambahkan produk emina dari
+  link yang sudah saya berikan".
+- **Yang dikerjakan:**
+  - Mengambil data dari situs resmi Emina (halaman daftar + halaman detail produk): nama, harga,
+    deskripsi, manfaat, dan packshot resmi `cover_w506_h506`. Kategori yang berhasil dikonfirmasi:
+    face wash, micellar water/make-up remover, moisturizer, dan tabir surya SPF 35/50.
+  - Menambah 12 produk baru (id 13-24) ke `data/products.json` dengan tag `skin_types`,
+    `concerns`, `needs`, `texture` yang konsisten dengan taksonomi yang sudah ada. Katalog kini
+    24 produk.
+  - Mengunduh 12 packshot resmi ke `public/products/` lalu menyeragamkan latar terang menjadi
+    putih murni agar menyatu dengan kartu katalog (tanpa `mix-blend-multiply`).
+  - Mengubah area gambar produk dari `bg-pink-soft` menjadi `bg-white` di kartu katalog, detail
+    produk, riwayat, admin katalog, dan form produk.
+  - Menambah `scripts/sync-products.mjs` + `npm run db:products` untuk upsert produk dari
+    `data/products.json` **tanpa menghapus** pengguna, kuesioner, dan riwayat rekomendasi.
+  - Memperbarui `README.md` dan `docs/PENGUJIAN.md` (jumlah produk 24 dan hasil evaluasi terbaru).
+- **Hasil / bukti (nyata):**
+  - `npm run db:products` -> `[ok] produk disinkronkan: 12 baru, 12 diperbarui, total 24.`
+  - `npm run typecheck` exit 0; `npm run lint` exit 0; `npm run build` exit 0
+    ("Compiled successfully in 5.4s").
+  - `GET /api/products` -> 24 produk.
+  - Browser: katalog menampilkan 24 kartu, 0 gambar rusak, `scrollWidth == clientWidth` (785);
+    detail `/produk/20` (Sun Battle SPF 50 Barrier Hydraburst) tampil normal.
+  - `npm run eval`: precision@3 **0.967** vs baseline **0.400**; recall@3 0.445; hard-filter
+    pass 100%; 20/20 profil dinilai; deterministik YA.
+- **Error:** endpoint AJAX untuk kategori toner/serum/masker mengembalikan HTML kosong, sehingga
+  produk kategori tersebut belum ditambahkan (tidak dikarang datanya).
+- **Perbaikan:** fokus pada kategori yang datanya terkonfirmasi resmi; latar packshot disehatkan
+  dengan ambang kecerahan agar tidak meninggalkan kotak abu-abu di kartu putih.
+- **File:** `data/products.json`, `public/products/*.png`, `scripts/sync-products.mjs`,
+  `package.json`, `README.md`, `docs/PENGUJIAN.md`, `docs/AGENT_LOG.md`, komponen kartu/detail.
+- **Commit:** `feat: tambah 12 produk resmi Emina dan sinkronisasi katalog`.

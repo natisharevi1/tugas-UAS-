@@ -9,7 +9,8 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "eval": "tsx scripts/eval-recommender.ts",
-    "db:init": "node --env-file=.env.local scripts/init-db.mjs"
+    "db:init": "node --env-file=.env.local scripts/init-db.mjs",
+    "db:products": "node --env-file=.env.local scripts/sync-products.mjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

@@ -106,14 +106,14 @@ export default function HomePage() {
           <div className="relative mx-auto w-full max-w-md rise-in delay-1">
             <div className="grid grid-cols-2 gap-3">
               <div className="card overflow-hidden bg-white p-3">
-                <div className="relative aspect-square overflow-hidden rounded-xl bg-pink-soft">
+                <div className="relative aspect-square overflow-hidden rounded-xl bg-white">
                   {featured[0]?.image_url && (
                     <Image
                       src={featured[0].image_url}
                       alt={featured[0].name}
                       fill
                       sizes="220px"
-                      className="object-contain p-3 mix-blend-multiply"
+                      className="object-contain p-3"
                     />
                   )}
                 </div>
@@ -127,7 +127,7 @@ export default function HomePage() {
                       alt={featured[1].name}
                       fill
                       sizes="220px"
-                      className="object-contain p-3 mix-blend-multiply"
+                      className="object-contain p-3"
                     />
                   )}
                 </div>

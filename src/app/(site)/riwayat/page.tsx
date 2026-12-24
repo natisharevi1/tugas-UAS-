@@ -147,14 +147,14 @@ export default function RiwayatPage() {
                 <li key={item.id}>
                   <Link href={`/hasil/${item.id}`} className="card card-lift block p-4">
                     <div className="flex items-center gap-4">
-                      <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-pink-soft">
+                      <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-white">
                         {item.top_product_image ? (
                           <Image
                             src={item.top_product_image}
                             alt=""
                             fill
                             sizes="64px"
-                            className="object-contain p-1.5 mix-blend-multiply"
+                            className="object-contain p-1.5"
                           />
                         ) : (
                           <div className="flex h-full items-center justify-center text-rose/50">
