@@ -230,3 +230,24 @@ Error — Perbaikan — File**. Entri ditulis jujur setelah langkah selesai.
 - **File:** `docs/LAPORAN.md`, `docs/SCREENSHOT.md`, `docs/SLIDE.md`, `docs/PENGUJIAN.md`, `docs/PRD.md`,
   `docs/AGENT_LOG.md`, `AGENTS.md`.
 - **Commit:** `docs: tambah laporan, daftar screenshot, slide, dan hasil pengukuran waktu`.
+
+---
+
+## 2026-12-24 — Tahap 3.10 (Persiapan deploy; belum dijalankan)
+
+- **Prompt mahasiswa:** "lanjut" (melanjutkan ke deploy).
+- **Yang dikerjakan:**
+  - Mengecek prasyarat: internet terjangkau (github.com 200, vercel.com 200, neon.tech 308),
+    repo Git lokal di branch `main`, **belum ada remote**, dan **`gh` CLI tidak terpasang**.
+  - Menulis `docs/DEPLOY.md`: langkah Neon (buat project, connection string, isi database lewat
+    `init-db.mjs` dengan env sementara `.env.deploy.local`), GitHub (buat repo kosong, push, PAT
+    karena MinGit tanpa Credential Manager), Vercel (import repo + 4 environment variable),
+    10 langkah smoke test, troubleshooting, dan checklist.
+  - Tidak ada kredensial yang diminta/ditulis; semua nilai rahasia diisi mahasiswa sendiri.
+- **Hasil/bukti:** `docs/DEPLOY.md` dibuat. **Deploy belum dijalankan** karena memerlukan login akun
+  Neon/GitHub/Vercel milik mahasiswa (tidak bisa dan tidak boleh dilakukan tanpa pemilik akun).
+- **Error:** tidak ada.
+- **Perbaikan:** —
+- **File:** `docs/DEPLOY.md`, `docs/AGENT_LOG.md`.
+- **Commit:** `docs: tambah panduan deploy Neon, GitHub, dan Vercel`.
+- **Menunggu mahasiswa:** login/daftar akun lalu konfirmasi untuk menjalankan langkah deploy bersama.
