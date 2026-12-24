@@ -6,8 +6,8 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, RefreshCw, Sparkles } from "lucide-react";
 import Alert from "@/components/Alert";
 import EmptyState from "@/components/EmptyState";
-import ProductCard from "@/components/ProductCard";
-import { formatTanggal } from "@/lib/labels";
+import RecommendationCard from "@/components/RecommendationCard";
+import { SENSITIVITY_LABELS, formatTanggal } from "@/lib/labels";
 import { labelForValue } from "@/lib/quiz-config";
 import { useQuizQuestions } from "@/lib/useQuizQuestions";
 import type { AssessmentDetail, AssessmentItem } from "@/lib/types";
@@ -146,6 +146,11 @@ export default function HasilPage() {
               </span>
             )}
             {profile.need && <span className="chip">Kebutuhan: {labelForValue(questions, profile.need)}</span>}
+            {profile.sensitivity && (
+              <span className="chip chip-lavender">
+                Sensitivitas {SENSITIVITY_LABELS[profile.sensitivity]}
+              </span>
+            )}
           </div>
 
           <div className="mt-3">
@@ -176,7 +181,7 @@ export default function HasilPage() {
         {assessment.result_mode === "rule_match" && (
           <Alert type="info" className="mt-4">
             Produk diurutkan berdasarkan kecocokan dengan jawabanmu: jenis kulit, keluhan,
-            kebutuhan, dan preferensi tekstur.
+            kebutuhan, sensitivitas, dan preferensi tekstur, serta aturan dari admin.
           </Alert>
         )}
         {assessment.result_mode === "popular_fallback" && (
@@ -219,10 +224,10 @@ export default function HasilPage() {
             <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {items.map((item, index) => (
                 <div key={item.product.id} className="relative">
-                  <span className="absolute right-3 top-3 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-ink text-xs font-bold text-white">
+                  <span className="absolute right-3 top-3 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-ink text-xs font-bold text-white shadow-sm">
                     {index + 1}
                   </span>
-                  <ProductCard product={item.product} item={item} />
+                  <RecommendationCard item={item} rank={index + 1} />
                 </div>
               ))}
             </div>

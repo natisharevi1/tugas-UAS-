@@ -623,3 +623,32 @@ Error — Perbaikan — File**. Entri ditulis jujur setelah langkah selesai.
   `package.json`, `.gitignore`
 - **Commit:** `feat: tambah pertanyaan sensitivitas dan aturan rekomendasi admin`
 - **Menunggu mahasiswa:** periksa Tahap 1; ketik "LANJUT" untuk Tahap 2 (kartu hasil + alasan).
+
+---
+
+## 2026-12-25 Pengembangan lanjutan — Tahap 2: kartu hasil rekomendasi & alasan
+
+- **Prompt mahasiswa:** "Lanjut" (melanjutkan rencana 7 tahap).
+- **Yang dikerjakan:**
+  - Membuat komponen khusus `RecommendationCard` untuk halaman hasil, berisi: foto produk,
+    nama, kategori, manfaat (maks. 3), seluruh jenis kulit yang sesuai, alasan rekomendasi
+    (maks. 4), persentase kecocokan, dan tombol "Lihat detail produk".
+  - Alasan rekomendasi digabung dari aturan admin (maks. 2) dan atribut produk, memakai kalimat
+    sederhana tanpa klaim medis.
+  - Menambahkan chip **sensitivitas** pada ringkasan profil dan memperbarui teks penjelasan hasil.
+  - Menjaga badge peringkat tetap di kanan atas gambar agar tidak menutupi chip kategori.
+- **Hasil / bukti (nyata):**
+  - Submit kuesioner (oily, jerawat+minyak, acne_care, sensitivitas tinggi, gel) → assessment #8
+    dengan 3 produk; alasan tiap produk berisi aturan + atribut, contoh:
+    "Dipilih karena kamu memilih jerawat...", "Cocok untuk kulit berminyak",
+    "Cocok untuk kulit dengan jerawat".
+  - Pemeriksaan browser: 3 kartu tampil, tidak ada error console, warna latar `#FFF8F5`,
+    foto produk tampil, tombol detail ada.
+  - `npm run typecheck`, `npm run lint`, `npm run build` exit 0.
+- **Error:** screenshot `fullPage` dari browser desktop mengulang potongan halaman (artefak
+  penangkapan), bukan error aplikasi.
+- **Perbaikan:** verifikasi memakai screenshot viewport setelah scroll; isi kartu terlihat benar.
+- **File:** `src/components/RecommendationCard.tsx`,
+  `src/app/(site)/hasil/[id]/page.tsx`, `docs/AGENT_LOG.md`.
+- **Commit:** `feat: kartu hasil rekomendasi dengan alasan dan manfaat produk`
+- **Menunggu mahasiswa:** periksa Tahap 2; ketik "LANJUT" untuk Tahap 3 (panduan pagi & malam).
