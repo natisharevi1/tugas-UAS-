@@ -53,6 +53,23 @@ export type SkinProfile = {
 
 export type RecommendationMode = "rule_match" | "popular_fallback" | "no_candidate";
 
+/** Dimensi jawaban yang boleh dipakai oleh aturan rekomendasi admin. */
+export type RuleDimension = "skin_type" | "concern" | "need" | "sensitivity" | "texture";
+
+/** Aturan bonus yang dibuat admin: jawaban tertentu memprioritaskan produk tertentu. */
+export type RecommendationRule = {
+  id: number;
+  name: string;
+  dimension: RuleDimension;
+  value: string;
+  bonus: number;
+  reason: string;
+  is_active: boolean;
+  product_ids: number[];
+  created_at?: string;
+  updated_at?: string;
+};
+
 export type RecommendedItem = {
   rank: number;
   product: Product;

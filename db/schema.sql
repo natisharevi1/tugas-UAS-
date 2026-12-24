@@ -3,6 +3,8 @@
 
 DROP TABLE IF EXISTS feedback CASCADE;
 DROP TABLE IF EXISTS recommendations CASCADE;
+DROP TABLE IF EXISTS recommendation_rule_products CASCADE;
+DROP TABLE IF EXISTS recommendation_rules CASCADE;
 DROP TABLE IF EXISTS assessments CASCADE;
 DROP TABLE IF EXISTS products CASCADE;
 DROP TABLE IF EXISTS quiz_questions CASCADE;
@@ -43,6 +45,30 @@ CREATE TABLE products (
 
 CREATE INDEX idx_products_active ON products (is_active);
 
+-- ------------------------------------------------------------------ aturan rekomendasi (admin)
+-- Aturan menambah bonus skor untuk produk tertentu bila jawaban pengguna cocok.
+-- Aturan TIDAK mengalahkan filter wajib jenis kulit; hanya memprioritaskan produk
+-- yang sudah lolos filter. Satu aturan dapat dihubungkan ke banyak produk.
+CREATE TABLE recommendation_rules (
+  id          SERIAL PRIMARY KEY,
+  name        TEXT NOT NULL,
+  dimension   TEXT NOT NULL CHECK (dimension IN ('skin_type', 'concern', 'need', 'texture', 'sensitivity')),
+  value       TEXT NOT NULL,
+  bonus       NUMERIC(4,2) NOT NULL DEFAULT 1 CHECK (bonus >= 0 AND bonus <= 5),
+  reason      TEXT NOT NULL DEFAULT '',
+  is_active   BOOLEAN NOT NULL DEFAULT true,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE recommendation_rule_products (
+  rule_id    INTEGER NOT NULL REFERENCES recommendation_rules (id) ON DELETE CASCADE,
+  product_id INTEGER NOT NULL REFERENCES products (id) ON DELETE CASCADE,
+  PRIMARY KEY (rule_id, product_id)
+);
+
+CREATE INDEX idx_rule_products_product ON recommendation_rule_products (product_id);
+
 -- ------------------------------------------------------------------ pertanyaan kuesioner
 -- Pertanyaan dan pilihan dikelola admin. `dimension` menentukan cara jawaban
 -- dipakai oleh mesin rekomendasi. `options` berisi array {value,label,hint}.
@@ -52,7 +78,7 @@ CREATE TABLE quiz_questions (
   title       TEXT NOT NULL,
   help        TEXT NOT NULL DEFAULT '',
   type        TEXT NOT NULL DEFAULT 'single' CHECK (type IN ('single', 'multi')),
-  dimension   TEXT NOT NULL DEFAULT 'info' CHECK (dimension IN ('skin_type', 'concern', 'need', 'texture', 'info')),
+  dimension   TEXT NOT NULL DEFAULT 'info' CHECK (dimension IN ('skin_type', 'concern', 'need', 'sensitivity', 'texture', 'info')),
   weight      INTEGER NOT NULL DEFAULT 1 CHECK (weight >= 0),
   max_select  INTEGER NOT NULL DEFAULT 1 CHECK (max_select >= 1),
   options     JSONB NOT NULL,

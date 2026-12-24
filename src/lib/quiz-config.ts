@@ -4,12 +4,15 @@ import {
   CONCERN_LABELS,
   NEEDS,
   NEED_LABELS,
+  SENSITIVITIES,
+  SENSITIVITY_LABELS,
   SKIN_TYPES,
   SKIN_TYPE_LABELS,
   TEXTURE_PREF_LABELS,
   TEXTURE_PREFS,
   type Concern,
   type Need,
+  type Sensitivity,
   type SkinType,
   type TexturePref,
 } from "./labels";
@@ -19,6 +22,7 @@ export const QUIZ_DIMENSIONS = [
   "skin_type",
   "concern",
   "need",
+  "sensitivity",
   "texture",
   "info",
 ] as const;
@@ -28,6 +32,7 @@ export const QUIZ_DIMENSION_LABELS: Record<QuizDimension, string> = {
   skin_type: "Jenis kulit",
   concern: "Permasalahan kulit",
   need: "Kebutuhan skincare",
+  sensitivity: "Tingkat sensitivitas",
   texture: "Preferensi tekstur",
   info: "Informasi tambahan",
 };
@@ -37,6 +42,7 @@ export function allowedValues(dimension: QuizDimension): readonly string[] | nul
   if (dimension === "skin_type") return SKIN_TYPES;
   if (dimension === "concern") return [...CONCERNS, "none"];
   if (dimension === "need") return NEEDS;
+  if (dimension === "sensitivity") return SENSITIVITIES;
   if (dimension === "texture") return TEXTURE_PREFS;
   return null;
 }
@@ -85,6 +91,9 @@ export function canonicalLabel(key: string, value: string | null | undefined): s
   if (key === "skin_type") return SKIN_TYPE_LABELS[value as SkinType] ?? value;
   if (key === "concerns" || key === "concern") return CONCERN_LABELS[value as Concern] ?? value;
   if (key === "need") return NEED_LABELS[value as Need] ?? value;
+  if (key === "sensitivity") {
+    return SENSITIVITY_LABELS[value as Sensitivity] ?? value;
+  }
   if (key === "texture_pref" || key === "texture") {
     return TEXTURE_PREF_LABELS[value as TexturePref] ?? value;
   }
@@ -143,6 +152,20 @@ export function deriveProfile(answers: AnswerMap, questions: QuizQuestion[]): Sk
   const concerns = valuesOf(answers, questions, "concern").filter((value) => value !== "none") as Concern[];
   const need = firstValue(answers, questions, "need");
   const texture = firstValue(answers, questions, "texture");
+  const sensitivityAnswer = firstValue(answers, questions, "sensitivity");
+
+  // Jawaban sensitivitas dipakai bila ada. Untuk data lama (sebelum pertanyaan
+  // sensitivitas dibuat), nilainya diturunkan dari jenis kulit agar tetap jalan.
+  const sensitivity: Sensitivity | null =
+    sensitivityAnswer && (SENSITIVITIES as readonly string[]).includes(sensitivityAnswer)
+      ? (sensitivityAnswer as Sensitivity)
+      : skin === "sensitive"
+        ? "high"
+        : skin === "dry"
+          ? "medium"
+          : skin
+            ? "low"
+            : null;
 
   return {
     skin_type: skin && (SKIN_TYPES as readonly string[]).includes(skin) ? (skin as SkinType) : null,
@@ -152,8 +175,7 @@ export function deriveProfile(answers: AnswerMap, questions: QuizQuestion[]): Sk
       texture && (TEXTURE_PREFS as readonly string[]).includes(texture)
         ? (texture as TexturePref)
         : null,
-    sensitivity:
-      skin === "sensitive" ? "high" : skin === "dry" ? "medium" : skin ? "low" : null,
+    sensitivity,
   };
 }
 
@@ -163,6 +185,7 @@ export function dimensionWeights(questions: QuizQuestion[]): Record<QuizDimensio
     skin_type: 2,
     concern: 3,
     need: 3,
+    sensitivity: 2,
     texture: 1,
     info: 0,
   };

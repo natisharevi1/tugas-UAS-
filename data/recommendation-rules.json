@@ -1,0 +1,38 @@
+[
+  {
+    "name": "Jerawat: prioritaskan perawatan jerawat",
+    "dimension": "concern",
+    "value": "acne",
+    "bonus": 2,
+    "reason": "Dipilih karena kamu memilih jerawat sebagai permasalahan kulit.",
+    "is_active": true,
+    "product_ids": [5, 6, 7, 8, 15, 21, 22]
+  },
+  {
+    "name": "Kulit berminyak: kontrol minyak",
+    "dimension": "skin_type",
+    "value": "oily",
+    "bonus": 1.5,
+    "reason": "Diprioritaskan untuk kulit berminyak agar minyak lebih terkontrol.",
+    "is_active": true,
+    "product_ids": [3, 4, 5, 6, 7, 16, 17, 21]
+  },
+  {
+    "name": "Kulit sensitif: utamakan bebas parfum",
+    "dimension": "sensitivity",
+    "value": "high",
+    "bonus": 0.5,
+    "reason": "Bebas parfum, jadi lebih nyaman untuk kulit sensitif.",
+    "is_active": true,
+    "product_ids": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+  },
+  {
+    "name": "Tekstur gel: ringan dan segar",
+    "dimension": "texture",
+    "value": "gel",
+    "bonus": 1,
+    "reason": "Sesuai preferensi tekstur gel yang ringan dan segar.",
+    "is_active": true,
+    "product_ids": [3, 4, 5, 7, 8, 9, 11]
+  }
+]

@@ -3,7 +3,7 @@
 // Membandingkan aturan berbobot (rule-based) vs baseline "filter lalu populer".
 //
 // Data uji dibuat otomatis dari katalog & pertanyaan kuesioner saat ini:
-// setiap kombinasi jenis kulit × kebutuhan utama menjadi satu profil dummy.
+// setiap kombinasi jenis kulit Ã— kebutuhan utama menjadi satu profil dummy.
 // Label relevan = produk yang cocok untuk jenis kulit DAN kebutuhan tersebut.
 //
 // Skrip ini memakai fungsi `recommend` yang SAMA dengan API (src/lib/recommender.ts),
@@ -15,7 +15,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { deriveProfile, type QuizQuestion } from "../src/lib/quiz-config";
 import { passesHardFilter, recommend } from "../src/lib/recommender";
-import type { AnswerMap, Product } from "../src/lib/types";
+import type { AnswerMap, Product, RecommendationRule } from "../src/lib/types";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, "..");
@@ -65,6 +65,14 @@ async function main() {
     await readFile(path.join(root, "data", "quiz-questions.json"), "utf8"),
   ) as QuizQuestion[];
 
+  // Aturan bonus yang sama dengan seed database (dipakai aplikasi saat menghitung).
+  const rules = JSON.parse(
+    await readFile(path.join(root, "data", "recommendation-rules.json"), "utf8"),
+  ) as RecommendationRule[];
+  for (const rule of rules) {
+    rule.is_active = rule.is_active ?? true;
+  }
+
   const skinValues = questions
     .filter((question) => question.is_active && question.dimension === "skin_type")
     .flatMap((question) => question.options.map((option) => option.value));
@@ -76,7 +84,7 @@ async function main() {
     throw new Error("Pertanyaan jenis kulit / kebutuhan tidak ditemukan di data kuesioner.");
   }
 
-  // Susun profil dummy: setiap pasangan jenis kulit × kebutuhan utama.
+  // Susun profil dummy: setiap pasangan jenis kulit Ã— kebutuhan utama.
   const profiles: EvalProfile[] = [];
   for (const skin of skinValues) {
     for (const need of needValues) {
@@ -127,11 +135,11 @@ async function main() {
     }
 
     const profileData = deriveProfile(profile.answers, questions);
-    const result = recommend(products, profile.answers, questions, 3);
+    const result = recommend(products, profile.answers, questions, 3, rules);
     if (result.mode === "popular_fallback") fallbackCount += 1;
 
     // Uji determinisme: jawaban yang sama harus menghasilkan urutan yang sama.
-    const repeat = recommend(products, profile.answers, questions, 3);
+    const repeat = recommend(products, profile.answers, questions, 3, rules);
     const resultIds = result.items.map((item) => item.product.id).join(",");
     const repeatIds = repeat.items.map((item) => item.product.id).join(",");
     if (resultIds !== repeatIds) deterministic = false;
@@ -167,10 +175,11 @@ async function main() {
   const fmt = (value: number) => value.toFixed(3);
 
   console.log("================================================================");
-  console.log(" EVALUASI SKINMATCH — ATURAN BERBOBOT VS BASELINE POPULARITAS");
+  console.log(" EVALUASI SKINMATCH â€” ATURAN BERBOBOT VS BASELINE POPULARITAS");
   console.log("================================================================");
   console.log(`Jumlah profil uji     : ${profiles.length} (data dummy kombinasi kuesioner)`);
   console.log(`Jumlah produk katalog : ${products.length} (data dummy)`);
+  console.log(`Jumlah aturan bonus   : ${rules.length} (dari data/recommendation-rules.json)`);
   console.log(
     `Profil dinilai         : ${profiles.length - skipped} (${skipped} kombinasi dilewati karena tidak ada produk relevan)`,
   );

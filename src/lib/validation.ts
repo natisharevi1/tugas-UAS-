@@ -407,6 +407,97 @@ export function validateQuizReorder(body: unknown): string[] {
   return keys;
 }
 
+// ---------------------------------------------------------------- aturan rekomendasi (admin)
+
+const RULE_DIMENSIONS = ["skin_type", "concern", "need", "sensitivity", "texture"] as const;
+
+export type RuleInput = {
+  name: string;
+  dimension: (typeof RULE_DIMENSIONS)[number];
+  value: string;
+  bonus: number;
+  reason: string;
+  is_active: boolean;
+  product_ids: number[];
+};
+
+function ruleDimension(value: unknown): RuleInput["dimension"] {
+  return oneOf(value, "Dimensi aturan", RULE_DIMENSIONS);
+}
+
+function ruleValue(value: unknown, dimension: RuleInput["dimension"]): string {
+  const textValue = text(value, "Nilai jawaban", 1, 40).toLowerCase();
+  const allowed = allowedValues(dimension);
+  if (allowed && !allowed.includes(textValue)) {
+    throw new ApiError(
+      422,
+      `Nilai "${textValue}" tidak sesuai dimensi. Gunakan salah satu: ${allowed.join(", ")}.`,
+    );
+  }
+  return textValue;
+}
+
+function decimal(value: unknown, label: string, min: number, max: number): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    throw new ApiError(422, `${label} harus berupa angka.`);
+  }
+  if (value < min || value > max) {
+    throw new ApiError(422, `${label} harus di antara ${min} dan ${max}.`);
+  }
+  return Math.round(value * 100) / 100;
+}
+
+function productIds(value: unknown): number[] {
+  if (!Array.isArray(value)) throw new ApiError(422, "Produk aturan harus berupa daftar.");
+  const ids: number[] = [];
+  for (const item of value) {
+    if (typeof item !== "number" || !Number.isInteger(item) || item <= 0) {
+      throw new ApiError(422, "Daftar produk berisi ID yang tidak valid.");
+    }
+    if (!ids.includes(item)) ids.push(item);
+  }
+  if (ids.length === 0) throw new ApiError(422, "Pilih minimal satu produk untuk aturan ini.");
+  if (ids.length > 200) throw new ApiError(422, "Satu aturan maksimal memuat 200 produk.");
+  return ids;
+}
+
+export function validateRuleCreate(body: unknown): RuleInput {
+  const data = asObject(body);
+  const name = text(data.name, "Nama aturan", 3, 120);
+  const dimension = ruleDimension(data.dimension);
+  const value = ruleValue(data.value, dimension);
+  const bonus = decimal(data.bonus ?? 1, "Bonus skor", 0, 5);
+  const reason = optionalText(data.reason, "Alasan aturan", 200);
+  const is_active = data.is_active === undefined ? true : boolean(data.is_active, "Status aktif");
+  const ids = productIds(data.product_ids);
+
+  return { name, dimension, value, bonus, reason, is_active, product_ids: ids };
+}
+
+export function validateRuleUpdate(body: unknown): Partial<RuleInput> {
+  const data = asObject(body);
+  const update: Partial<RuleInput> = {};
+
+  if ("name" in data) update.name = text(data.name, "Nama aturan", 3, 120);
+  if ("bonus" in data) update.bonus = decimal(data.bonus, "Bonus skor", 0, 5);
+  if ("reason" in data) update.reason = optionalText(data.reason, "Alasan aturan", 200);
+  if ("is_active" in data) update.is_active = boolean(data.is_active, "Status aktif");
+  if ("product_ids" in data) update.product_ids = productIds(data.product_ids);
+  if ("dimension" in data || "value" in data) {
+    if (!("dimension" in data) || !("value" in data)) {
+      throw new ApiError(422, "Dimensi dan nilai aturan harus diubah bersamaan.");
+    }
+    const dimension = ruleDimension(data.dimension);
+    update.dimension = dimension;
+    update.value = ruleValue(data.value, dimension);
+  }
+
+  if (Object.keys(update).length === 0) {
+    throw new ApiError(422, "Tidak ada data aturan yang dikirim untuk diubah.");
+  }
+  return update;
+}
+
 // ---------------------------------------------------------------- util
 
 export function parseId(value: string): number {

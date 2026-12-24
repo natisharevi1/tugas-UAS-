@@ -579,3 +579,47 @@ Error — Perbaikan — File**. Entri ditulis jujur setelah langkah selesai.
 - **Commit:** `docs: selaraskan seluruh dokumen dengan implementasi Emina`.
 - **Menunggu mahasiswa:** tinjau dokumen; langkah berikutnya deploy (butuh akun Neon/GitHub/
   Vercel) dan latihan presentasi.
+
+---
+
+## 2026-12-25 Pengembangan lanjutan — Tahap 0–1: backup, sensitivitas, aturan rekomendasi
+
+- **Prompt mahasiswa:** "Lanjut" setelah rencana 7 tahap disetujui (sensitivitas jadi pertanyaan
+  ke-5, rutinitas boleh menambah produk pelengkap, aturan admin berupa bonus prioritas).
+- **Yang dikerjakan:**
+  - Backup database ke `backups/` (JSON seluruh tabel) sebelum perubahan; folder `backups/`
+    masuk `.gitignore` karena memuat data pengguna.
+  - Menambahkan pertanyaan **sensitivitas** (Rendah/Sedang/Tinggi) sebagai langkah 4; tekstur
+    bergeser ke langkah 5. Data lama tetap berjalan karena `deriveProfile` memakai jawaban
+    eksplisit bila ada, atau menurunkan dari jenis kulit bila belum ada.
+  - Menambah dimensi `sensitivity` pada `quiz-config`, bobot rekomendasi, dan label.
+  - Membuat tabel `recommendation_rules` + `recommendation_rule_products` (relasi banyak produk).
+  - Membuat skrip migrasi aman `scripts/migrate-features.mjs` (`npm run db:migrate`), idempotent,
+    yang tidak menghapus pengguna/kuesioner/riwayat.
+  - Menambah 4 contoh aturan (jerawat, kulit berminyak, kulit sensitif, tekstur gel) di
+    `data/recommendation-rules.json`, dipakai seed `db:init` dan evaluasi.
+  - Mengintegrasikan bonus aturan ke `recommender.ts` (maksimal 2 alasan aturan per produk,
+    total bonus dibatasi 6) dan memuat aturan aktif di API submit kuesioner.
+  - Membuat API admin `GET/POST /api/admin/rules` dan `PATCH/DELETE /api/admin/rules/[id]`
+    dengan validasi 422, cek produk, dan proteksi admin (401/403).
+- **Hasil / bukti (nyata):**
+  - Backup: `users 3, products 24, quiz_questions 4, assessments 6, recommendations 18`.
+  - `npm run db:migrate`: sebelum `3/24/4/6/18` → sesudah `3/24/5/6/18`; data lama utuh **YA**.
+    Dijalankan dua kali: percobaan kedua melewati seed aturan (tidak menimpa).
+  - Uji API: admin melihat 4 aturan; buat → ubah → hapus aturan uji berhasil; tanpa login 401;
+    user biasa 403.
+  - Submit kuesioner 5 jawaban (oily, acne+oiliness, acne_care, high, gel) menghasilkan 3 produk
+    dengan alasan dari aturan + atribut produk, tersimpan sebagai assessment id 7.
+  - `npm run eval`: precision@3 **0.967**, recall@3 **0.445**, baseline **0.400/0.174**,
+    hard-filter 100%, deterministik; 4 aturan bonus ikut dihitung.
+  - `npm run typecheck`, `npm run lint`, `npm run build` exit 0 (29 route aplikasi + `_not-found`).
+- **Error:** perintah `node -e` dengan tag template SQL rusak karena backtick dimakan PowerShell.
+- **Perbaikan:** memakai file skrip sementara (`tmp-update-rule.mjs`) lalu menghapusnya.
+- **File:** `db/schema.sql`, `data/quiz-questions.json`, `data/recommendation-rules.json`,
+  `scripts/migrate-features.mjs`, `scripts/init-db.mjs`, `scripts/eval-recommender.ts`,
+  `src/lib/quiz-config.ts`, `src/lib/types.ts`, `src/lib/validation.ts`,
+  `src/lib/recommender.ts`, `src/lib/rules.ts`, `src/app/api/admin/rules/route.ts`,
+  `src/app/api/admin/rules/[id]/route.ts`, `src/app/api/assessments/route.ts`,
+  `package.json`, `.gitignore`
+- **Commit:** `feat: tambah pertanyaan sensitivitas dan aturan rekomendasi admin`
+- **Menunggu mahasiswa:** periksa Tahap 1; ketik "LANJUT" untuk Tahap 2 (kartu hasil + alasan).

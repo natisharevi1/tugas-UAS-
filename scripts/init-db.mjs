@@ -83,6 +83,30 @@ async function main() {
   }
   console.log(`[ok] ${quizQuestions.length} pertanyaan kuesioner dimasukkan.`);
 
+  // 4b) Contoh aturan rekomendasi (bisa dikelola admin lewat /admin/kuesioner)
+  const rules = JSON.parse(
+    await readFile(path.join(root, "data", "recommendation-rules.json"), "utf8"),
+  );
+  for (const rule of rules) {
+    const inserted = await sql`
+      INSERT INTO recommendation_rules (name, dimension, value, bonus, reason, is_active)
+      VALUES (${rule.name}, ${rule.dimension}, ${rule.value}, ${rule.bonus},
+              ${rule.reason}, ${rule.is_active ?? true})
+      RETURNING id
+    `;
+    await sql`
+      INSERT INTO recommendation_rule_products ${sql(
+        rule.product_ids.map((productId) => ({
+          rule_id: inserted[0].id,
+          product_id: productId,
+        })),
+        "rule_id",
+        "product_id",
+      )}
+    `;
+  }
+  console.log(`[ok] ${rules.length} contoh aturan rekomendasi dimasukkan.`);
+
   // 5) Contoh riwayat kuesioner (DATA DUMMY) agar dashboard tidak kosong.
   const demoUser = users.find((user) => user.email === "user@skinmatch.demo");
   if (demoUser) {

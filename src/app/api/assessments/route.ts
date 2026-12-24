@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { deriveProfile, type QuizQuestion } from "@/lib/quiz-config";
 import { recommend } from "@/lib/recommender";
+import { loadRecommendationRules } from "@/lib/rules";
 import type { AssessmentSummary, Product } from "@/lib/types";
 import { validateQuizAnswers } from "@/lib/validation";
 
@@ -82,7 +83,8 @@ export async function POST(request: NextRequest) {
     const products = await sql<Product[]>`
       SELECT * FROM products WHERE is_active = true ORDER BY id ASC
     `;
-    const result = recommend(products, answers, questions, 3);
+    const rules = await loadRecommendationRules(true);
+    const result = recommend(products, answers, questions, 3, rules);
 
     const assessmentId = await sql.begin(async (tx) => {
       const inserted = await tx<{ id: number }[]>`

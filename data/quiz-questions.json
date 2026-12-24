@@ -53,8 +53,24 @@
     ]
   },
   {
-    "key": "texture_pref",
+    "key": "sensitivity",
     "step": 4,
+    "title": "Seberapa sensitif kulit wajahmu?",
+    "help": "Pilih yang paling mendekati reaksi kulitmu saat mencoba produk baru.",
+    "type": "single",
+    "dimension": "sensitivity",
+    "weight": 2,
+    "max_select": 1,
+    "is_active": true,
+    "options": [
+      { "value": "low", "label": "Rendah", "hint": "Jarang perih atau kemerahan saat memakai produk baru." },
+      { "value": "medium", "label": "Sedang", "hint": "Kadang terasa perih atau kemerahan." },
+      { "value": "high", "label": "Tinggi", "hint": "Mudah perih, gatal, atau kemerahan." }
+    ]
+  },
+  {
+    "key": "texture_pref",
+    "step": 5,
     "title": "Apa preferensi tekstur produkmu?",
     "help": "Pilih tekstur yang paling nyaman untuk kulitmu.",
     "type": "single",
