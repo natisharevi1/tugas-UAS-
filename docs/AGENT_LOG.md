@@ -430,3 +430,39 @@ Error — Perbaikan — File**. Entri ditulis jujur setelah langkah selesai.
 - **Commit:** belum dibuat (perlu `git` portable di `%TEMP%\opencode\tools\git\cmd`).
 - **Menunggu mahasiswa:** cek tampilan & alur, lalu konfirmasi untuk commit dan (nanti) deploy.
 
+---
+
+## 2026-12-24 Halaman masuk — layout split-screen baru
+
+- **Prompt mahasiswa:** "buatkan login untuk mengisi login, jika bisa rubah layout agar tidak sama
+  dengan yang lama saya ingin yang baru lebih menarik".
+- **Yang dikerjakan:**
+  - `/login` ditulis ulang: layout **split-screen** (panel cerita merek + panel formulir),
+    bukan lagi dua kartu sejajar seperti versi sebelumnya.
+  - Panel kiri: label Emina × SkinMatch, judul "Kulitmu unik. Rekomendasinya juga.", kolase dua
+    packshot produk, chip "92% cocok", tiga poin manfaat, dan catatan disclaimer; tersembunyi di
+    ponsel agar form tetap fokus.
+  - Panel kanan: kartu putih dengan input berikon (Mail/Lock), tombol tampilkan-sembunyikan
+    password, validasi per kolom (email kosong/format salah, password kosong), tombol gradasi
+    dengan spinner, dua tombol akun demo yang langsung mengisi form, dan tautan daftar.
+  - Kelas baru di `globals.css`: `.auth-canvas`, `.auth-stage`, `.auth-card`, `.auth-demo`,
+    `.btn-luxe` (semua di dalam `@layer components`).
+- **Hasil / bukti (nyata):**
+  - `npm run typecheck` exit 0; `npm run lint` exit 0; `npm run build` exit 0
+    ("✓ Compiled successfully in 3.5s").
+  - Browser (800px): `/login` 200, `scrollWidth == clientWidth` (785), dua input (`email`,
+    `password`), validasi muncul saat submit kosong ("Email wajib diisi." / "Password wajib
+    diisi."), tombol mata mengubah tipe input `password` ↔ `text`.
+  - Klik akun demo "Pengguna" → email & password terisi → submit → diarahkan ke `/kuesioner`
+    (h1 "Kenali kebutuhan kulitmu").
+  - Layout split-screen juga diperiksa dengan build pratinjau (breakpoint diturunkan sementara ke
+    `md` agar terlihat pada 800px), lalu breakpoint dikembalikan ke `lg` dan build ulang.
+- **Error:** percobaan pertama skrip uji browser gagal karena tombol submit belum ditemukan pada
+  saat itu (bukan bug aplikasi); uji diulang dengan selector yang lebih aman dan lulus.
+- **Perbaikan:** teks petunjuk pada kartu akun demo dipersingkat ("Isi kuesioner", "Kelola
+  katalog") agar tidak terpotong; chip "92% cocok" dibuat `whitespace-nowrap`.
+- **File:** `src/app/(site)/login/page.tsx`, `src/app/globals.css`, `docs/AGENT_LOG.md`.
+- **Commit:** `feat: desain ulang halaman masuk dengan layout split-screen`.
+- **Menunggu mahasiswa:** cek `/login`; bila setuju, halaman `/register` bisa disamakan
+  (ketik LANJUT).
+
