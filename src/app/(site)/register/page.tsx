@@ -330,10 +330,13 @@ export default function RegisterPage() {
             </p>
           </div>
 
-          <ol className="relative z-10 my-8 space-y-4">
+          <ol className="relative z-10 mt-7 space-y-3">
             {JOURNEY.map((step, index) => (
-              <li key={step.title} className="flex gap-3">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/80 bg-white/85 font-display text-sm font-bold text-rose-dark">
+              <li
+                key={step.title}
+                className="flex gap-3 rounded-2xl border border-white/70 bg-white/60 p-3 backdrop-blur-sm"
+              >
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/80 bg-white font-display text-sm font-bold text-rose-dark">
                   {index + 1}
                 </span>
                 <div className="min-w-0">

@@ -484,6 +484,8 @@ Error — Perbaikan — File**. Entri ditulis jujur setelah langkah selesai.
     validasi per kolom dengan fokus otomatis ke kolom bermasalah; tombol gradasi + spinner.
   - Memakai ulang kelas yang sudah ada (`.auth-canvas`, `.auth-stage`, `.auth-card`,
     `.btn-luxe`) sehingga tidak menambah CSS baru.
+  - Tiga langkah di panel cerita dibungkus kartu putih transparan (`bg-white/60` + border putih)
+    agar tidak menyisakan ruang kosong besar di tengah panel pada layar lebar.
 - **Hasil / bukti (nyata):**
   - `npm run typecheck` exit 0, `npm run lint` exit 0, `npm run build` exit 0
     ("✓ Compiled successfully in 4.8s").
