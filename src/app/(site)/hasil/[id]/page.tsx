@@ -219,7 +219,7 @@ export default function HasilPage() {
             <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {items.map((item, index) => (
                 <div key={item.product.id} className="relative">
-                  <span className="absolute left-3 top-3 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-ink text-xs font-bold text-white">
+                  <span className="absolute right-3 top-3 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-ink text-xs font-bold text-white">
                     {index + 1}
                   </span>
                   <ProductCard product={item.product} item={item} />

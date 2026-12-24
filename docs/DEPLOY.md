@@ -1,7 +1,8 @@
-# PANDUAN DEPLOY — SkinMatch L'Oréal
+# PANDUAN DEPLOY — Emina × SkinMatch
 
 Panduan ini dipakai untuk langkah **3.10 Deploy** (Vercel + Neon + GitHub). Hanya bagian yang
 memang bisa dijalankan yang ditulis; tidak ada langkah yang diklaim sudah berhasil sebelum dicoba.
+**Status saat dokumen ini diperbarui: deploy belum dilakukan** (menunggu akun Neon/GitHub/Vercel).
 
 > **Aturan keamanan:** jangan menempelkan connection string, token GitHub, atau `SESSION_SECRET`
 > ke chat/commit. Nilai rahasia diisi langsung di terminal atau dashboard Vercel.
@@ -23,7 +24,7 @@ Perkiraan waktu: 20–30 menit. Lakukan berurutan: **Neon → GitHub → Vercel 
 
 1. Buka <https://neon.tech> → **Sign up** (bisa memakai akun GitHub/Google).
 2. **Create project**:
-   - Name: `skinmatch`
+   - Name: `eminaskinmatch`
    - Region: pilih yang terdekat (mis. Singapore/Frankfurt).
    - Postgres version: gunakan default.
 3. Buka **Dashboard → Connect** → salin **connection string** (pilih *Pooled connection*).
@@ -41,12 +42,19 @@ Perkiraan waktu: 20–30 menit. Lakukan berurutan: **Neon → GitHub → Vercel 
    ```powershell
    node --env-file=.env.deploy.local scripts/init-db.mjs
    ```
-   Harus muncul:
+   Harus muncul (angka mengikuti data saat ini):
    ```text
    [ok] 14 perintah SQL dijalankan (tabel dibuat ulang).
    [ok] 2 akun demo dibuat: admin@skinmatch.demo, user@skinmatch.demo
-   [ok] 24 produk dummy dimasukkan.
-   [verifikasi] produk : 24, pengguna : 2
+   [ok] 24 produk Emina dimasukkan.
+   [ok] 4 pertanyaan kuesioner dimasukkan.
+   [ok] 3 contoh riwayat kuesioner dummy dimasukkan.
+   [verifikasi] produk : 24, pengguna : 2, pertanyaan : 4, kuesioner : 3
+   ```
+   `init-db` bersifat **destruktif** (menghapus lalu membuat ulang tabel). Untuk memperbarui
+   katalog tanpa menghapus pengguna/riwayat, gunakan:
+   ```powershell
+   node --env-file=.env.deploy.local scripts/sync-products.mjs
    ```
 5. **Hapus** `.env.deploy.local` setelah selesai (atau biarkan, tetapi jangan pernah di-commit):
    ```powershell
@@ -61,13 +69,13 @@ Perkiraan waktu: 20–30 menit. Lakukan berurutan: **Neon → GitHub → Vercel 
 ## 2. GitHub (Repo & Riwayat Commit)
 
 1. Buka <https://github.com/new>.
-2. Nama repo: `skinmatch-loreal` (bebas). **Jangan** centang “Add a README” / `.gitignore` /
+2. Nama repo: `emina-skinmatch` (bebas). **Jangan** centang “Add a README” / `.gitignore` /
    license agar repo kosong.
 3. Pilih **Public** (agar dosen bisa membuka tanpa diundang) atau **Private** (undang dosen).
 4. Klik **Create repository**, lalu salin URL HTTPS-nya.
 5. Dari folder proyek:
    ```powershell
-   git remote add origin https://github.com/USERNAME/skinmatch-loreal.git
+   git remote add origin https://github.com/USERNAME/emina-skinmatch.git
    git push -u origin main
    ```
 6. **Autentikasi push:** MinGit tidak menyertakan Git Credential Manager. Buat
@@ -89,7 +97,7 @@ git log --oneline   # riwayat commit ikut terlihat
 ## 3. Vercel (Hosting)
 
 1. Buka <https://vercel.com> → **Sign up / Log in with GitHub**.
-2. **Add New → Project → Import** repo `skinmatch-loreal`.
+2. **Add New → Project → Import** repo `emina-skinmatch`.
 3. Framework Preset: **Next.js** (terdeteksi otomatis). Root Directory: `./`.
    Build & Output Settings: biarkan default (`next build`).
 4. **Environment Variables** (Production, Preview, Development — centang semua):
@@ -106,7 +114,12 @@ git log --oneline   # riwayat commit ikut terlihat
    node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
    ```
 5. Klik **Deploy** dan tunggu build selesai.
-6. Buka URL produksi (mis. `https://skinmatch-loreal.vercel.app`).
+6. Buka URL produksi (mis. `https://emina-skinmatch.vercel.app`).
+
+> **Penting soal gambar unggahan:** filesystem Vercel **sementara/read-only** untuk penulisan
+> runtime. Unggah gambar lewat `/admin/upload` hanya cocok untuk pengembangan lokal. Di produksi,
+> isi produk dengan **URL gambar** (mis. packshot dari situs resmi) atau pindahkan penyimpanan ke
+> object storage. Packshot di `public/products/` ikut ter-deploy dan aman dipakai.
 
 > Jika build gagal karena `DATABASE_URL` tidak ditemukan, pastikan variabel dicentang untuk
 > **Production** dan lakukan **Redeploy**.
@@ -119,15 +132,15 @@ Lakukan di URL publik (bukan localhost):
 
 | No | Uji | Harapan |
 |---|---|---|
-| 1 | Buka `/` | Landing tampil, tanpa error console |
-| 2 | `/produk` | 24 produk dummy muncul; filter kategori bekerja |
+| 1 | Buka `/` | Landing tampil, 24 kartu produk, tanpa error console |
+| 2 | Cari & filter kategori/jenis kulit | Hasil menyaring dengan benar |
 | 3 | Login `admin@skinmatch.demo` / `admin1234` | Berhasil, menu **Dashboard** muncul |
 | 4 | Login `user@skinmatch.demo` / `user1234` | Berhasil, menu **Kuesioner** & **Riwayat** muncul |
-| 5 | Isi kuesioner 7 langkah | Diarahkan ke `/hasil/[id]`, 3 produk + skor + alasan |
-| 6 | Beri rating 5 bintang | Pesan “Terima kasih! Rating Anda tersimpan.” |
-| 7 | Buka `/riwayat` | Kuesioner tadi muncul |
-| 8 | `/admin` | Angka sesuai database (bukan angka tetap) |
-| 9 | `/admin/produk` → tambah lalu hapus produk uji | Pesan sukses; katalog kembali normal |
+| 5 | Isi kuesioner 4 langkah | Diarahkan ke `/hasil/[id]`, 3 produk + kecocokan + alasan |
+| 6 | Buka `/riwayat` | Kuesioner tadi muncul dan bisa dibuka lagi |
+| 7 | `/admin` | Angka sesuai database (bukan angka tetap) |
+| 8 | `/admin/produk` → tambah lalu hapus produk uji | Pesan sukses; katalog kembali normal |
+| 9 | `/admin/kuesioner` → ubah urutan/teks pertanyaan | Perubahan tampil di kuesioner pengguna |
 | 10 | Logout | Kembali ke landing; `/riwayat` menolak (401/redirect) |
 
 Catat hasil nyata (tanggal, URL, langkah yang gagal) di `docs/AGENT_LOG.md`.
@@ -143,6 +156,8 @@ Catat hasil nyata (tanggal, URL, langkah yang gagal) di `docs/AGENT_LOG.md`.
 | API 500 saat koneksi | SSL/connection string salah | Pastikan `?sslmode=require` dan `DATABASE_SSL=true`; coba direct vs pooled |
 | Login berhasil tapi sesi hilang | `COOKIE_SECURE`/domain | Di Vercel isi `COOKIE_SECURE=true`; akses lewat HTTPS |
 | Halaman admin terbuka untuk user | bug otorisasi | Cek `requireAdmin` di route; jangan hanya menyembunyikan menu |
+| Gambar unggahan hilang setelah redeploy | filesystem Vercel sementara | Gunakan URL gambar atau object storage |
+| Packshot terlihat kotak abu-abu | optimizer mengubah latar putih | Pastikan komponen `<Image>` memakai `unoptimized` |
 | Push ditolak `Authentication failed` | token salah/kedaluwarsa | Buat PAT baru dengan scope `repo` |
 | Build lokal sukses, Vercel gagal | versi Node/env berbeda | Set Node 20+ di Vercel; cek log build lengkap |
 
@@ -172,7 +187,7 @@ Catat hasil nyata (tanggal, URL, langkah yang gagal) di `docs/AGENT_LOG.md`.
 ## 7. Checklist Deploy
 
 - [ ] Akun Neon, GitHub, Vercel siap.
-- [ ] Database Neon berisi 6 tabel, 24 produk, 2 akun demo, dan 7 teks kuesioner.
+- [ ] Database Neon berisi 6 tabel, 24 produk Emina, 2 akun demo, dan 4 pertanyaan kuesioner.
 - [ ] Repo GitHub berisi seluruh commit, tanpa `.env`/rahasia.
 - [ ] Vercel deploy sukses dengan 4 environment variable.
 - [ ] 10 langkah smoke test lulus.

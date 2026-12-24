@@ -49,7 +49,7 @@ loreal-skinmatch/                 # nama folder lama, isi sudah Emina × SkinMat
 ├─ db/schema.sql                  # users, products, quiz_questions, assessments, recommendations, feedback
 ├─ data/products.json             # 24 produk Emina
 ├─ data/quiz-questions.json       # 4 pertanyaan kuesioner bawaan
-├─ data/eval_profiles.json        # 60 profil uji dummy
+├─ data/eval_profiles.json        # 60 profil lama (tidak dipakai skrip evaluasi saat ini)
 ├─ public/products/               # packshot produk
 ├─ scripts/init-db.mjs            # buat ulang tabel + seed
 ├─ scripts/eval-recommender.ts    # evaluasi rule-based vs baseline popularitas

@@ -1,125 +1,111 @@
-# RENCANA KERJA — SkinMatch L'Oréal (Sisa Waktu 1 Hari)
+# RENCANA & STATUS KERJA — Emina × SkinMatch
 
 | Item | Isi |
 |---|---|
-| Tanggal rencana | 2026-12-24 |
-| Asumsi waktu | 1 hari efektif ± 9 jam kerja + 1 jam buffer |
-| Prinsip | Selesaikan **P0 dulu** → deploy → P1 → P2 → dokumen |
-| Status | Tahap 3 (implementasi & uji lokal) selesai; deploy menunggu akun. |
+| Tanggal pembaruan | 2026-12-25 |
+| Prinsip | Selesaikan alur inti → uji → dokumentasi → deploy |
+| Status | Implementasi, pengujian lokal, dan dokumentasi **selesai**; **deploy menunggu akun** (Neon/GitHub/Vercel) |
+| Katalog | 24 produk Emina (pembersih, micellar water, pelembap, tabir surya) |
+| Evaluasi | precision@3 **0.967** vs baseline **0.400** pada 20 profil uji |
 
-> Semua durasi adalah **ESTIMASI**. Jika waktu mepet, ikuti aturan prioritas di §4.
-> Setiap langkah di Tahap 3 dikerjakan **satu per satu** dan berhenti menunggu "LANJUT".
+> Catatan: proyek semula direncanakan memakai katalog L'Oréal. Setelah evaluasi desain, proyek
+> dibangun ulang menjadi **Emina × SkinMatch** dengan data produk resmi Emina. Dokumen ini sudah
+> disesuaikan; riwayat keputusan lama tetap ada di `docs/AGENT_LOG.md`.
 
 ---
 
 ## 1. Prioritas Fitur
 
-| Prioritas | Fitur | Alasan |
+| Prioritas | Fitur | Status |
 |---|---|---|
-| **P0 (wajib selesai)** | Setup & Git, DB + seed, register/login/logout + proteksi role, CRUD produk admin, kuesioner + rekomendasi AI + simpan hasil, halaman hasil, evaluasi AI, deploy | Inti alur bisnis, dinilai besar (fungsionalitas 25%, fitur AI 15%) |
-| **P1 (penting)** | Riwayat, feedback rating, dashboard admin, katalog publik, empty/error state, UI responsif, laporan & slide | Melengkapi alur end-to-end + nilai tambah demo |
-| **P2 (kalau ada waktu)** | Filter katalog, animasi halus, ilustrasi tambahan, validasi pengguna nyata 3–5 orang | Bonus kecil; jangan sampai menunda deploy/dokumen |
+| **P0 (wajib)** | Setup & Git, DB + seed, register/login/logout + proteksi role, CRUD produk admin, kuesioner + rekomendasi AI + simpan hasil, halaman hasil, evaluasi AI | ✅ Selesai |
+| **P1 (penting)** | Riwayat & detail hasil, dashboard admin, katalog publik, empty/error state, UI responsif, laporan & slide | ✅ Selesai |
+| **P2 (tambahan)** | Filter katalog, desain Emina, 12 produk tambahan, screenshot otomatis | ✅ Selesai |
+| **Deploy** | Neon + GitHub + Vercel, smoke test URL publik | ⏳ Menunggu akun |
 
-Jika waktu tersisa < 3 jam dan P0 belum selesai: **lewati P2 dan P1 yang belum jalan**, fokus
-P0 → deploy → dokumen minimal (laporan 5 halaman + screenshot + slide).
-
----
-
-## 2. Milestone Harian
-
-| # | Milestone | Durasi | Output / bukti | Commit |
-|---|---|---|---|---|
-| **M0** | Cek alat & akun | 20' | Node LTS + Git terpasang; akun Neon siap (atau ditunda); `node -v`, `git --version` | – |
-| **M1** | Setup proyek & Git | 30' | `loreal-skinmatch/` Next.js + Tailwind; `.gitignore`; `README.md` kerangka; `git init`; halaman awal tampil di `localhost:3000` | `chore: setup project nextjs` |
-| **M2** | Database & data dummy | 40' | `db/schema.sql`, `data/products.json` (24 produk), `scripts/init-db.mjs`, seed 1 admin + 1 user demo; query verifikasi (5 tabel, 24 produk, 2 user) | `feat: skema database dan seed data dummy` |
-| **M3** | Auth & role | 50' | `/register`, `/login`, API auth, cookie HttpOnly, hash bcrypt, halaman `/quiz` & `/admin` terproteksi, uji 401/403 | `feat: autentikasi dan pembatasan role` |
-| **M4** | CRUD produk admin | 50' | Halaman `/admin/produk`: tabel, tambah, ubah, nonaktifkan, hapus; validasi 422; non-admin ditolak | `feat: crud produk untuk admin` |
-| **M5** | Kuesioner + AI + hasil | 70' | `src/lib/recommender.ts`; `POST /api/assessments`; `/quiz`; `/hasil/[id]`; 3 rekomendasi + skor + alasan + disclaimer | `feat: kuesioner dan rekomendasi produk berbasis cosine similarity` |
-| **M6** | Riwayat + feedback | 35' | `/riwayat`; `GET /api/assessments/[id]`; rating bintang 1–5 (upsert); cek akses milik orang lain (403) | `feat: riwayat kuesioner dan rating rekomendasi` |
-| **M7** | Dashboard admin | 35' | `/admin`: total pengguna, assessment, feedback, top 5 produk direkomendasikan, rata-rata rating, sebaran jenis kulit (dari DB) | `feat: dashboard statistik admin` |
-| **M8** | UI/UX polish | 40' | Responsif 360px & desktop, loading, error, empty state, navbar per role, footer disclaimer & label data dummy, warna/kartu rapi | `style: perapian tampilan dan state` |
-| **M9** | Evaluasi AI + pengujian | 55' | `data/eval_profiles.json` (60 profil); `npm run eval` → precision@3/recall@3 vs baseline; `docs/PENGUJIAN.md` (black-box + evaluasi + bug diperbaiki) | `test: evaluasi recommender dan dokumen pengujian` |
-| **M10** | Build & deploy | 45' | `npm run build` sukses; push GitHub; deploy Vercel + Neon production; `.env` di Vercel; smoke test URL publik; README final | `docs: instruksi deploy dan akun demo` |
-| **M11** | Laporan & lampiran | 60' | `docs/LAPORAN.md` (5 hal. inti), `docs/SCREENSHOT.md` (daftar 10 halaman), `docs/SLIDE.md` (isi slide + demo 7 menit + 20 tanya jawab); mahasiswa ambil screenshot | `docs: laporan, daftar screenshot, dan slide` |
-| **M12** | Presentasi & latihan | 30' | Latihan demo 7 menit + jawab pertanyaan; `AGENT_LOG.md` lengkap; cek akhir repo (tidak ada `.env`, tidak ada data asli) | `docs: finalisasi log agent` |
-| | **Total inti** | **≈ 9 jam** | | |
-
-**Buffer 1 jam** dipakai untuk: kegagalan instalasi, bug sulit, kuota Neon/Vercel, atau
-perbaikan presentasi.
+Fitur **rating 1–5 dihapus** dari UI/API; tabel `feedback` hanya tersisa di skema.
 
 ---
 
-## 3. Urutan Pengerjaan & Titik Berhenti (Gate)
+## 2. Milestone & Status
 
-Setiap gate = agen **berhenti** dan menunggu mahasiswa mengetik **"LANJUT"**.
+| # | Milestone | Output / bukti | Status |
+|---|---|---|---|
+| **M0** | Cek alat & akun | Node.js v26.15.1, Git 2.56.1, PostgreSQL 18.7 portable | ✅ |
+| **M1** | Setup proyek & Git | `loreal-skinmatch/` Next.js + Tailwind, `.gitignore`, repo lokal | ✅ |
+| **M2** | Database & seed | `db/schema.sql` (6 tabel), `init-db.mjs`, 24 produk, 2 akun demo, 4 pertanyaan | ✅ |
+| **M3** | Auth & role | Register/login/logout/me, bcrypt, cookie HttpOnly, uji 401/403 | ✅ |
+| **M4** | CRUD produk admin | Tabel, tambah/ubah/nonaktifkan/hapus, unggah gambar/URL, validasi 422 | ✅ |
+| **M5** | Kuesioner + AI + hasil | `recommender.ts` (aturan berbobot), `POST /api/assessments`, `/kuesioner`, `/hasil/[id]` | ✅ |
+| **M6** | Riwayat & detail | `/riwayat`, `GET /api/assessments/[id]`, cek kepemilikan | ✅ |
+| **M7** | Dashboard admin | Statistik dari DB, aktivitas 7 hari, top produk | ✅ |
+| **M8** | UI/UX | Desain “playful beauty editorial” Emina, responsif, loading/error/empty, konfirmasi hapus | ✅ |
+| **M9** | Evaluasi AI + pengujian | `npm run eval` (20 profil), `docs/PENGUJIAN.md` black-box lengkap | ✅ |
+| **M10** | Build & deploy | `npm run build` sukses; deploy Vercel + Neon | ⏳ build ✅, deploy ⏳ |
+| **M11** | Laporan & lampiran | `LAPORAN.md`, `PRD.md`, `DESIGN.md`, `SCREENSHOT.md`, `SLIDE.md`, `DEPLOY.md`, 12 screenshot | ✅ |
+| **M12** | Presentasi & latihan | Latihan demo 7 menit, jawab 20 pertanyaan, cek akhir repo | ⏳ |
+
+---
+
+## 3. Urutan yang Sudah Dijalankan
 
 ```text
-M0/M1  -> LANJUT -> M2 -> LANJUT -> M3 -> LANJUT -> M4 -> LANJUT -> M5 -> LANJUT
--> M6 -> LANJUT -> M7 -> LANJUT -> M8 -> LANJUT -> M9 -> LANJUT -> M10 -> LANJUT -> M11 -> LANJUT -> M12
+M0/M1 ✅ -> M2 ✅ -> M3 ✅ -> M4 ✅ -> M5 ✅ -> M6 ✅ -> M7 ✅ -> M8 ✅ -> M9 ✅
+-> redesign Emina + 24 produk ✅ -> build & uji ✅ -> dokumentasi ✅ -> deploy ⏳ -> presentasi ⏳
 ```
 
-Boleh digabung bila mahasiswa menulis "LANJUT" dengan permintaan eksplisit, tetapi agen
-tetap melaporkan hasil per langkah (file, alur, output nyata, 3 tanya jawab) dan commit terpisah.
-Pada setiap gate, mahasiswa sebaiknya cepat meninjau: buka aplikasi, cek fitur, lalu ketik "LANJUT".
+Setiap langkah dilaporkan dan di-commit terpisah. Riwayat lengkap ada di `docs/AGENT_LOG.md`.
 
 ---
 
 ## 4. Peta Luaran → Rubrik
 
-| Luaran | Komponen rubrik yang dilayani | Milestone |
+| Luaran | Komponen rubrik | Status |
 |---|---|---|
-| `docs/PRD.md`, `docs/DESIGN.md` | Analisis masalah (15%), kebutuhan & perancangan (15%) | Selesai Tahap 2 |
-| Repo Git dengan commit bertahap | Pemanfaatan coding agent (10%) | M1–M11 |
-| Aplikasi jalan: kuesioner, AI, hasil, riwayat, feedback, admin CRUD | Fungsionalitas (25%) | M3–M6 |
-| `recommender.ts` + `eval` vs baseline | Fitur AI (15%) | M5, M9 |
-| `AGENT_LOG.md`, `AGENTS.md` | Pemanfaatan coding agent (10%) | setiap gate |
-| KPI di `LAPORAN.md` §Dampak | Dampak bisnis & KPI (10%) | M11 |
-| `SLIDE.md` + demo | Presentasi & demo (10%) | M11–M12 |
-| Deploy Vercel + UI rapi + (opsional) uji pengguna | Nilai tambah (+5) | M8, M10, P2 |
-| `README.md`, `.env.example`, `.gitignore` | Syarat teknis & keamanan | M1, M10 |
+| `docs/PRD.md`, `docs/DESIGN.md`, `docs/LAPORAN.md` | Analisis masalah & perancangan | ✅ |
+| Repo Git dengan commit bertahap | Pemanfaatan coding agent | ✅ |
+| Aplikasi: katalog, kuesioner, AI, hasil, riwayat, admin CRUD | Fungsionalitas | ✅ |
+| `recommender.ts` + `npm run eval` vs baseline | Fitur AI | ✅ |
+| `AGENT_LOG.md`, `AGENTS.md` | Pemanfaatan coding agent | ✅ |
+| KPI di `LAPORAN.md` | Dampak bisnis & KPI | ✅ |
+| `SLIDE.md` + demo | Presentasi & demo | ✅ dokumen, ⏳ latihan |
+| Deploy Vercel + UI rapi | Nilai tambah | ⏳ deploy |
+| `README.md`, `.env.example`, `.gitignore` | Syarat teknis & keamanan | ✅ |
 
 ---
 
-## 5. Kebutuhan Akun & Hal yang Harus Disiapkan Mahasiswa
+## 5. Yang Masih Dibutuhkan Mahasiswa
 
 | Kebutuhan | Gratis? | Kapan | Catatan |
 |---|---|---|---|
-| Node.js LTS + Git | Ya | M0–M1 | Dipasang agen via `winget`/zip; mahasiswa cukup izinkan |
-| Akun **Neon** (Postgres) | Ya | Sebelum M2 | Mahasiswa login di browser, buat project, salin connection string ke `.env.local` **tanpa dibagikan di chat** |
-| Akun **GitHub/GitLab** | Ya | M10 (boleh lebih awal) | Untuk push repo & syarat tugas |
-| Akun **Vercel** | Ya | M10 | Hubungkan repo GitHub, set environment `DATABASE_URL` + `SESSION_SECRET` |
-| Akun **Vercel** / Neon kuota | Berubah-ubah | M10 | **Dicek ulang saat deploy**; jika gagal, demo lokal + README tetap sah, nilai tambah deploy hangus |
+| Akun **Neon** (Postgres) | Ya | Sebelum deploy | Buat project, salin connection string ke `.env.local` **tanpa dibagikan di chat** |
+| Akun **GitHub** | Ya | Sebelum deploy | Untuk push repo & syarat tugas |
+| Akun **Vercel** | Ya | Deploy | Hubungkan repo, set `DATABASE_URL`, `DATABASE_SSL`, `SESSION_SECRET`, `COOKIE_SECURE` |
+| Latihan presentasi | – | Sebelum sidang | Demo 7 menit + 20 tanya jawab di `docs/SLIDE.md` |
 
-> **Catatan Tahap 3:** saat pengembangan lokal dipakai PostgreSQL portable di port `55432`
-> (tanpa akun cloud). Akun Neon/GitHub/Vercel tetap diperlukan untuk langkah deploy M10.
-
-> **Alternatif jika Neon tidak bisa dibuat:** pakai Postgres gratis lain yang kompatibel
-> (mis. Supabase connection string) — tetap satu driver SQL yang sama; catat di `AGENT_LOG.md`.
-> Jangan pindah framework tanpa persetujuan.
+Panduan langkah demi langkah: `docs/DEPLOY.md`.
 
 ---
 
-## 6. Risiko Jadwal & Mitigasi
+## 6. Risiko Tersisa & Mitigasi
 
-| Risiko | Tanda | Mitigasi cepat |
+| Risiko | Tanda | Mitigasi |
 |---|---|---|
-| Instalasi Node/Git gagal | `winget` error / butuh admin | Unduh zip portable Node LTS + MinGit, ekstrak ke folder user, pakai path lengkap; catat di log |
-| Akun Neon/Vercel terkendala (verifikasi, kuota) | Tidak bisa buat project | Tunda deploy ke M10; tetap lokal; lapor jujur di laporan; alternatif Supabase/cloud Postgres gratis |
-| Bug menyita waktu | 1 fitur > 2x estimasi | Timebox 20 menit; catat error; sederhanakan fitur; jangan merusak fitur yang sudah lulus |
-| Build Vercel gagal | error di log build | Perbaiki lokal dengan `npm run build` dulu; cek env `DATABASE_URL` & `SESSION_SECRET`; cek region DB |
-| Data dummy tidak mencakup kombinasi kuesioner | `no_candidate` terlalu sering | Saat M2 pastikan tiap jenis kulit punya produk aktif di semua level budget; cek dengan skrip/query |
-| Evaluasi AI di bawah target | precision@3 < 0,80 | Analisis kasus salah, perbaiki kualitas data/label/vektor **sebelum** melihat test (atau catat jujur sebagai validasi), laporkan apa adanya |
-| Waktu habis sebelum laporan | sisa < 2 jam | Deploy dulu (30'), lalu laporan inti 5 halaman + screenshot + slide; P2 dibatalkan |
-| OneDrive mengunci file `node_modules`/build | `npm install`/build error aneh | Hentikan OneDrive sementara untuk folder ini atau laporkan; jangan hapus file proyek lain |
+| Katalog belum lengkap | Toner/serum/masker belum ada | Tambah hanya setelah data resmi terverifikasi; gunakan `npm run db:products` |
+| Atribut katalog hasil kurasi | Rekomendasi bisa dinilai kurang tepat | Tandai sebagai data olahan; admin dapat memperbarui |
+| Upload gambar di Vercel hilang | File tidak bertahan setelah redeploy | Gunakan URL gambar / object storage; packshot `public/products` aman |
+| Evaluasi internal | Belum mengukur kepuasan nyata | Pilot 20–30 responden; catat sebagai keterbatasan |
+| Akun cloud terkendala | Tidak bisa deploy | Demo lokal + screenshot tetap sah; catat jujur di laporan |
 
 ---
 
-## 7. Definisi Selesai (Definition of Done) Harian
+## 7. Definisi Selesai
 
-- [ ] Aplikasi berjalan lokal (`npm run dev`) dan `npm run build` sukses.
-- [ ] Semua fitur P0 & P1 diuji black-box, hasil dicatat di `docs/PENGUJIAN.md`.
-- [ ] `npm run eval` menghasilkan angka nyata vs baseline dan ditempel.
-- [ ] Repo GitHub berisi kode + riwayat commit; tidak ada `.env.local`/rahasia.
-- [ ] Aplikasi bisa diakses online lewat URL Vercel (target) + 2 akun demo di README.
-- [ ] `docs/LAPORAN.md` (5 halaman inti), `docs/SCREENSHOT.md`, `docs/SLIDE.md` selesai.
-- [ ] `docs/AGENT_LOG.md` lengkap; mahasiswa bisa menjelaskan alur kode utama.
+- [x] Aplikasi berjalan lokal dan `npm run build` sukses.
+- [x] Fitur P0 & P1 diuji black-box; hasil di `docs/PENGUJIAN.md`.
+- [x] `npm run eval` menghasilkan angka nyata vs baseline (0.967 / 0.445 vs 0.400 / 0.174).
+- [x] Dokumentasi laporan, PRD, DESIGN, screenshot, slide, dan deploy diperbarui ke versi Emina.
+- [x] 12 screenshot tersedia di `docs/screenshots/`.
+- [ ] Deploy online + URL publik dicatat di README.
+- [ ] Latihan presentasi & demo 7 menit.
+- [ ] `AGENT_LOG.md` final setelah deploy.

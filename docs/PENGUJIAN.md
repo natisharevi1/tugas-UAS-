@@ -8,10 +8,10 @@
 | Akun uji | `admin@skinmatch.demo` / `admin1234`, `user@skinmatch.demo` / `user1234` |
 | Status | Semua skenario di bawah **lulus** sesuai output nyata yang ditempel |
 
-> Semua data adalah **data dummy**: 24 produk Emina (nama, harga, dan gambar mengacu pada situs
-> resmi Emina), 2 akun demo, 4 pertanyaan kuesioner.
-> Foto produk memakai packshot resmi Emina sebagai materi prototipe; bukan katalog resmi dan
-> tidak ada transaksi.
+> Data pengguna, riwayat, dan profil uji adalah **data dummy**. Produk memakai **nama, harga, dan
+> gambar resmi Emina**; atribut katalog (jenis kulit, keluhan, kebutuhan, tekstur, popularitas)
+> adalah hasil kurasi untuk demo. Foto produk dipakai sebagai materi prototipe; bukan katalog resmi
+> dan tidak ada transaksi.
 
 ---
 
@@ -19,7 +19,7 @@
 
 | Area | Skenario | Hasil |
 |---|---|---|
-| Build & kualitas kode | `npm run lint`, `npm run typecheck`, `npm run build` | exit 0; 18 route dikompilasi |
+| Build & kualitas kode | `npm run lint`, `npm run typecheck`, `npm run build` | exit 0; 28 route dikompilasi |
 | Halaman | `/`, `/kuesioner`, `/riwayat`, `/login`, `/register`, `/produk/1`, `/admin`, `/admin/produk`, `/admin/katalog`, `/admin/kuesioner` | HTTP 200 semua |
 | Auth | login user & admin, `me`, logout | sesuai (role benar, 200) |
 | Role | tanpa sesi ke API admin, user biasa ke API admin | 401 dan 403 |
@@ -158,7 +158,7 @@ melewati lebar viewport. Grid produk 1 kolom di ponsel, 2 kolom di tablet, 3–4
 
 ```text
 Jumlah profil uji     : 20 (data dummy kombinasi kuesioner)
-Jumlah produk katalog : 24 (data dummy)
+Jumlah produk katalog : 24 produk Emina
 Profil dinilai        : 20 (0 kombinasi dilewati karena tidak ada produk relevan)
 
 Model (rule-based)  precision@3 = 0.967   recall@3 = 0.445   hard-filter pass = 100.0%

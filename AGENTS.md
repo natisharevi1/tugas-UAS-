@@ -4,11 +4,11 @@ Dokumen ini adalah **kontrak kerja** antara pemilik proyek (mahasiswa) dan AI co
 (peran: system analyst, software architect, mentor programmer). Semua aturan di sini wajib
 diikuti setiap saat.
 
-- **Proyek:** SkinMatch L'Oréal — UAS "AI dalam Bisnis" (proyek individu, **Opsi A**).
+- **Proyek:** Emina × SkinMatch — UAS "AI dalam Bisnis" (proyek individu, **Opsi A**).
 - **Repo root:** folder `loreal-skinmatch/` (di dalam `Documents/Default Project/`).
 - **Bahasa:** semua penjelasan ke mahasiswa dan teks UI memakai **Bahasa Indonesia yang sederhana**.
   Nama variabel/kolom/tabel dalam bahasa Inggris; komentar kode Bahasa Indonesia secukupnya.
-- **Status:** Tahap 3 selesai kecuali deploy — fitur inti (DB, auth, CRUD produk, kuesioner + AI, rating, dashboard, halaman) sudah dibuat, build sukses, diuji lokal, dan dievaluasi (bukti di `docs/AGENT_LOG.md` dan `docs/PENGUJIAN.md`). Dokumen laporan, daftar screenshot, dan slide juga sudah disiapkan. **Deploy belum dilakukan** (menunggu akun mahasiswa).
+- **Status:** Tahap 3 selesai kecuali deploy — fitur inti (DB, auth, CRUD produk, kuesioner + AI, riwayat, dashboard, halaman) sudah dibuat, build sukses, diuji lokal, dan dievaluasi (bukti di `docs/AGENT_LOG.md` dan `docs/PENGUJIAN.md`). Dokumentasi (laporan, PRD, DESIGN, pengujian, slide, screenshot, deploy) sudah diselaraskan ke versi Emina. **Deploy belum dilakukan** (menunggu akun mahasiswa).
 
 > Jangan menyentuh file/folder lain di luar `loreal-skinmatch/` (ada proyek lain di folder induk).
 
@@ -43,7 +43,7 @@ diikuti setiap saat.
 | Driver | `postgres` (postgres.js) | Wajib tag template `sql\`...\`` (parameterized); `prepare: false` untuk kompatibilitas pooler. Menggantikan rencana awal `@neondatabase/serverless` agar satu driver jalan di Postgres lokal & Neon |
 | Auth | `bcryptjs` + `jose` (JWT HS256 di cookie HttpOnly) | Tanpa library auth berat |
 | Validasi | fungsi manual di `src/lib/validation.ts` | Tanpa zod |
-| AI | `src/lib/recommender.ts` (cosine similarity) | **Tanpa API luar / tanpa API berbayar** |
+| AI | `src/lib/recommender.ts` (aturan berbobot / rule-based) | **Tanpa API luar / tanpa API berbayar**; deterministik |
 | Evaluasi | `tsx` + `scripts/eval-recommender.ts` | `npm run eval` |
 | Hosting | Vercel (free) + Neon (free) | Cek dukungan & kuota saat tahap deploy (belum dilakukan) |
 | Git | Git CLI + remote GitHub/GitLab | Terpasang portable (MinGit 2.56.1); repo lokal sudah ada, remote belum |
@@ -65,14 +65,16 @@ berbayar (LLM API, OCR API, dsb.).
 loreal-skinmatch/
 ├─ AGENTS.md  README.md  package.json  .gitignore  .env.example
 ├─ db/        schema.sql
-├─ data/      products.json  eval_profiles.json
-├─ scripts/   init-db.mjs  eval-recommender.ts
+├─ data/      products.json  quiz-questions.json  eval_profiles.json (lama)
+├─ scripts/   init-db.mjs  sync-products.mjs  eval-recommender.ts
+├─ public/    products/ (packshot resmi Emina), uploads/
 ├─ docs/      PRD.md DESIGN.md RENCANA.md AGENT_LOG.md PENGUJIAN.md
-│             LAPORAN.md SCREENSHOT.md SLIDE.md screenshots/
+│             LAPORAN.md SCREENSHOT.md SLIDE.md DEPLOY.md screenshots/
 └─ src/
    ├─ app/          halaman (page.tsx) + route handler (api/**/route.ts)
-   ├─ components/   Navbar, Footer, ProductCard, RatingStars, Alert, EmptyState, AdminProductForm
-   └─ lib/          api.ts auth.ts validation.ts labels.ts db.ts recommender.ts types.ts
+   ├─ components/   Navbar, Footer, ProductCard, Alert, EmptyState, AdminProductForm
+   └─ lib/          api.ts auth.ts db.ts labels.ts quiz-config.ts recommender.ts
+                    types.ts useQuizQuestions.ts validation.ts
 ```
 
 Detail tanggung jawab tiap file ada di `docs/DESIGN.md` §3.
@@ -98,8 +100,8 @@ Detail tanggung jawab tiap file ada di `docs/DESIGN.md` §3.
 - Tidak memakai `dangerouslySetInnerHTML`.
 - Label harga format Rupiah (helper kecil, mis. `formatRupiah`).
 - Tidak ada output AI yang dipalsukan dengan `if-else` atau `Math.random()`. Skor harus hasil
-  perhitungan cosine yang deterministik.
-- Data dummy harus konsisten dengan `data/products.json` dan `docs/DESIGN.md` §8.
+  perhitungan aturan berbobot yang deterministik.
+- Data produk harus konsisten dengan `data/products.json` dan `docs/DESIGN.md` §8.
 
 ---
 
@@ -112,8 +114,8 @@ Detail tanggung jawab tiap file ada di `docs/DESIGN.md` §3.
 - `SESSION_SECRET` minimal 32 karakter acak, hanya di `.env.local` / environment Vercel.
 - `.gitignore` wajib memuat: `node_modules/`, `.next/`, `.env*`, `!.env.example`,
   `*.log`, `.DS_Store`. **Cek `git status` sebelum commit.**
-- Cek kepemilikan data: pengguna hanya boleh melihat assessment/feedback miliknya sendiri
-  (admin boleh melihat semua, tidak boleh mengubah rating orang lain).
+- Cek kepemilikan data: pengguna hanya boleh melihat assessment miliknya sendiri (admin tidak boleh
+  mengubah hasil pengguna lain).
 - Endpoint admin: `requireAdmin()` → 401 (belum login) / 403 (bukan admin).
 - Jangan pakai data pribadi asli (nama/email/telepon nyata) — gunakan data dummy.
 
@@ -121,16 +123,22 @@ Detail tanggung jawab tiap file ada di `docs/DESIGN.md` §3.
 
 ## 6. Aturan Data & AI
 
-- Semua data produk/pengguna/feedback adalah **DATA DUMMY** dan diberi label di UI/footer.
-- Nama merek (L'Oréal Paris, Garnier, Vichy, La Roche-Posay, CeraVe) boleh dipakai sebagai
-  konteks katalog simulasi; nama produk & atribut **fiktif**. Cantumkan "bukan katalog resmi".
-- `data/products.json`: 24 produk, semua 5 jenis kulit terwakili, semua 8 keluhan terwakili,
-  coverage harga untuk setiap jenis kulit di semua opsi budget (≤150rb, ≤300rb, ≤500rb).
-- `data/eval_profiles.json`: 60 profil dummy terpisah dari data demo; setiap profil punya ≥ 2
-  produk relevan (ground truth dummy). Format dan aturan pelabelan: `docs/DESIGN.md` §8.5.
-- Bobot cosine (jenis keluhan 3, alkohol 1,5, tekstur 1) ditetapkan sebelum evaluasi; jangan
-  menyetel bobot dengan data uji. Jika terpaksa diubah, catat jujur di `AGENT_LOG.md` dan
-  `PENGUJIAN.md` bahwa data uji sudah "terlihat" (jadi hanya validasi, bukan uji murni).
+- Nama, harga, dan packshot produk berasal dari **situs resmi Emina** (`eminacosmetics.com/id`).
+  Atribut katalog (jenis kulit, keluhan, kebutuhan, tekstur, popularitas) adalah **data olahan/
+  kurasi** untuk demo dan evaluasi, bukan klaim resmi produsen.
+- Proyek **tidak terafiliasi** dengan Emina/PT Paragon. UI/footer wajib memuat label prototipe dan
+  “bukan katalog resmi”.
+- `data/products.json`: 24 produk Emina (pembersih, micellar water, pelembap, tabir surya). Jangan
+  menambah produk yang tidak bisa diverifikasi dari situs resmi. Kategori toner/serum/masker belum
+  dimasukkan karena listing resmi belum terverifikasi.
+- `data/quiz-questions.json`: 4 pertanyaan (jenis kulit, keluhan, kebutuhan, tekstur).
+- `data/eval_profiles.json`: berkas lama berisi 60 profil dan **tidak dipakai** skrip evaluasi saat
+  ini. `npm run eval` membangkitkan **20 profil** (5 jenis kulit × 4 kebutuhan); label relevan =
+  produk yang cocok jenis kulit **dan** kebutuhan. Aturan lengkap: `docs/DESIGN.md` §8.5.
+- Skor memakai aturan berbobot: jenis kulit 2, keluhan 3 per kecocokan (maks. 3), kebutuhan 3,
+  tekstur 1, bonus 0,5 bebas parfum untuk sensitivitas tinggi. Bobot dibaca dari
+  `quiz_questions.weight` dan dapat diubah admin. Jangan menyetel bobot memakai data uji; jika
+  diubah, catat jujur di `AGENT_LOG.md` dan `PENGUJIAN.md` bahwa data uji sudah “terlihat”.
 - Hasil evaluasi hanya boleh ditulis setelah `npm run eval` benar-benar dijalankan dan outputnya
   ditempel apa adanya (boleh diringkas tabelnya, angkanya tidak boleh diubah).
 
@@ -190,17 +198,19 @@ npm run start               # jalankan hasil build (produksi lokal)
 npm run lint                # ESLint
 npm run typecheck           # tsc --noEmit
 npm run eval                # evaluasi recommender vs baseline
-npm run db:init             # node --env-file=.env.local scripts/init-db.mjs (tabel + seed dummy)
+npm run db:init             # node --env-file=.env.local scripts/init-db.mjs (tabel + seed)
+npm run db:products         # node --env-file=.env.local scripts/sync-products.mjs (upsert produk)
 ```
 
-`package.json` scripts: `dev`, `build`, `start`, `lint`, `typecheck`, `eval`, `db:init`.
+`package.json` scripts: `dev`, `build`, `start`, `lint`, `typecheck`, `eval`, `db:init`,
+`db:products`.
 
-Harapan `npm run eval` (contoh bentuk output, angka belum diketahui):
+Harapan `npm run eval` (angka aktual saat ini; jalankan ulang untuk memverifikasi):
 
 ```text
-Model (cosine)   precision@3 = 0.XX   recall@3 = 0.XX   hard-filter pass = 100%
-Baseline (populer) precision@3 = 0.XX recall@3 = 0.XX
-Fallback: X dari 60 profil
+Model (rule-based) precision@3 = 0.967 recall@3 = 0.445 hard-filter pass = 100.0%
+Baseline (populer) precision@3 = 0.400 recall@3 = 0.174
+Fallback: 0 dari 20 profil
 ```
 
 ---
@@ -210,15 +220,18 @@ Fallback: X dari 60 profil
 | # | Langkah | Kriteria selesai (harus dibuktikan dengan perintah + output) |
 |---|---|---|
 | 3.1 | Setup project & Git | Node/npm/git terpasang; Next.js + Tailwind jalan; `.gitignore`; `git init`; commit awal; `npm run dev` bisa dibuka |
-| 3.2 | Database & data dummy | `db/schema.sql`; `scripts/init-db.mjs` sukses membuat 5 tabel + seed 24 produk + akun demo; query verifikasi ditampilkan |
+| 3.2 | Database & data | `db/schema.sql`; `scripts/init-db.mjs` sukses membuat 6 tabel + seed 24 produk Emina + akun demo; query verifikasi ditampilkan |
 | 3.3 | Login & role | Register/login/logout/me jalan; password hash; cookie HttpOnly; halaman terlindungi redirect; API admin menolak non-admin (403) |
 | 3.4 | CRUD produk (admin) | Tambah/ubah/nonaktifkan/hapus produk lewat UI admin; validasi 422 tampil; pengguna biasa ditolak |
 | 3.5 | Alur bisnis utama (kuesioner + AI + hasil) | Submit kuesioner → 3 rekomendasi tersimpan → halaman hasil; riwayat & detail; data milik orang lain ditolak |
-| 3.6 | Feedback rating | Rating 1–5 tersimpan/terbarui; hanya pemilik; muncul di hasil |
+| 3.6 | Riwayat & detail hasil | Hasil tersimpan per pengguna; detail bisa dibuka kembali; data milik orang lain ditolak (403/404) |
 | 3.7 | Dashboard admin | Statistik dari DB nyata (bukan angka tetap) |
-| 3.8 | UI/UX | Responsif 360px & desktop; loading; pesan error; empty state; disclaimer; label data dummy |
-| 3.9 | Evaluasi AI (`npm run eval`) + `docs/PENGUJIAN.md` | Output evaluasi nyata vs baseline; tabel black-box lengkap |
+| 3.8 | UI/UX | Responsif 360px & desktop; loading; pesan error; empty state; disclaimer; label data prototipe |
+| 3.9 | Evaluasi AI (`npm run eval`) + `docs/PENGUJIAN.md` | Output evaluasi nyata vs baseline pada 20 profil; tabel black-box lengkap |
 | 3.10 | Deploy | Build produksi sukses; URL publik berfungsi (bila akun siap); catat langkah di README |
+
+> Catatan: fitur rating 1–5 sudah **dihapus** dari UI/API. Tabel `feedback` hanya tersisa di skema
+> database dan tidak dipakai.
 
 (Deploy dan dokumen akhir dijadwalkan di `docs/RENCANA.md`.)
 

@@ -539,3 +539,43 @@ Error — Perbaikan — File**. Entri ditulis jujur setelah langkah selesai.
 - **File:** `data/products.json`, `public/products/*.png`, `scripts/sync-products.mjs`,
   `package.json`, `README.md`, `docs/PENGUJIAN.md`, `docs/AGENT_LOG.md`, komponen kartu/detail.
 - **Commit:** `feat: tambah 12 produk resmi Emina dan sinkronisasi katalog`.
+
+---
+
+## 2026-12-25 Dokumentasi — semua dokumen diselaraskan ke versi Emina
+
+- **Prompt mahasiswa:** "Perbarui semua dokumen ke versi Emina" (pilihan: perbarui seluruh
+  dokumen lama, bukan hanya README/PENGUJIAN).
+- **Yang dikerjakan:**
+  - Menulis ulang `docs/LAPORAN.md`, `docs/DESIGN.md`, `docs/PRD.md`, `docs/SLIDE.md`,
+    `docs/SCREENSHOT.md`, `docs/DEPLOY.md`, dan `docs/RENCANA.md` agar sesuai implementasi Emina:
+    24 produk resmi, 4 pertanyaan, aturan berbobot (bukan cosine), tanpa rating, evaluasi 20
+    profil (precision@3 0.967 vs baseline 0.400).
+  - Memperbarui kontrak `AGENTS.md`: nama proyek, status, tech stack AI, struktur folder, aturan
+    data (produk resmi + atribut kurasi), perintah `db:products`, dan milestone 3.6 (riwayat,
+    bukan rating).
+  - Merapikan sisa klaim lama di `README.md` (eval_profiles lama) dan `docs/PENGUJIAN.md`
+    (label data dummy vs produk resmi), serta KPI kepuasan di laporan (survei, bukan rating).
+  - Mengambil ulang 12 screenshot dokumentasi (Chrome headless + CDP, 1280×900) dan menghapus 3
+    screenshot desain lama yang sudah tidak relevan (`02-hasil-rekomendasi.png`,
+    `03-dashboard-admin.png`, `15-admin-kuesioner.png`).
+  - Memperbaiki badge peringkat di `/hasil/[id]`: dipindah ke kanan atas karena sebelumnya
+    menutupi chip kategori di kiri atas kartu produk.
+- **Hasil / bukti (nyata):**
+  - `npm run typecheck` exit 0; `npm run lint` exit 0; `npm run build` exit 0
+    ("Compiled successfully in 4.3s", 28 route aplikasi).
+  - Screenshot ulang: 12 file `[ok]`; pemeriksaan visual `05-hasil.png` menunjukkan badge
+    peringkat tidak lagi menutupi chip kategori.
+  - Penyisiran teks lama (`L'Oréal`, `Garnier`, `cosine`, `7 pertanyaan`, `60 profil`,
+    `0.956`) tidak lagi ditemukan di dokumen aktif; yang tersisa hanya catatan historis di
+    `docs/AGENT_LOG.md`.
+- **Error:** `npm` via `npm.ps1` diblokir ExecutionPolicy; screenshot pertama gagal menemukan
+  marker "Hasil rekomendasi" karena CSS mengubah teks menjadi huruf kapital.
+- **Perbaikan:** memakai `npm.cmd`; marker screenshot diganti "Rekomendasi untukmu"; server
+  produksi dijalankan ulang di port 3100 setelah build.
+- **File:** `AGENTS.md`, `README.md`, `docs/LAPORAN.md`, `docs/DESIGN.md`, `docs/PRD.md`,
+  `docs/SLIDE.md`, `docs/SCREENSHOT.md`, `docs/DEPLOY.md`, `docs/RENCANA.md`,
+  `docs/PENGUJIAN.md`, `docs/screenshots/*`, `src/app/(site)/hasil/[id]/page.tsx`.
+- **Commit:** `docs: selaraskan seluruh dokumen dengan implementasi Emina`.
+- **Menunggu mahasiswa:** tinjau dokumen; langkah berikutnya deploy (butuh akun Neon/GitHub/
+  Vercel) dan latihan presentasi.
