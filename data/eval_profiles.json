@@ -1,0 +1,1408 @@
+[
+  {
+    "id": "N01",
+    "label": "Kulit normal, kusam & noda gelap, budget hemat",
+    "quiz": {
+      "skin_type": "normal",
+      "concerns": [
+        "dullness",
+        "dark_spots"
+      ],
+      "sensitivity": "low",
+      "budget_max": 150000,
+      "texture_pref": "light",
+      "prefer_fragrance_free": false,
+      "had_irritation": false
+    },
+    "relevant_product_ids": [
+      2,
+      6,
+      7,
+      8,
+      9,
+      24
+    ]
+  },
+  {
+    "id": "N02",
+    "label": "Kulit normal, tanda penuaan, sangat sensitif, budget bebas",
+    "quiz": {
+      "skin_type": "normal",
+      "concerns": [
+        "aging"
+      ],
+      "sensitivity": "high",
+      "budget_max": null,
+      "texture_pref": "rich",
+      "prefer_fragrance_free": false,
+      "had_irritation": false
+    },
+    "relevant_product_ids": [
+      9,
+      16,
+      17,
+      18,
+      20,
+      22,
+      23,
+      24
+    ]
+  },
+  {
+    "id": "N03",
+    "label": "Kulit normal, jerawat & pori besar, budget menengah",
+    "quiz": {
+      "skin_type": "normal",
+      "concerns": [
+        "acne",
+        "oiliness",
+        "pores"
+      ],
+      "sensitivity": "low",
+      "budget_max": 300000,
+      "texture_pref": "any",
+      "prefer_fragrance_free": false,
+      "had_irritation": false
+    },
+    "relevant_product_ids": [
+      1,
+      3,
+      4,
+      10,
+      14
+    ]
+  },
+  {
+    "id": "N04",
+    "label": "Kulit normal, kering, rentan iritasi",
+    "quiz": {
+      "skin_type": "normal",
+      "concerns": [
+        "dryness"
+      ],
+      "sensitivity": "medium",
+      "budget_max": 300000,
+      "texture_pref": "rich",
+      "prefer_fragrance_free": false,
+      "had_irritation": true
+    },
+    "relevant_product_ids": [
+      5,
+      8,
+      12,
+      15
+    ]
+  },
+  {
+    "id": "N05",
+    "label": "Kulit normal, noda gelap & penuaan, wajib bebas parfum",
+    "quiz": {
+      "skin_type": "normal",
+      "concerns": [
+        "dark_spots",
+        "aging"
+      ],
+      "sensitivity": "low",
+      "budget_max": 500000,
+      "texture_pref": "light",
+      "prefer_fragrance_free": true,
+      "had_irritation": false
+    },
+    "relevant_product_ids": [
+      9,
+      16,
+      17,
+      18,
+      20,
+      22,
+      23,
+      24
+    ]
+  },
+  {
+    "id": "N06",
+    "label": "Kulit normal, kusam, sensitivitas sedang, budget bebas",
+    "quiz": {
+      "skin_type": "normal",
+      "concerns": [
+        "dullness"
+      ],
+      "sensitivity": "medium",
+      "budget_max": null,
+      "texture_pref": "any",
+      "prefer_fragrance_free": false,
+      "had_irritation": false
+    },
+    "relevant_product_ids": [
+      8,
+      9,
+      12,
+      18,
+      22
+    ]
+  },
+  {
+    "id": "N07",
+    "label": "Kulit normal, kemerahan, sangat sensitif, budget hemat",
+    "quiz": {
+      "skin_type": "normal",
+      "concerns": [
+        "redness"
+      ],
+      "sensitivity": "high",
+      "budget_max": 150000,
+      "texture_pref": "light",
+      "prefer_fragrance_free": false,
+      "had_irritation": true
+    },
+    "relevant_product_ids": [
+      5,
+      8
+    ]
+  },
+  {
+    "id": "N08",
+    "label": "Kulit normal, jerawat & kusam, tekstur kaya",
+    "quiz": {
+      "skin_type": "normal",
+      "concerns": [
+        "acne",
+        "dullness"
+      ],
+      "sensitivity": "low",
+      "budget_max": null,
+      "texture_pref": "rich",
+      "prefer_fragrance_free": false,
+      "had_irritation": false
+    },
+    "relevant_product_ids": [
+      2,
+      4,
+      6,
+      7,
+      8,
+      9,
+      10,
+      12,
+      18,
+      19,
+      20,
+      22
+    ]
+  },
+  {
+    "id": "N09",
+    "label": "Kulit normal dewasa, kering & kusam, budget besar",
+    "quiz": {
+      "skin_type": "normal",
+      "concerns": [
+        "aging",
+        "dryness",
+        "dullness"
+      ],
+      "sensitivity": "medium",
+      "budget_max": 500000,
+      "texture_pref": "rich",
+      "prefer_fragrance_free": false,
+      "had_irritation": false
+    },
+    "relevant_product_ids": [
+      5,
+      8,
+      9,
+      12,
+      15,
+      16,
+      17,
+      18,
+      20,
+      22,
+      23,
+      24
+    ]
+  },
+  {
+    "id": "N10",
+    "label": "Kulit normal, minyak berlebih & pori besar, budget hemat",
+    "quiz": {
+      "skin_type": "normal",
+      "concerns": [
+        "oiliness",
+        "pores"
+      ],
+      "sensitivity": "low",
+      "budget_max": 150000,
+      "texture_pref": "light",
+      "prefer_fragrance_free": false,
+      "had_irritation": false
+    },
+    "relevant_product_ids": [
+      1,
+      3,
+      4
+    ]
+  },
+  {
+    "id": "D01",
+    "label": "Kulit kering, sangat sensitif, budget hemat",
+    "quiz": {
+      "skin_type": "dry",
+      "concerns": [
+        "dryness"
+      ],
+      "sensitivity": "high",
+      "budget_max": 150000,
+      "texture_pref": "rich",
+      "prefer_fragrance_free": false,
+      "had_irritation": true
+    },
+    "relevant_product_ids": [
+      5,
+      8
+    ]
+  },
+  {
+    "id": "D02",
+    "label": "Kulit kering, kering & kemerahan, budget menengah",
+    "quiz": {
+      "skin_type": "dry",
+      "concerns": [
+        "dryness",
+        "redness"
+      ],
+      "sensitivity": "low",
+      "budget_max": 300000,
+      "texture_pref": "light",
+      "prefer_fragrance_free": false,
+      "had_irritation": false
+    },
+    "relevant_product_ids": [
+      5,
+      6,
+      7,
+      8,
+      12,
+      15,
+      21
+    ]
+  },
+  {
+    "id": "D03",
+    "label": "Kulit kering dewasa, penuaan, budget besar",
+    "quiz": {
+      "skin_type": "dry",
+      "concerns": [
+        "aging"
+      ],
+      "sensitivity": "medium",
+      "budget_max": 500000,
+      "texture_pref": "rich",
+      "prefer_fragrance_free": false,
+      "had_irritation": false
+    },
+    "relevant_product_ids": [
+      16,
+      17,
+      18,
+      22,
+      23,
+      24
+    ]
+  },
+  {
+    "id": "D04",
+    "label": "Kulit kering, kusam & noda gelap, wajib bebas parfum",
+    "quiz": {
+      "skin_type": "dry",
+      "concerns": [
+        "dullness",
+        "dark_spots"
+      ],
+      "sensitivity": "low",
+      "budget_max": 150000,
+      "texture_pref": "any",
+      "prefer_fragrance_free": true,
+      "had_irritation": false
+    },
+    "relevant_product_ids": [
+      8,
+      24
+    ]
+  },
+  {
+    "id": "D05",
+    "label": "Kulit kering, kering & kusam, budget hemat",
+    "quiz": {
+      "skin_type": "dry",
+      "concerns": [
+        "dryness",
+        "dullness"
+      ],
+      "sensitivity": "low",
+      "budget_max": 150000,
+      "texture_pref": "light",
+      "prefer_fragrance_free": false,
+      "had_irritation": false
+    },
+    "relevant_product_ids": [
+      5,
+      6,
+      7,
+      8
+    ]
+  },
+  {
+    "id": "D06",
+    "label": "Kulit kering, penuaan & kusam, rentan iritasi",
+    "quiz": {
+      "skin_type": "dry",
+      "concerns": [
+        "dryness",
+        "aging",
+        "dullness"
+      ],
+      "sensitivity": "medium",
+      "budget_max": 300000,
+      "texture_pref": "rich",
+      "prefer_fragrance_free": false,
+      "had_irritation": true
+    },
+    "relevant_product_ids": [
+      5,
+      8,
+      12,
+      15,
+      16,
+      21,
+      24
+    ]
+  },
+  {
+    "id": "D07",
+    "label": "Kulit kering, kemerahan, sangat sensitif",
+    "quiz": {
+      "skin_type": "dry",
+      "concerns": [
+        "redness"
+      ],
+      "sensitivity": "high",
+      "budget_max": 300000,
+      "texture_pref": "light",
+      "prefer_fragrance_free": false,
+      "had_irritation": true
+    },
+    "relevant_product_ids": [
+      5,
+      8,
+      12,
+      15,
+      21
+    ]
+  },
+  {
+    "id": "D08",
+    "label": "Kulit kering dewasa, penuaan & kering, budget bebas",
+    "quiz": {
+      "skin_type": "dry",
+      "concerns": [
+        "aging",
+        "dryness"
+      ],
+      "sensitivity": "low",
+      "budget_max": null,
+      "texture_pref": "rich",
+      "prefer_fragrance_free": false,
+      "had_irritation": false
+    },
+    "relevant_product_ids": [
+      5,
+      6,
+      7,
+      8,
+      12,
+      15,
+      16,
+      17,
+      18,
+      19,
+      21,
+      22,
+      23,
+      24
+    ]
+  },
+  {
+    "id": "D09",
+    "label": "Kulit kering, kusam, sangat sensitif, budget bebas",
+    "quiz": {
+      "skin_type": "dry",
+      "concerns": [
+        "dullness"
+      ],
+      "sensitivity": "high",
+      "budget_max": null,
+      "texture_pref": "rich",
+      "prefer_fragrance_free": false,
+      "had_irritation": false
+    },
+    "relevant_product_ids": [
+      8,
+      12,
+      18,
+      22
+    ]
+  },
+  {
+    "id": "D10",
+    "label": "Kulit kering, noda gelap & kemerahan, budget besar",
+    "quiz": {
+      "skin_type": "dry",
+      "concerns": [
+        "dark_spots",
+        "redness"
+      ],
+      "sensitivity": "low",
+      "budget_max": 500000,
+      "texture_pref": "any",
+      "prefer_fragrance_free": true,
+      "had_irritation": false
+    },
+    "relevant_product_ids": [
+      5,
+      8,
+      12,
+      15,
+      16,
+      18,
+      21,
+      23,
+      24
+    ]
+  },
+  {
+    "id": "D11",
+    "label": "Kulit kering, kering, kemerahan & kusam, budget hemat",
+    "quiz": {
+      "skin_type": "dry",
+      "concerns": [
+        "dryness",
+        "redness",
+        "dullness"
+      ],
+      "sensitivity": "low",
+      "budget_max": 150000,
+      "texture_pref": "rich",
+      "prefer_fragrance_free": false,
+      "had_irritation": false
+    },
+    "relevant_product_ids": [
+      5,
+      6,
+      7,
+      8
+    ]
+  },
+  {
+    "id": "D12",
+    "label": "Kulit kering, penuaan, pernah iritasi",
+    "quiz": {
+      "skin_type": "dry",
+      "concerns": [
+        "aging"
+      ],
+      "sensitivity": "low",
+      "budget_max": 300000,
+      "texture_pref": "light",
+      "prefer_fragrance_free": false,
+      "had_irritation": true
+    },
+    "relevant_product_ids": [
+      16,
+      24
+    ]
+  },
+  {
+    "id": "O01",
+    "label": "Kulit berminyak, jerawat & minyak berlebih, budget hemat",
+    "quiz": {
+      "skin_type": "oily",
+      "concerns": [
+        "acne",
+        "oiliness"
+      ],
+      "sensitivity": "low",
+      "budget_max": 150000,
+      "texture_pref": "light",
+      "prefer_fragrance_free": false,
+      "had_irritation": false
+    },
+    "relevant_product_ids": [
+      1,
+      3,
+      4
+    ]
+  },
+  {
+    "id": "O02",
+    "label": "Kulit berminyak, jerawat & pori besar, rentan iritasi",
+    "quiz": {
+      "skin_type": "oily",
+      "concerns": [
+        "acne",
+        "pores"
+      ],
+      "sensitivity": "medium",
+      "budget_max": 300000,
+      "texture_pref": "light",
+      "prefer_fragrance_free": false,
+      "had_irritation": true
+    },
+    "relevant_product_ids": [
+      4,
+      11,
+      13,
+      14
+    ]
+  },
+  {
+    "id": "O03",
+    "label": "Kulit berminyak, pori besar & kusam, budget besar",
+    "quiz": {
+      "skin_type": "oily",
+      "concerns": [
+        "pores",
+        "dullness"
+      ],
+      "sensitivity": "low",
+      "budget_max": 500000,
+      "texture_pref": "any",
+      "prefer_fragrance_free": false,
+      "had_irritation": false
+    },
+    "relevant_product_ids": [
+      1,
+      2,
+      4,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      20
+    ]
+  },
+  {
+    "id": "O04",
+    "label": "Kulit berminyak, minyak & pori besar, sangat sensitif",
+    "quiz": {
+      "skin_type": "oily",
+      "concerns": [
+        "oiliness",
+        "pores"
+      ],
+      "sensitivity": "high",
+      "budget_max": 300000,
+      "texture_pref": "light",
+      "prefer_fragrance_free": false,
+      "had_irritation": false
+    },
+    "relevant_product_ids": [
+      4,
+      11,
+      13,
+      14
+    ]
+  },
+  {
+    "id": "O05",
+    "label": "Kulit berminyak, noda gelap & penuaan, budget bebas",
+    "quiz": {
+      "skin_type": "oily",
+      "concerns": [
+        "dark_spots",
+        "aging"
+      ],
+      "sensitivity": "medium",
+      "budget_max": null,
+      "texture_pref": "any",
+      "prefer_fragrance_free": false,
+      "had_irritation": false
+    },
+    "relevant_product_ids": [
+      9,
+      16,
+      20,
+      24
+    ]
+  },
+  {
+    "id": "O06",
+    "label": "Kulit berminyak, jerawat membandel, sangat sensitif, budget besar",
+    "quiz": {
+      "skin_type": "oily",
+      "concerns": [
+        "acne"
+      ],
+      "sensitivity": "high",
+      "budget_max": 500000,
+      "texture_pref": "rich",
+      "prefer_fragrance_free": false,
+      "had_irritation": true
+    },
+    "relevant_product_ids": [
+      4,
+      11,
+      13,
+      20
+    ]
+  },
+  {
+    "id": "O07",
+    "label": "Kulit berminyak, kusam, noda & pori besar, budget hemat",
+    "quiz": {
+      "skin_type": "oily",
+      "concerns": [
+        "dullness",
+        "dark_spots",
+        "pores"
+      ],
+      "sensitivity": "low",
+      "budget_max": 150000,
+      "texture_pref": "light",
+      "prefer_fragrance_free": false,
+      "had_irritation": false
+    },
+    "relevant_product_ids": [
+      1,
+      2,
+      4,
+      9,
+      24
+    ]
+  },
+  {
+    "id": "O08",
+    "label": "Kulit berminyak, minyak & kusam, budget menengah",
+    "quiz": {
+      "skin_type": "oily",
+      "concerns": [
+        "oiliness",
+        "dullness"
+      ],
+      "sensitivity": "low",
+      "budget_max": 300000,
+      "texture_pref": "light",
+      "prefer_fragrance_free": false,
+      "had_irritation": false
+    },
+    "relevant_product_ids": [
+      1,
+      2,
+      3,
+      4,
+      9,
+      10,
+      11,
+      12,
+      14
+    ]
+  },
+  {
+    "id": "O09",
+    "label": "Kulit berminyak, pori besar, sangat sensitif, budget bebas",
+    "quiz": {
+      "skin_type": "oily",
+      "concerns": [
+        "pores"
+      ],
+      "sensitivity": "high",
+      "budget_max": null,
+      "texture_pref": "light",
+      "prefer_fragrance_free": true,
+      "had_irritation": false
+    },
+    "relevant_product_ids": [
+      4,
+      11,
+      13,
+      14,
+      20
+    ]
+  },
+  {
+    "id": "O10",
+    "label": "Kulit berminyak, jerawat & noda gelap, budget hemat",
+    "quiz": {
+      "skin_type": "oily",
+      "concerns": [
+        "acne",
+        "dark_spots"
+      ],
+      "sensitivity": "low",
+      "budget_max": 150000,
+      "texture_pref": "rich",
+      "prefer_fragrance_free": false,
+      "had_irritation": false
+    },
+    "relevant_product_ids": [
+      2,
+      4,
+      9,
+      24
+    ]
+  },
+  {
+    "id": "O11",
+    "label": "Kulit berminyak, penuaan & minyak berlebih, rentan iritasi",
+    "quiz": {
+      "skin_type": "oily",
+      "concerns": [
+        "aging",
+        "oiliness"
+      ],
+      "sensitivity": "medium",
+      "budget_max": 300000,
+      "texture_pref": "any",
+      "prefer_fragrance_free": false,
+      "had_irritation": true
+    },
+    "relevant_product_ids": [
+      4,
+      9,
+      11,
+      14,
+      16,
+      24
+    ]
+  },
+  {
+    "id": "O12",
+    "label": "Kulit berminyak, jerawat, minyak & pori, sangat sensitif",
+    "quiz": {
+      "skin_type": "oily",
+      "concerns": [
+        "acne",
+        "oiliness",
+        "pores"
+      ],
+      "sensitivity": "high",
+      "budget_max": 500000,
+      "texture_pref": "light",
+      "prefer_fragrance_free": false,
+      "had_irritation": false
+    },
+    "relevant_product_ids": [
+      4,
+      11,
+      13,
+      14,
+      20
+    ]
+  },
+  {
+    "id": "C01",
+    "label": "Kulit kombinasi, jerawat & minyak berlebih, budget hemat",
+    "quiz": {
+      "skin_type": "combination",
+      "concerns": [
+        "acne",
+        "oiliness"
+      ],
+      "sensitivity": "low",
+      "budget_max": 150000,
+      "texture_pref": "light",
+      "prefer_fragrance_free": false,
+      "had_irritation": false
+    },
+    "relevant_product_ids": [
+      1,
+      3,
+      4
+    ]
+  },
+  {
+    "id": "C02",
+    "label": "Kulit kombinasi, pori besar & kusam, sensitivitas sedang",
+    "quiz": {
+      "skin_type": "combination",
+      "concerns": [
+        "pores",
+        "dullness"
+      ],
+      "sensitivity": "medium",
+      "budget_max": 300000,
+      "texture_pref": "light",
+      "prefer_fragrance_free": false,
+      "had_irritation": false
+    },
+    "relevant_product_ids": [
+      4,
+      8,
+      9,
+      11,
+      12,
+      13,
+      14
+    ]
+  },
+  {
+    "id": "C03",
+    "label": "Kulit kombinasi, noda gelap & penuaan, budget besar",
+    "quiz": {
+      "skin_type": "combination",
+      "concerns": [
+        "dark_spots",
+        "aging"
+      ],
+      "sensitivity": "low",
+      "budget_max": 500000,
+      "texture_pref": "any",
+      "prefer_fragrance_free": false,
+      "had_irritation": false
+    },
+    "relevant_product_ids": [
+      2,
+      6,
+      7,
+      9,
+      10,
+      16,
+      18,
+      20,
+      23,
+      24
+    ]
+  },
+  {
+    "id": "C04",
+    "label": "Kulit kombinasi, jerawat, sangat sensitif, pernah iritasi",
+    "quiz": {
+      "skin_type": "combination",
+      "concerns": [
+        "acne"
+      ],
+      "sensitivity": "high",
+      "budget_max": 300000,
+      "texture_pref": "light",
+      "prefer_fragrance_free": false,
+      "had_irritation": true
+    },
+    "relevant_product_ids": [
+      4,
+      11,
+      13
+    ]
+  },
+  {
+    "id": "C05",
+    "label": "Kulit kombinasi, kering & kusam, budget hemat",
+    "quiz": {
+      "skin_type": "combination",
+      "concerns": [
+        "dryness",
+        "dullness"
+      ],
+      "sensitivity": "low",
+      "budget_max": 150000,
+      "texture_pref": "light",
+      "prefer_fragrance_free": false,
+      "had_irritation": false
+    },
+    "relevant_product_ids": [
+      2,
+      3,
+      6,
+      7,
+      8,
+      9
+    ]
+  },
+  {
+    "id": "C06",
+    "label": "Kulit kombinasi, kemerahan, sensitivitas sedang",
+    "quiz": {
+      "skin_type": "combination",
+      "concerns": [
+        "redness"
+      ],
+      "sensitivity": "medium",
+      "budget_max": 300000,
+      "texture_pref": "rich",
+      "prefer_fragrance_free": false,
+      "had_irritation": false
+    },
+    "relevant_product_ids": [
+      8,
+      12,
+      14
+    ]
+  },
+  {
+    "id": "C07",
+    "label": "Kulit kombinasi, minyak, pori & jerawat, budget besar",
+    "quiz": {
+      "skin_type": "combination",
+      "concerns": [
+        "oiliness",
+        "pores",
+        "acne"
+      ],
+      "sensitivity": "low",
+      "budget_max": 500000,
+      "texture_pref": "light",
+      "prefer_fragrance_free": false,
+      "had_irritation": false
+    },
+    "relevant_product_ids": [
+      1,
+      3,
+      4,
+      10,
+      11,
+      13,
+      14,
+      20
+    ]
+  },
+  {
+    "id": "C08",
+    "label": "Kulit kombinasi dewasa, penuaan, kusam & noda, rentan iritasi",
+    "quiz": {
+      "skin_type": "combination",
+      "concerns": [
+        "aging",
+        "dullness",
+        "dark_spots"
+      ],
+      "sensitivity": "medium",
+      "budget_max": null,
+      "texture_pref": "rich",
+      "prefer_fragrance_free": false,
+      "had_irritation": true
+    },
+    "relevant_product_ids": [
+      8,
+      9,
+      12,
+      16,
+      18,
+      20,
+      23,
+      24
+    ]
+  },
+  {
+    "id": "C09",
+    "label": "Kulit kombinasi, kering & noda gelap, wajib bebas parfum",
+    "quiz": {
+      "skin_type": "combination",
+      "concerns": [
+        "dryness",
+        "dark_spots"
+      ],
+      "sensitivity": "low",
+      "budget_max": 300000,
+      "texture_pref": "light",
+      "prefer_fragrance_free": true,
+      "had_irritation": false
+    },
+    "relevant_product_ids": [
+      8,
+      9,
+      12,
+      16,
+      24
+    ]
+  },
+  {
+    "id": "C10",
+    "label": "Kulit kombinasi, minyak berlebih, sangat sensitif",
+    "quiz": {
+      "skin_type": "combination",
+      "concerns": [
+        "oiliness"
+      ],
+      "sensitivity": "high",
+      "budget_max": 300000,
+      "texture_pref": "any",
+      "prefer_fragrance_free": false,
+      "had_irritation": false
+    },
+    "relevant_product_ids": [
+      4,
+      11,
+      14
+    ]
+  },
+  {
+    "id": "C11",
+    "label": "Kulit kombinasi, kusam, budget bebas",
+    "quiz": {
+      "skin_type": "combination",
+      "concerns": [
+        "dullness"
+      ],
+      "sensitivity": "low",
+      "budget_max": null,
+      "texture_pref": "light",
+      "prefer_fragrance_free": false,
+      "had_irritation": false
+    },
+    "relevant_product_ids": [
+      2,
+      6,
+      7,
+      8,
+      9,
+      10,
+      12,
+      18
+    ]
+  },
+  {
+    "id": "C12",
+    "label": "Kulit kombinasi, pori, jerawat & noda, rentan iritasi",
+    "quiz": {
+      "skin_type": "combination",
+      "concerns": [
+        "pores",
+        "acne",
+        "dark_spots"
+      ],
+      "sensitivity": "medium",
+      "budget_max": 500000,
+      "texture_pref": "rich",
+      "prefer_fragrance_free": false,
+      "had_irritation": true
+    },
+    "relevant_product_ids": [
+      4,
+      9,
+      11,
+      13,
+      14,
+      16,
+      18,
+      20,
+      23,
+      24
+    ]
+  },
+  {
+    "id": "S01",
+    "label": "Kulit sensitif, kemerahan & kering, sangat sensitif",
+    "quiz": {
+      "skin_type": "sensitive",
+      "concerns": [
+        "redness",
+        "dryness"
+      ],
+      "sensitivity": "high",
+      "budget_max": 300000,
+      "texture_pref": "rich",
+      "prefer_fragrance_free": false,
+      "had_irritation": true
+    },
+    "relevant_product_ids": [
+      5,
+      8,
+      12,
+      14,
+      15,
+      21
+    ]
+  },
+  {
+    "id": "S02",
+    "label": "Kulit sensitif, kering, budget hemat",
+    "quiz": {
+      "skin_type": "sensitive",
+      "concerns": [
+        "dryness"
+      ],
+      "sensitivity": "low",
+      "budget_max": 150000,
+      "texture_pref": "light",
+      "prefer_fragrance_free": false,
+      "had_irritation": false
+    },
+    "relevant_product_ids": [
+      5,
+      8
+    ]
+  },
+  {
+    "id": "S03",
+    "label": "Kulit sensitif, kemerahan, sensitivitas sedang",
+    "quiz": {
+      "skin_type": "sensitive",
+      "concerns": [
+        "redness"
+      ],
+      "sensitivity": "medium",
+      "budget_max": 150000,
+      "texture_pref": "light",
+      "prefer_fragrance_free": false,
+      "had_irritation": false
+    },
+    "relevant_product_ids": [
+      5,
+      8
+    ]
+  },
+  {
+    "id": "S04",
+    "label": "Kulit sensitif, noda gelap & penuaan, sensitivitas rendah",
+    "quiz": {
+      "skin_type": "sensitive",
+      "concerns": [
+        "dark_spots",
+        "aging"
+      ],
+      "sensitivity": "low",
+      "budget_max": 300000,
+      "texture_pref": "any",
+      "prefer_fragrance_free": false,
+      "had_irritation": false
+    },
+    "relevant_product_ids": [
+      9,
+      16,
+      24
+    ]
+  },
+  {
+    "id": "S05",
+    "label": "Kulit sensitif, kusam, sangat sensitif, budget besar",
+    "quiz": {
+      "skin_type": "sensitive",
+      "concerns": [
+        "dullness"
+      ],
+      "sensitivity": "high",
+      "budget_max": 500000,
+      "texture_pref": "light",
+      "prefer_fragrance_free": false,
+      "had_irritation": false
+    },
+    "relevant_product_ids": [
+      8,
+      9,
+      12,
+      18,
+      22
+    ]
+  },
+  {
+    "id": "S06",
+    "label": "Kulit sensitif, kering, kemerahan & kusam, rentan iritasi",
+    "quiz": {
+      "skin_type": "sensitive",
+      "concerns": [
+        "dryness",
+        "redness",
+        "dullness"
+      ],
+      "sensitivity": "medium",
+      "budget_max": 500000,
+      "texture_pref": "rich",
+      "prefer_fragrance_free": false,
+      "had_irritation": true
+    },
+    "relevant_product_ids": [
+      5,
+      8,
+      9,
+      12,
+      14,
+      15,
+      17,
+      18,
+      21,
+      22
+    ]
+  },
+  {
+    "id": "S07",
+    "label": "Kulit sensitif, penuaan, wajib bebas parfum, budget hemat",
+    "quiz": {
+      "skin_type": "sensitive",
+      "concerns": [
+        "aging"
+      ],
+      "sensitivity": "low",
+      "budget_max": 150000,
+      "texture_pref": "any",
+      "prefer_fragrance_free": true,
+      "had_irritation": false
+    },
+    "relevant_product_ids": [
+      9,
+      24
+    ]
+  },
+  {
+    "id": "S08",
+    "label": "Kulit sensitif, minyak & kemerahan, sensitivitas rendah",
+    "quiz": {
+      "skin_type": "sensitive",
+      "concerns": [
+        "oiliness",
+        "redness"
+      ],
+      "sensitivity": "low",
+      "budget_max": 300000,
+      "texture_pref": "light",
+      "prefer_fragrance_free": false,
+      "had_irritation": false
+    },
+    "relevant_product_ids": [
+      5,
+      8,
+      12,
+      14,
+      15,
+      21
+    ]
+  },
+  {
+    "id": "S09",
+    "label": "Kulit sensitif, noda gelap, sangat sensitif, budget besar",
+    "quiz": {
+      "skin_type": "sensitive",
+      "concerns": [
+        "dark_spots"
+      ],
+      "sensitivity": "high",
+      "budget_max": 500000,
+      "texture_pref": "rich",
+      "prefer_fragrance_free": false,
+      "had_irritation": false
+    },
+    "relevant_product_ids": [
+      9,
+      16,
+      18,
+      24
+    ]
+  },
+  {
+    "id": "S10",
+    "label": "Kulit sensitif, kering & penuaan, budget besar",
+    "quiz": {
+      "skin_type": "sensitive",
+      "concerns": [
+        "dryness",
+        "aging"
+      ],
+      "sensitivity": "low",
+      "budget_max": 500000,
+      "texture_pref": "light",
+      "prefer_fragrance_free": false,
+      "had_irritation": false
+    },
+    "relevant_product_ids": [
+      5,
+      8,
+      9,
+      12,
+      15,
+      16,
+      17,
+      18,
+      21,
+      22,
+      24
+    ]
+  },
+  {
+    "id": "S11",
+    "label": "Kulit sensitif, kemerahan & kusam, sensitivitas sedang, budget hemat",
+    "quiz": {
+      "skin_type": "sensitive",
+      "concerns": [
+        "redness",
+        "dullness"
+      ],
+      "sensitivity": "medium",
+      "budget_max": 150000,
+      "texture_pref": "rich",
+      "prefer_fragrance_free": false,
+      "had_irritation": true
+    },
+    "relevant_product_ids": [
+      5,
+      8,
+      9
+    ]
+  },
+  {
+    "id": "S12",
+    "label": "Kulit sensitif, kering & kemerahan, budget bebas",
+    "quiz": {
+      "skin_type": "sensitive",
+      "concerns": [
+        "dryness",
+        "redness"
+      ],
+      "sensitivity": "low",
+      "budget_max": null,
+      "texture_pref": "light",
+      "prefer_fragrance_free": false,
+      "had_irritation": false
+    },
+    "relevant_product_ids": [
+      5,
+      8,
+      12,
+      14,
+      15,
+      17,
+      21,
+      22
+    ]
+  },
+  {
+    "id": "S13",
+    "label": "Kulit sensitif, penuaan & kusam, sangat sensitif, budget menengah",
+    "quiz": {
+      "skin_type": "sensitive",
+      "concerns": [
+        "aging",
+        "dullness"
+      ],
+      "sensitivity": "high",
+      "budget_max": 300000,
+      "texture_pref": "rich",
+      "prefer_fragrance_free": false,
+      "had_irritation": true
+    },
+    "relevant_product_ids": [
+      8,
+      9,
+      12,
+      16,
+      24
+    ]
+  },
+  {
+    "id": "S14",
+    "label": "Kulit sensitif, kering, pernah iritasi, budget hemat",
+    "quiz": {
+      "skin_type": "sensitive",
+      "concerns": [
+        "dryness"
+      ],
+      "sensitivity": "low",
+      "budget_max": 150000,
+      "texture_pref": "rich",
+      "prefer_fragrance_free": false,
+      "had_irritation": true
+    },
+    "relevant_product_ids": [
+      5,
+      8
+    ]
+  }
+]
