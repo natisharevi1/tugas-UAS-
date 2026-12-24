@@ -413,6 +413,9 @@ Error — Perbaikan — File**. Entri ditulis jujur setelah langkah selesai.
   4. `next dev` memblokir HMR dari `127.0.0.1` ("Blocked cross-origin request") sehingga halaman
      tampak berkedip skeleton → ditambahkan `allowedDevOrigins: ["127.0.0.1"]` di `next.config.ts`.
   5. Variabel PowerShell `$pid` read-only saat menguji API → diganti `$newId` (bukan bug aplikasi).
+  6. Latar putih/abu pada packshot terlihat sebagai kotak di atas kartu pink → latar gambar
+     dirapikan (piksel putih disamakan ke `#FFFFFF` dan pelat abu diisi putih lewat flood fill
+     dari tepi, tanpa menyentuh badan produk), sehingga `mix-blend-multiply` menyatu sempurna.
 - **Catatan jujur:**
   - `docs/DESIGN.md`, `docs/LAPORAN.md`, `docs/SCREENSHOT.md`, `docs/DEPLOY.md`, `docs/SLIDE.md`
     masih menggambarkan versi L'Oréal (cosine, 24 produk, 7 pertanyaan, rating) dan **belum
