@@ -7,14 +7,16 @@ import { ArrowLeft, RefreshCw, Sparkles } from "lucide-react";
 import Alert from "@/components/Alert";
 import EmptyState from "@/components/EmptyState";
 import RecommendationCard from "@/components/RecommendationCard";
+import RoutineGuide from "@/components/RoutineGuide";
 import { SENSITIVITY_LABELS, formatTanggal } from "@/lib/labels";
 import { labelForValue } from "@/lib/quiz-config";
 import { useQuizQuestions } from "@/lib/useQuizQuestions";
-import type { AssessmentDetail, AssessmentItem } from "@/lib/types";
+import type { AssessmentDetail, AssessmentItem, RoutinePlan } from "@/lib/types";
 
 type DetailResponse = {
   assessment: AssessmentDetail;
   items: AssessmentItem[];
+  routine: RoutinePlan;
   isOwner: boolean;
 };
 
@@ -94,7 +96,7 @@ export default function HasilPage() {
     );
   }
 
-  const { assessment, items, isOwner } = data;
+  const { assessment, items, routine, isOwner } = data;
   const profile = assessment.profile;
 
   return (
@@ -233,6 +235,8 @@ export default function HasilPage() {
             </div>
           )}
         </section>
+
+        <RoutineGuide routine={routine} />
 
         <div className="mt-6 rounded-xl bg-pink-soft p-4 text-xs leading-relaxed text-ink-soft">
           <strong className="text-ink">Catatan:</strong> rekomendasi ini adalah panduan berdasarkan

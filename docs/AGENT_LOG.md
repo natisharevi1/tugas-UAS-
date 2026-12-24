@@ -652,3 +652,36 @@ Error — Perbaikan — File**. Entri ditulis jujur setelah langkah selesai.
   `src/app/(site)/hasil/[id]/page.tsx`, `docs/AGENT_LOG.md`.
 - **Commit:** `feat: kartu hasil rekomendasi dengan alasan dan manfaat produk`
 - **Menunggu mahasiswa:** periksa Tahap 2; ketik "LANJUT" untuk Tahap 3 (panduan pagi & malam).
+
+---
+
+## 2026-12-25 Pengembangan lanjutan — Tahap 3: panduan rutinitas pagi & malam
+
+- **Prompt mahasiswa:** "Lanjut".
+- **Yang dikerjakan:**
+  - Membuat `src/lib/routine.ts`: menyusun urutan pagi (pembersih → toner → serum →
+    pelembap → tabir surya) dan malam (pembersih → toner → serum → treatment → pelembap),
+    hanya untuk kategori yang benar-benar ada di database.
+  - Produk hasil kuesioner dipakai lebih dulu. Bila kategori belum ada di hasil, sistem
+    memilih **produk pelengkap** dari katalog yang paling sesuai dan tetap lolos filter jenis
+    kulit, lalu memberi label "Pelengkap rutinitas".
+  - Menambahkan `routine` pada respons `GET /api/assessments/[id]` (dihitung saat dibuka,
+    tidak mengubah data riwayat).
+  - Membuat komponen `RoutineGuide` bergaya dua kartu (pagi pink, malam lavender) berisi
+    nomor langkah, foto, nama produk, kategori, dan petunjuk singkat.
+  - Merapikan catatan footer: nama/harga/foto dari situs resmi Emina, atribut katalog adalah
+    data kurasi prototipe.
+- **Hasil / bukti (nyata):**
+  - Assessment #8 (oily, jerawat, acne_care, sensitivitas tinggi, gel):
+    pagi = [pembersih rekomendasi, pelembap rekomendasi, tabir surya pelengkap
+    `Emina Sun Battle SPF 50 Cica Acne Fighter`]; malam = [pembersih, pelembap].
+  - Pemeriksaan browser: dua kartu rutinitas tampil, tidak ada error console, label
+    "Pelengkap rutinitas" muncul pada tabir surya.
+  - `npm run typecheck`, `npm run lint`, `npm run build` exit 0.
+- **Error:** tidak ada.
+- **Perbaikan:** urutan malam dirapikan agar treatment berada sebelum pelembap.
+- **File:** `src/lib/routine.ts`, `src/lib/types.ts`,
+  `src/app/api/assessments/[id]/route.ts`, `src/components/RoutineGuide.tsx`,
+  `src/app/(site)/hasil/[id]/page.tsx`, `src/components/Footer.tsx`, `docs/AGENT_LOG.md`.
+- **Commit:** `feat: panduan rutinitas skincare pagi dan malam`
+- **Menunggu mahasiswa:** periksa Tahap 3; ketik "LANJUT" untuk Tahap 4 (riwayat).

@@ -2,6 +2,8 @@ import { ApiError, errorResponse, ok } from "@/lib/api";
 import { requireUser } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { deriveProfile, type QuizQuestion } from "@/lib/quiz-config";
+import { buildRoutine } from "@/lib/routine";
+import { loadRecommendationRules } from "@/lib/rules";
 import type { AssessmentDetail, AssessmentItem, Product } from "@/lib/types";
 import { parseId } from "@/lib/validation";
 
@@ -109,23 +111,33 @@ export async function GET(
 
     const derived = deriveProfile(assessment.answers, questions);
 
+    const [activeProducts, rules] = await Promise.all([
+      sql<Product[]>`SELECT * FROM products WHERE is_active = true ORDER BY id ASC`,
+      loadRecommendationRules(true),
+    ]);
+    const profile: AssessmentDetail["profile"] = {
+      skin_type:
+        derived.skin_type ??
+        (assessment.skin_type as AssessmentDetail["profile"]["skin_type"]),
+      concerns:
+        derived.concerns.length > 0 ? derived.concerns : assessment.concerns,
+      need: derived.need,
+      texture_pref: derived.texture_pref ?? assessment.texture_pref,
+      sensitivity: derived.sensitivity ?? assessment.sensitivity,
+    };
+    const routine = buildRoutine(items, activeProducts, profile, questions, rules);
+
     return ok({
       assessment: {
         id: assessment.id,
         user_id: assessment.user_id,
         answers: assessment.answers,
-        profile: {
-          skin_type: derived.skin_type ?? (assessment.skin_type as AssessmentDetail["profile"]["skin_type"]),
-          concerns:
-            derived.concerns.length > 0 ? derived.concerns : assessment.concerns,
-          need: derived.need,
-          texture_pref: derived.texture_pref ?? assessment.texture_pref,
-          sensitivity: derived.sensitivity ?? assessment.sensitivity,
-        },
+        profile,
         result_mode: assessment.result_mode,
         created_at: assessment.created_at,
       },
       items,
+      routine,
       isOwner,
     });
   } catch (error) {

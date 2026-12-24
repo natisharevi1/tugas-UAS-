@@ -113,3 +113,18 @@ export type AssessmentSummary = {
   top_product_name: string | null;
   top_product_image: string | null;
 };
+
+/** Satu langkah pada panduan rutinitas pagi/malam. */
+export type RoutineStep = {
+  order: number;
+  category: Category;
+  product: Product;
+  /** "recommendation" = produk dari hasil kuesioner; "complement" = pelengkap rutinitas. */
+  source: "recommendation" | "complement";
+  note: string;
+};
+
+export type RoutinePlan = {
+  morning: RoutineStep[];
+  night: RoutineStep[];
+};

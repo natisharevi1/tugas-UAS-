@@ -46,7 +46,8 @@ export default function Footer() {
             Catatan
           </p>
           <ul className="mt-3 space-y-2 text-sm text-ink-soft">
-            <li>Data katalog bersifat dummy untuk prototipe.</li>
+            <li>Nama, harga, dan foto produk berasal dari situs resmi Emina.</li>
+            <li>Atribut katalog adalah data kurasi untuk prototipe, bukan katalog resmi Emina.</li>
             <li>Tidak ada transaksi, keranjang, atau pembayaran.</li>
             <li>Gunakan produk baru secara bertahap bila kulit sensitif.</li>
           </ul>
