@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight, CalendarDays, ClipboardList, ImageIcon, Sparkles } from "lucide-react";
 import Alert from "@/components/Alert";
+import ComparePanel from "@/components/ComparePanel";
 import EmptyState from "@/components/EmptyState";
 import { SENSITIVITY_LABELS, formatTanggal } from "@/lib/labels";
 import { labelForValue } from "@/lib/quiz-config";
@@ -100,6 +101,8 @@ export default function RiwayatPage() {
             .
           </Alert>
         )}
+
+        {!loading && !needLogin && !error && <ComparePanel items={items} />}
 
         <div className="mt-6">
           {loading && (

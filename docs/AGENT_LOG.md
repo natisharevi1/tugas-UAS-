@@ -712,3 +712,33 @@ Error — Perbaikan — File**. Entri ditulis jujur setelah langkah selesai.
 - **File:** `src/app/(site)/riwayat/page.tsx`, `docs/AGENT_LOG.md`.
 - **Commit:** `feat: perbarui halaman riwayat dengan detail profil dan empty state`
 - **Menunggu mahasiswa:** periksa Tahap 4; ketik "LANJUT" untuk Tahap 5 (perbandingan hasil).
+
+---
+
+## 2026-12-25 Pengembangan lanjutan — Tahap 5: perbandingan dua hasil kuesioner
+
+- **Prompt mahasiswa:** "Lanjut".
+- **Yang dikerjakan:**
+  - Menambahkan panel **Bandingkan hasil** di halaman riwayat: pilih dua riwayat lewat dropdown,
+    lalu tampil berdampingan.
+  - Informasi yang dibandingkan: tanggal, jenis kulit, sensitivitas, kebutuhan skincare,
+    permasalahan kulit, dan daftar produk yang direkomendasikan (dengan foto & peringkat).
+  - Data diambil dari `GET /api/assessments/[id]` untuk kedua hasil, jadi tetap memakai data
+    database dan hanya bisa diakses pemiliknya.
+  - Validasi: dua hasil wajib berbeda; pesan error ditampilkan bila sama.
+  - Catatan netral: sistem tidak menilai kondisi kulit membaik/memburuk.
+  - Memperbaiki label fallback (`labelForValue`) agar nilai lama seperti `dark_spots`,
+    `redness`, dan `soothing` tetap tampil sebagai label Indonesia.
+- **Hasil / bukti (nyata):**
+  - Akun demo: panel terbuka, dropdown berisi 7 riwayat, perbandingan #3 (sensitif) vs #8
+    (berminyak) menampilkan perbedaan jenis kulit, kebutuhan, permasalahan, dan produk.
+  - Catatan "Sistem tidak menilai kondisi kulit membaik atau memburuk" tampil.
+  - `fetch("/api/auth/me")` pada sesi aktif = **200**; error 401 di console berasal dari sesi
+    akun uji yang sudah dihapus (bukan kesalahan fitur).
+  - `npm run typecheck`, `npm run lint`, `npm run build` exit 0.
+- **Error:** tool `browser.select` memakai parameter `values` (array), bukan `value`.
+- **Perbaikan:** pemanggilan disesuaikan; label mentah diganti label Indonesia.
+- **File:** `src/components/ComparePanel.tsx`, `src/app/(site)/riwayat/page.tsx`,
+  `src/lib/quiz-config.ts`, `docs/AGENT_LOG.md`.
+- **Commit:** `feat: bandingkan dua hasil kuesioner di halaman riwayat`
+- **Menunggu mahasiswa:** periksa Tahap 5; ketik "LANJUT" untuk Tahap 6 (kelola aturan admin).

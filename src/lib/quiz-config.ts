@@ -86,6 +86,25 @@ export function answerValues(value: unknown): string[] {
   return [];
 }
 
+function globalLabel(value: string): string | null {
+  if ((SKIN_TYPES as readonly string[]).includes(value)) {
+    return SKIN_TYPE_LABELS[value as SkinType];
+  }
+  if ((CONCERNS as readonly string[]).includes(value)) {
+    return CONCERN_LABELS[value as Concern];
+  }
+  if ((NEEDS as readonly string[]).includes(value)) {
+    return NEED_LABELS[value as Need];
+  }
+  if ((SENSITIVITIES as readonly string[]).includes(value)) {
+    return SENSITIVITY_LABELS[value as Sensitivity];
+  }
+  if ((TEXTURE_PREFS as readonly string[]).includes(value)) {
+    return TEXTURE_PREF_LABELS[value as TexturePref];
+  }
+  return null;
+}
+
 export function canonicalLabel(key: string, value: string | null | undefined): string {
   if (value === null || value === undefined || value === "") return "—";
   if (key === "skin_type") return SKIN_TYPE_LABELS[value as SkinType] ?? value;
@@ -97,7 +116,7 @@ export function canonicalLabel(key: string, value: string | null | undefined): s
   if (key === "texture_pref" || key === "texture") {
     return TEXTURE_PREF_LABELS[value as TexturePref] ?? value;
   }
-  return value;
+  return globalLabel(value) ?? value;
 }
 
 /** Label pilihan sesuai pengaturan admin, dengan cadangan label standar. */
