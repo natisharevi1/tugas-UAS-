@@ -8,6 +8,7 @@ import {
   Check,
   Pencil,
   Plus,
+  SlidersHorizontal,
   Trash2,
   X,
 } from "lucide-react";
@@ -297,10 +298,16 @@ export default function AdminKuesionerPage() {
             Kelola pertanyaan, pilihan jawaban, urutan, dan bobot rekomendasi.
           </p>
         </div>
-        <button type="button" onClick={openCreate} className="btn btn-primary btn-sm">
-          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-          Tambah pertanyaan
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/admin/aturan" className="btn btn-outline btn-sm">
+            <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+            Aturan rekomendasi
+          </Link>
+          <button type="button" onClick={openCreate} className="btn btn-primary btn-sm">
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+            Tambah pertanyaan
+          </button>
+        </div>
       </div>
 
       {notice && (

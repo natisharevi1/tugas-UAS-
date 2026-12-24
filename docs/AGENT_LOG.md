@@ -742,3 +742,40 @@ Error — Perbaikan — File**. Entri ditulis jujur setelah langkah selesai.
   `src/lib/quiz-config.ts`, `docs/AGENT_LOG.md`.
 - **Commit:** `feat: bandingkan dua hasil kuesioner di halaman riwayat`
 - **Menunggu mahasiswa:** periksa Tahap 5; ketik "LANJUT" untuk Tahap 6 (kelola aturan admin).
+
+---
+
+## 2026-12-25 Pengembangan lanjutan — Tahap 6: kelola aturan rekomendasi oleh admin
+
+- **Prompt mahasiswa:** "Lanjut".
+- **Yang dikerjakan:**
+  - Menambahkan halaman admin baru `/admin/aturan` ("Aturan prioritas produk") dengan menu
+    **Aturan Rekomendasi** di sidebar/menu admin dan tautan dari halaman Kelola Kuesioner.
+  - Admin dapat **melihat, menambah, mengubah, dan menghapus** aturan. Form berisi nama aturan,
+    pemicu jawaban (jenis kulit/keluhan/kebutuhan/sensitivitas/tekstur), nilai jawaban, bonus
+    skor 0–5, alasan untuk pengguna, status aktif, dan pemilihan produk terkait.
+  - Pemilih produk memakai `RuleProductPicker`: pencarian nama/kategori, centang produk,
+    "Pilih semua" hasil pencarian, "Kosongkan", serta jumlah produk terpilih.
+  - Kartu aturan menampilkan label Indonesia (bukan kode database), bonus, alasan, status, dan
+    daftar produk terkait yang bisa dibuka. Produk terkait memakai foto dari katalog.
+  - Menambahkan penjelasan sederhana untuk non-programmer: aturan hanya menambah skor, tidak
+    bisa melewati filter jenis kulit, dan total bonus dibatasi 6 poin.
+  - Semua aksi memakai API yang sudah ada (`GET/POST /api/admin/rules`,
+    `PATCH/DELETE /api/admin/rules/[id]`), jadi data benar-benar tersimpan di database.
+- **Hasil / bukti (nyata):**
+  - API: daftar awal 4 aturan → buat aturan uji (id 6, produk 1,2) → ubah bonus menjadi 1,5
+    dan produk menjadi 1 → hapus → daftar kembali 4 aturan.
+  - Hak akses: tanpa login **401**, pengguna biasa **403** untuk GET dan POST.
+  - Browser: halaman menampilkan 4 kartu aturan; form tambah aturan tampil; aturan uji berhasil
+    dibuat lewat UI dengan label "Kebutuhan skincare", "Nilai: Menenangkan kulit", "Bonus +1.5"
+    dan 1 produk terkait; aturan uji dihapus lewat UI; jumlah kartu kembali 4.
+  - Tidak ada error console baru (error 401 lama berasal dari sesi uji yang sudah logout).
+  - `npm run typecheck`, `npm run lint`, `npm run build` exit 0; route `/admin/aturan` ikut
+    ter-build.
+- **Error:** tidak ada.
+- **Perbaikan:** halaman dipisah dari `/admin/kuesioner` agar tiap halaman tetap fokus dan
+  mudah dipakai; kuesioner menautkan ke halaman aturan.
+- **File:** `src/app/admin/aturan/page.tsx`, `src/components/RuleProductPicker.tsx`,
+  `src/app/admin/layout.tsx`, `src/app/admin/kuesioner/page.tsx`, `docs/AGENT_LOG.md`.
+- **Commit:** `feat: halaman admin untuk mengelola aturan rekomendasi`
+- **Menunggu mahasiswa:** periksa Tahap 6; ketik "LANJUT" untuk Tahap 7 (pengujian & dokumentasi).
