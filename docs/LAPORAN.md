@@ -148,7 +148,7 @@ Route Handler Next.js ── validasi & cek sesi/role
 PostgreSQL              recommender.ts (cosine similarity)
 ```
 
-### C.2 Model Data (5 tabel)
+### C.2 Model Data (6 tabel)
 
 | Tabel | Isi penting |
 |---|---|
@@ -157,6 +157,7 @@ PostgreSQL              recommender.ts (cosine similarity)
 | `assessments` | jawaban kuesioner pengguna + `result_mode` (`cosine`/`popular_fallback`/`no_candidate`) |
 | `recommendations` | hasil top-3 per assessment: produk, peringkat, skor, alasan (JSON) |
 | `feedback` | rating 1–5 unik per (assessment, produk), waktu dibuat/diubah |
+| `quiz_questions` | teks 7 pertanyaan (`title`, `help`) dan label pilihan (JSON); nilai pilihan tetap dan hanya teks yang bisa diubah admin |
 
 ### C.3 Rancangan AI
 
@@ -184,7 +185,8 @@ transparan, bukan output yang “dikarang”.
 
 Landing → daftar/login → kuesioner 7 langkah (satu pertanyaan per layar, progress terlihat) →
 hasil 3 kartu produk + skor + alasan + rating → riwayat → buka detail lagi. Admin: dashboard →
-kelola produk (tambah/ubah/aktif-nonaktif/hapus).
+kelola produk (tambah/ubah/aktif-nonaktif/hapus) → kelola teks kuesioner (judul, penjelasan,
+label pilihan). Admin tidak mengisi kuesioner; API menolak dengan 403.
 
 ---
 
@@ -196,7 +198,9 @@ kelola produk (tambah/ubah/aktif-nonaktif/hapus).
 - **Pengguna:** kuesioner 7 langkah; hasil top-3; riwayat; rating bintang; detail hasil hanya untuk
   pemilik; admin boleh melihat (read-only).
 - **Admin:** dashboard (total pengguna, kuesioner, rating, rata-rata rating, 5 produk terpopuler,
-  sebaran jenis kulit), CRUD produk dengan validasi dan konfirmasi hapus.
+  sebaran jenis kulit), CRUD produk dengan validasi dan konfirmasi hapus, serta editor teks
+  kuesioner (7 pertanyaan, label pilihan). Admin tidak bisa mengisi kuesioner (menu disembunyikan
+  dan API membalas 403).
 - **Mode AI:** ketiga mode diuji nyata lewat API (cosine, popular_fallback, no_candidate).
 
 ### D.2 Keamanan yang Diuji
@@ -223,7 +227,7 @@ tampilan mobile) ada di `docs/SCREENSHOT.md`.
 
 ```powershell
 npm install
-npm run db:init     # buat ulang 5 tabel + 24 produk + 2 akun demo
+npm run db:init     # buat ulang 6 tabel + 24 produk + 2 akun demo + 7 teks kuesioner
 npm run build
 npm run start       # http://localhost:3000
 npm run eval        # evaluasi AI vs baseline

@@ -205,6 +205,14 @@ erDiagram
         timestamptz created_at
         timestamptz updated_at
     }
+    QUIZ_QUESTIONS {
+        text key PK "7 kunci tetap"
+        int step UK
+        text title
+        text help
+        text options "JSON: nilai + label"
+        timestamptz updated_at
+    }
 ```
 
 > Di Mermaid, tipe `text[]` ditulis `text` agar diagram valid. Di PostgreSQL kolomnya bertipe
@@ -219,6 +227,7 @@ erDiagram
 | `assessments` | `concerns` panjang 1–3 (divalidasi di server); `result_mode CHECK IN ('cosine','popular_fallback','no_candidate')`; `budget_max NULL` berarti bebas. |
 | `recommendations` | `UNIQUE (assessment_id, product_id)`, `UNIQUE (assessment_id, rank)`; `score NUMERIC(5,4) NULL`; FK product `ON DELETE RESTRICT`; assessment `ON DELETE CASCADE`. |
 | `feedback` | `UNIQUE (assessment_id, product_id)` → kirim ulang = `UPDATE` (upsert); `rating CHECK (rating BETWEEN 1 AND 5)`; `user_id` harus pemilik assessment (dicek di API). |
+| `quiz_questions` | 7 baris tetap (`key` = kunci jawaban, mis. `skin_type`); yang disimpan hanya `title`, `help`, dan `options` (JSON berisi `value` + `label`). `value` tidak boleh diubah karena dipakai validasi & AI; `step` unik 1–7. |
 
 **Index:** `assessments(user_id, created_at DESC)`, `recommendations(product_id)`,
 `feedback(product_id)`, `products(is_active)`.
@@ -240,7 +249,7 @@ Semua respons JSON. Error konsisten: `{ "error": "pesan untuk pengguna" }` denga
 | POST | `/api/auth/logout` | user | – | 200 `{ok:true}`, cookie dihapus |
 | GET | `/api/auth/me` | publik | – | 200 `{user}` atau 401 |
 | GET | `/api/products` | publik | `?category=` opsional | 200 daftar produk **aktif** |
-| POST | `/api/assessments` | user | jawaban kuesioner | 201 `{assessment_id, mode, items}`; 401; 422 |
+| POST | `/api/assessments` | user (admin ditolak 403) | jawaban kuesioner | 201 `{assessment_id, mode, items}`; 401; 403 admin; 422 |
 | GET | `/api/assessments` | user | – | 200 daftar assessment milik sendiri (ringkas) |
 | GET | `/api/assessments/[id]` | pemilik / admin | – | 200 detail + items + feedback; 403/404 untuk bukan pemilik |
 | POST | `/api/feedback` | pemilik assessment | `{assessment_id, product_id, rating}` | 200 `{feedback}` (buat/perbarui); 403; 422 |
@@ -249,6 +258,9 @@ Semua respons JSON. Error konsisten: `{ "error": "pesan untuk pengguna" }` denga
 | PATCH | `/api/admin/products/[id]` | admin | sebagian data produk | 200 `{product}`; 404; 422 |
 | DELETE | `/api/admin/products/[id]` | admin | `?hard=true` opsional | 200 `{ok:true, mode:'deactivated'|'deleted'}`; 409 jika masih direferensikan |
 | GET | `/api/admin/dashboard` | admin | – | 200 `{totalUsers, totalAssessments, totalFeedback, topProducts[], avgRatingByProduct[], skinTypeDistribution[]}` |
+| GET | `/api/quiz-questions` | publik | – | 200 `{questions}` teks kuesioner (fallback ke teks bawaan) |
+| GET | `/api/admin/quiz-questions` | admin | – | 200 `{questions}` untuk editor |
+| PUT | `/api/admin/quiz-questions` | admin | `{questions:[{key,title,help,options[]}]}` | 200 `{questions}`; 422 bila nilai pilihan diubah |
 
 Semua handler admin memanggil `requireAdmin()` → 401 jika belum login, **403** jika role bukan admin.
 
@@ -380,10 +392,10 @@ memakai satu sistem desain yang konsisten:
 | Halaman | Tamu | Pengguna | Admin |
 |---|---|---|---|
 | `/`, `/produk`, `/login`, `/register` | boleh | boleh | boleh |
-| `/quiz` | redirect ke `/login` | boleh | boleh |
-| `/riwayat` | redirect ke `/login` | miliknya | miliknya |
+| `/quiz` | redirect ke `/login` | boleh | **ditolak** (halaman penjelasan + API 403) |
+| `/riwayat` | redirect ke `/login` | miliknya | tidak ditampilkan di menu; API hanya data sendiri |
 | `/hasil/[id]` | redirect ke `/login` | hanya miliknya (selain itu 403/404) | boleh semua |
-| `/admin`, `/admin/produk` | redirect ke `/login` | 403 / halaman "Akses ditolak" | boleh |
+| `/admin`, `/admin/produk`, `/admin/kuesioner` | redirect ke `/login` | 403 / halaman "Akses ditolak" | boleh |
 
 Pembatasan sebenarnya tetap di **API server**; pengecekan di halaman hanya untuk kenyamanan UI.
 

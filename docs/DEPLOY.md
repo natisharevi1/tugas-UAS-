@@ -172,7 +172,7 @@ Catat hasil nyata (tanggal, URL, langkah yang gagal) di `docs/AGENT_LOG.md`.
 ## 7. Checklist Deploy
 
 - [ ] Akun Neon, GitHub, Vercel siap.
-- [ ] Database Neon berisi 5 tabel, 24 produk, 2 akun demo.
+- [ ] Database Neon berisi 6 tabel, 24 produk, 2 akun demo, dan 7 teks kuesioner.
 - [ ] Repo GitHub berisi seluruh commit, tanpa `.env`/rahasia.
 - [ ] Vercel deploy sukses dengan 4 environment variable.
 - [ ] 10 langkah smoke test lulus.

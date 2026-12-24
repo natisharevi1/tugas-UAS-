@@ -1,0 +1,129 @@
+[
+  {
+    "key": "skin_type",
+    "step": 1,
+    "title": "Bagaimana kondisi jenis kulit Anda sehari-hari?",
+    "help": "Pilih yang paling menggambarkan kulit wajah Anda.",
+    "options": [
+      {
+        "value": "normal",
+        "label": "Normal",
+        "hint": "Kulit terasa nyaman, tidak terlalu kering atau berminyak."
+      },
+      {
+        "value": "dry",
+        "label": "Kering",
+        "hint": "Kulit terasa kencang, kasar, atau kadang mengelupas."
+      },
+      {
+        "value": "oily",
+        "label": "Berminyak",
+        "hint": "Kulit cepat berminyak, terutama di area T."
+      },
+      {
+        "value": "combination",
+        "label": "Kombinasi",
+        "hint": "Berminyak di area T, tetapi kering di pipi."
+      },
+      {
+        "value": "sensitive",
+        "label": "Sensitif",
+        "hint": "Kulit mudah kemerahan, gatal, atau perih."
+      }
+    ]
+  },
+  {
+    "key": "concerns",
+    "step": 2,
+    "title": "Apa keluhan utama kulit Anda?",
+    "help": "Pilih 1 sampai 3 keluhan yang paling Anda rasakan.",
+    "options": [
+      { "value": "acne", "label": "Jerawat" },
+      { "value": "dullness", "label": "Kusam" },
+      { "value": "dryness", "label": "Kering/dehidrasi" },
+      { "value": "oiliness", "label": "Minyak berlebih" },
+      { "value": "aging", "label": "Garis halus/penuaan" },
+      { "value": "dark_spots", "label": "Noda gelap" },
+      { "value": "redness", "label": "Kemerahan" },
+      { "value": "pores", "label": "Pori-pori besar" }
+    ]
+  },
+  {
+    "key": "sensitivity",
+    "step": 3,
+    "title": "Seberapa sensitif kulit Anda?",
+    "help": "Sensitivitas membantu sistem memilih produk yang lebih aman.",
+    "options": [
+      {
+        "value": "low",
+        "label": "Rendah",
+        "hint": "Jarang bereaksi terhadap produk baru."
+      },
+      {
+        "value": "medium",
+        "label": "Sedang",
+        "hint": "Kadang terasa perih atau memerah dengan produk tertentu."
+      },
+      {
+        "value": "high",
+        "label": "Tinggi",
+        "hint": "Sering iritasi atau mudah bereaksi terhadap produk baru."
+      }
+    ]
+  },
+  {
+    "key": "budget_max",
+    "step": 4,
+    "title": "Berapa budget maksimal untuk satu produk?",
+    "help": "Produk di atas budget tidak akan direkomendasikan.",
+    "options": [
+      { "value": "150000", "label": "≤ Rp150.000" },
+      { "value": "300000", "label": "≤ Rp300.000" },
+      { "value": "500000", "label": "≤ Rp500.000" },
+      { "value": "null", "label": "Bebas" }
+    ]
+  },
+  {
+    "key": "texture_pref",
+    "step": 5,
+    "title": "Tekstur produk seperti apa yang Anda sukai?",
+    "help": "Pilihan \"Apa saja\" berarti tekstur tidak memengaruhi skor.",
+    "options": [
+      {
+        "value": "light",
+        "label": "Ringan",
+        "hint": "Mudah meresap, tidak terasa lengket."
+      },
+      {
+        "value": "rich",
+        "label": "Kaya",
+        "hint": "Lebih pekat dan melembapkan intensif."
+      },
+      {
+        "value": "any",
+        "label": "Apa saja",
+        "hint": "Tidak ada preferensi khusus."
+      }
+    ]
+  },
+  {
+    "key": "prefer_fragrance_free",
+    "step": 6,
+    "title": "Apakah Anda ingin produk yang wajib bebas parfum?",
+    "help": "Jika ya, produk berparfum tidak akan masuk rekomendasi.",
+    "options": [
+      { "value": "true", "label": "Ya, wajib bebas parfum" },
+      { "value": "false", "label": "Tidak apa-apa berparfum" }
+    ]
+  },
+  {
+    "key": "had_irritation",
+    "step": 7,
+    "title": "Apakah Anda pernah mengalami iritasi akibat produk skincare?",
+    "help": "Bila pernah, sistem memprioritaskan produk yang lebih lembut (bebas parfum dan bebas alkohol).",
+    "options": [
+      { "value": "true", "label": "Ya, pernah" },
+      { "value": "false", "label": "Tidak pernah" }
+    ]
+  }
+]

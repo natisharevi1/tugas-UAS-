@@ -301,3 +301,64 @@ Error — Perbaikan — File**. Entri ditulis jujur setelah langkah selesai.
 - **Commit:** `feat: perbarui desain antarmuka dan screenshot dokumentasi`.
 - **Menunggu mahasiswa:** konfirmasi tampilan sudah sesuai, lalu lanjut deploy atau lengkapi
   screenshot sesuai `docs/SCREENSHOT.md`.
+
+---
+
+## 2026-12-24 Fitur tambahan — Admin tanpa kuesioner + editor teks kuesioner
+
+- **Prompt mahasiswa:** "untuk admin hilangkan kuisonernya,dan admin bisa mengedit kuisioner".
+  Dikonfirmasi lewat pilihan: (1) admin hanya mengubah teks & pilihan, jumlah 7 pertanyaan tetap;
+  (2) admin diblokir total dari mengisi kuesioner.
+- **Yang dikerjakan:**
+  - Tabel baru `quiz_questions` (`key`, `step`, `title`, `help`, `options` JSONB, `updated_at`)
+    di `db/schema.sql`, diisi 7 pertanyaan awal oleh `scripts/init-db.mjs` dari
+    `data/quiz-questions.json`.
+  - `src/lib/quiz-config.ts`: tipe `QuizQuestion`, teks bawaan, helper label, dan pengurutan
+    langkah; `src/lib/useQuizQuestions.ts`: hook pengambilan teks terbaru.
+  - API baru: `GET /api/quiz-questions` (publik) serta `GET|PUT /api/admin/quiz-questions`
+    (admin). Validasi `validateQuizQuestionsUpdate` menolak perubahan jumlah pertanyaan/pilihan
+    dan perubahan **nilai** pilihan (422), karena nilai itu dipakai AI.
+  - Halaman `/quiz` menampilkan pertanyaan dari database, dan menolak admin dengan halaman
+    penjelasan. `POST /api/assessments` juga membalas **403** untuk admin.
+  - Menu **Kuesioner** dan **Riwayat** disembunyikan untuk admin; menu baru
+    **Kelola Kuesioner** ditambahkan. Login admin diarahkan ke `/admin`, bukan `/quiz`.
+  - Halaman baru `/admin/kuesioner`: ubah judul, penjelasan, label, dan petunjuk pilihan;
+    tombol simpan, pesan sukses/gagal, dan tombol "Muat teks bawaan".
+  - Halaman hasil dan riwayat memakai label terbaru dari admin (dengan cadangan label standar).
+  - `docs/DESIGN.md` (ERD, tabel, kontrak API, pembatasan halaman), `README.md`,
+    `docs/LAPORAN.md`, `docs/DEPLOY.md`, `docs/SCREENSHOT.md` diperbarui.
+- **Hasil / bukti (nyata):**
+  - `npm run db:init` → `[ok] 16 perintah SQL`, `7 pertanyaan kuesioner dimasukkan`,
+    verifikasi `produk : 24, pengguna : 2, pertanyaan kuesioner : 7`; tabel:
+    `assessments, feedback, products, quiz_questions, recommendations, users`.
+  - `npm run lint` exit 0; `npm run typecheck` exit 0; `npm run build` exit 0
+    ("✓ Compiled successfully in 4.3s").
+  - `GET /api/quiz-questions` → 7 pertanyaan. `PUT /api/admin/quiz-questions` (admin) → 200,
+    judul publik langsung berubah; dikembalikan → 200.
+  - Ubah `value` pilihan → **422** `"Nilai pilihan tidak boleh diubah karena dipakai untuk
+    menghitung rekomendasi."`.
+  - Admin `POST /api/assessments` → **403**; pengguna biasa → **201** (`assessment_id:1`,
+    `mode:"cosine"`).
+  - Browser: navbar admin berisi `Katalog Dashboard Kelola Produk Kelola Kuesioner Keluar`
+    (tanpa Kuesioner/Riwayat); `/quiz` menampilkan "Admin tidak mengisi kuesioner";
+    `/admin/kuesioner` menampilkan 7 kartu; edit lewat UI tersimpan dan label berubah di
+    halaman `/quiz` pengguna, lalu dikembalikan.
+  - Setelah uji, data uji dibersihkan: `assessments=0 quiz_questions=7`.
+- **Error:** percobaan login lewat `curl.exe` pertama gagal `"Format data tidak valid."` karena
+  kutip JSON di PowerShell; bukan bug aplikasi.
+- **Perbaikan:** body JSON dikirim dari file (`--data-binary "@file"`), lalu semua uji lulus.
+- **Catatan jujur:** `npm run db:init` menghapus lalu membuat ulang tabel, jadi data uji lama
+  hilang (memang data dummy). Yang bisa diedit admin hanya teks; nilai pilihan dan perhitungan AI
+  tidak berubah.
+- **File:** `db/schema.sql`, `data/quiz-questions.json`, `scripts/init-db.mjs`,
+  `src/lib/quiz-config.ts`, `src/lib/useQuizQuestions.ts`, `src/lib/validation.ts`,
+  `src/app/api/quiz-questions/route.ts`, `src/app/api/admin/quiz-questions/route.ts`,
+  `src/app/api/assessments/route.ts`, `src/app/quiz/page.tsx`,
+  `src/app/admin/kuesioner/page.tsx`, `src/app/admin/page.tsx`, `src/app/login/page.tsx`,
+  `src/app/hasil/[id]/page.tsx`, `src/app/riwayat/page.tsx`, `src/components/Navbar.tsx`,
+  `docs/screenshots/03-dashboard-admin.png`, `docs/screenshots/15-admin-kuesioner.png`,
+  `docs/DESIGN.md`, `docs/LAPORAN.md`, `docs/DEPLOY.md`, `docs/SCREENSHOT.md`, `README.md`,
+  `docs/AGENT_LOG.md`.
+- **Commit:** `feat: pisahkan kuesioner admin dan tambah editor teks kuesioner`.
+- **Menunggu mahasiswa:** cek halaman `/admin/kuesioner` dan `/quiz`; lalu lanjut ke deploy.
+

@@ -251,6 +251,22 @@ Setelah itu produk #5, #8, #24 diaktifkan kembali → 24 produk aktif.
 Angka dashboard di atas cocok dengan isi database pada saat pengujian (3 akun = 2 demo + 1 akun
 uji, 3 kuesioner, 1 feedback bernilai 3 → rata-rata 3).
 
+### 4.6 Fitur admin kuesioner (diuji 24 Des 2026, setelah redesign)
+
+| No | Skenario | Status | Respons (ringkas) |
+|---|---|---|---|
+| 64 | `GET /api/quiz-questions` tanpa login | 200 | 7 pertanyaan (skin_type … had_irritation), teks bawaan |
+| 65 | `PUT /api/admin/quiz-questions` tanpa login | 401 | `"Silakan masuk terlebih dahulu."` |
+| 66 | Admin mengubah judul pertanyaan #1 lalu `GET /api/quiz-questions` | 200 → 200 | judul berubah menjadi `"Uji editor: bagaimana kondisi kulitmu?"`; dikembalikan ke teks asli → 200 |
+| 67 | Admin mengubah **nilai** pilihan `normal` menjadi `xxx` | 422 | `"Nilai pilihan tidak boleh diubah karena dipakai untuk menghitung rekomendasi."` |
+| 68 | Admin `POST /api/assessments` (jawaban valid) | 403 | `"Admin tidak mengisi kuesioner. Kuesioner hanya untuk pengguna biasa; admin mengelola teksnya di Dashboard."` |
+| 69 | Pengguna biasa `POST /api/assessments` (jawaban valid) | 201 | `assessment_id:1`, `mode:"cosine"` |
+| 70 | Browser: login admin → navbar & `/quiz`; buka `/admin/kuesioner` | — | Navbar `Katalog Dashboard Kelola Produk Kelola Kuesioner Keluar` (tanpa Kuesioner/Riwayat); `/quiz` menampilkan "Admin tidak mengisi kuesioner"; editor menampilkan 7 kartu |
+| 71 | Browser: ubah label lewat editor → simpan → login pengguna → buka `/quiz` | — | Label pilihan pertama berubah menjadi `"Kulit Normal (uji)"`; setelah dikembalikan, label `"Normal"` lagi |
+
+Setelah pengujian, data uji dibersihkan (`assessments=0`, `quiz_questions=7`) agar dashboard demo
+kembali bersih.
+
 ---
 
 ## 5. Uji Tampilan di Browser (viewport 800px, Chromium)
@@ -271,8 +287,9 @@ uji, 3 kuesioner, 1 feedback bernilai 3 → rata-rata 3).
 Tangkapan layar bukti tampilan ada di `docs/screenshots/`:
 
 - `01-landing.png` — halaman awal
-- `02-hasil-rekomendasi.png` — halaman hasil rekomendasi
-- `03-dashboard-admin.png` — dashboard admin (angka saat pengujian browser: 3 pengguna, 5 kuesioner, 2 rating; database di-reset setelah pengujian)
+- `02-hasil-rekomendasi.png` — halaman hasil rekomendasi (data uji, sudah dihapus)
+- `03-dashboard-admin.png` — dashboard admin pada state demo bersih (2 akun, 0 kuesioner)
+- `15-admin-kuesioner.png` — editor teks kuesioner di `/admin/kuesioner`
 
 ---
 

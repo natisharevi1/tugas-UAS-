@@ -68,12 +68,12 @@ export default function Navbar() {
           <Link href="/produk" className={linkClass("/produk")}>
             Katalog
           </Link>
-          {user && (
+          {user && user.role !== "admin" && (
             <Link href="/quiz" className={linkClass("/quiz")}>
               Kuesioner
             </Link>
           )}
-          {user && (
+          {user && user.role !== "admin" && (
             <Link href="/riwayat" className={linkClass("/riwayat")}>
               Riwayat
             </Link>
@@ -85,6 +85,9 @@ export default function Navbar() {
               </Link>
               <Link href="/admin/produk" className={linkClass("/admin/produk")}>
                 Kelola Produk
+              </Link>
+              <Link href="/admin/kuesioner" className={linkClass("/admin/kuesioner")}>
+                Kelola Kuesioner
               </Link>
             </>
           )}

@@ -4,8 +4,10 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import Alert from "@/components/Alert";
 import EmptyState from "@/components/EmptyState";
-import { CONCERN_LABELS, SKIN_TYPE_LABELS, formatTanggal } from "@/lib/labels";
-import type { AssessmentSummary } from "@/lib/types";
+import { formatTanggal } from "@/lib/labels";
+import { quizLabel } from "@/lib/quiz-config";
+import { useQuizQuestions } from "@/lib/useQuizQuestions";
+import type { AssessmentSummary, User } from "@/lib/types";
 
 const MODE_LABELS: Record<AssessmentSummary["result_mode"], string> = {
   cosine: "Skor kemiripan",
@@ -14,10 +16,25 @@ const MODE_LABELS: Record<AssessmentSummary["result_mode"], string> = {
 };
 
 export default function RiwayatPage() {
+  const questions = useQuizQuestions();
   const [items, setItems] = useState<AssessmentSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [needLogin, setNeedLogin] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then(async (res) => (res.ok ? ((await res.json()) as { user: User }).user : null))
+      .then((user) => {
+        if (active && user?.role === "admin") setIsAdmin(true);
+      })
+      .catch(() => null);
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -61,10 +78,22 @@ export default function RiwayatPage() {
               Semua hasil rekomendasi yang pernah Anda buat, terbaru di atas.
             </p>
           </div>
-          <Link href="/quiz" className="btn btn-gold btn-sm">
-            Kuesioner baru
-          </Link>
+          {!isAdmin && (
+            <Link href="/quiz" className="btn btn-gold btn-sm">
+              Kuesioner baru
+            </Link>
+          )}
         </div>
+
+        {isAdmin && (
+          <Alert type="info" className="mt-4">
+            Akun admin tidak mengisi kuesioner. Anda bisa mengubah teks pertanyaannya di{" "}
+            <Link href="/admin/kuesioner" className="font-semibold underline">
+              Kelola kuesioner
+            </Link>
+            .
+          </Alert>
+        )}
 
         <div className="mt-6">
           {loading && (
@@ -97,9 +126,11 @@ export default function RiwayatPage() {
               title="Belum ada riwayat kuesioner"
               description="Isi kuesioner pertama Anda untuk mendapatkan rekomendasi produk yang dipersonalisasi."
               action={
-                <Link href="/quiz" className="btn btn-gold">
-                  Mulai kuesioner
-                </Link>
+                isAdmin ? undefined : (
+                  <Link href="/quiz" className="btn btn-gold">
+                    Mulai kuesioner
+                  </Link>
+                )
               }
             />
           )}
@@ -116,11 +147,11 @@ export default function RiwayatPage() {
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <span className="chip chip-gold">
-                            Kulit {SKIN_TYPE_LABELS[item.skin_type]}
+                            Kulit {quizLabel(questions, "skin_type", item.skin_type)}
                           </span>
                           {item.concerns.slice(0, 3).map((concern) => (
                             <span key={concern} className="chip chip-rose">
-                              {CONCERN_LABELS[concern]}
+                              {quizLabel(questions, "concerns", concern)}
                             </span>
                           ))}
                         </div>

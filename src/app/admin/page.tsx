@@ -141,6 +141,9 @@ export default function AdminDashboardPage() {
           <Link href="/admin/produk" className="btn btn-gold btn-sm">
             Kelola produk
           </Link>
+          <Link href="/admin/kuesioner" className="btn btn-outline btn-sm">
+            Kelola kuesioner
+          </Link>
           <button type="button" onClick={reload} className="btn btn-outline btn-sm">
             Muat ulang
           </button>

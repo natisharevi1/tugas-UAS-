@@ -66,15 +66,30 @@ async function main() {
   await sql`SELECT setval(pg_get_serial_sequence('products', 'id'), (SELECT MAX(id) FROM products))`;
   console.log(`[ok] ${products.length} produk dummy dimasukkan.`);
 
-  // 4) Verifikasi
+  // 4) Teks kuesioner awal (bisa diubah admin lewat /admin/kuesioner)
+  const quizQuestions = JSON.parse(
+    await readFile(path.join(root, "data", "quiz-questions.json"), "utf8"),
+  );
+  for (const q of quizQuestions) {
+    await sql`
+      INSERT INTO quiz_questions (key, step, title, help, options)
+      VALUES (${q.key}, ${q.step}, ${q.title}, ${q.help}, ${sql.json(q.options)})
+    `;
+  }
+  console.log(`[ok] ${quizQuestions.length} pertanyaan kuesioner dimasukkan.`);
+
+  // 5) Verifikasi
   const [{ products: productCount }] = await sql`SELECT COUNT(*)::int AS products FROM products`;
   const [{ users: userCount }] = await sql`SELECT COUNT(*)::int AS users FROM users`;
+  const [{ quiz: quizCount }] = await sql`SELECT COUNT(*)::int AS quiz FROM quiz_questions`;
   const tables = await sql`
     SELECT table_name FROM information_schema.tables
     WHERE table_schema = 'public' ORDER BY table_name
   `;
   console.log("[verifikasi] tabel :", tables.map((t) => t.table_name).join(", "));
-  console.log(`[verifikasi] produk : ${productCount}, pengguna : ${userCount}`);
+  console.log(
+    `[verifikasi] produk : ${productCount}, pengguna : ${userCount}, pertanyaan kuesioner : ${quizCount}`,
+  );
 }
 
 main()

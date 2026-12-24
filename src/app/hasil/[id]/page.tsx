@@ -6,14 +6,9 @@ import { useEffect, useState } from "react";
 import Alert from "@/components/Alert";
 import EmptyState from "@/components/EmptyState";
 import ProductCard from "@/components/ProductCard";
-import {
-  CONCERN_LABELS,
-  SENSITIVITY_LABELS,
-  SKIN_TYPE_LABELS,
-  TEXTURE_PREF_LABELS,
-  formatRupiah,
-  formatTanggal,
-} from "@/lib/labels";
+import { formatTanggal } from "@/lib/labels";
+import { budgetKeyOf, quizLabel } from "@/lib/quiz-config";
+import { useQuizQuestions } from "@/lib/useQuizQuestions";
 import type { AssessmentDetail, AssessmentItem } from "@/lib/types";
 
 type DetailResponse = {
@@ -25,6 +20,7 @@ type DetailResponse = {
 export default function HasilPage() {
   const params = useParams<{ id: string }>();
   const id = params?.id;
+  const questions = useQuizQuestions();
   const [data, setData] = useState<DetailResponse | null>(null);
   const [status, setStatus] = useState<"loading" | "ok" | "error">("loading");
   const [error, setError] = useState<string | null>(null);
@@ -117,12 +113,16 @@ export default function HasilPage() {
             </p>
           </div>
           <div className="flex gap-2">
-            <Link href="/quiz" className="btn btn-outline btn-sm">
-              Isi ulang kuesioner
-            </Link>
-            <Link href="/riwayat" className="btn btn-ghost btn-sm">
-              Riwayat
-            </Link>
+            {isOwner && (
+              <>
+                <Link href="/quiz" className="btn btn-outline btn-sm">
+                  Isi ulang kuesioner
+                </Link>
+                <Link href="/riwayat" className="btn btn-ghost btn-sm">
+                  Riwayat
+                </Link>
+              </>
+            )}
           </div>
         </div>
 
@@ -139,12 +139,20 @@ export default function HasilPage() {
             Profil kulit Anda
           </h2>
           <div className="mt-3 flex flex-wrap gap-1.5">
-            <span className="chip chip-gold">Kulit {SKIN_TYPE_LABELS[assessment.skin_type]}</span>
-            <span className="chip">Sensitivitas {SENSITIVITY_LABELS[assessment.sensitivity].toLowerCase()}</span>
-            <span className="chip">
-              Budget {assessment.budget_max === null ? "bebas" : formatRupiah(assessment.budget_max)}
+            <span className="chip chip-gold">
+              Kulit {quizLabel(questions, "skin_type", assessment.skin_type)}
             </span>
-            <span className="chip">Tekstur {TEXTURE_PREF_LABELS[assessment.texture_pref].toLowerCase()}</span>
+            <span className="chip">
+              Sensitivitas{" "}
+              {quizLabel(questions, "sensitivity", assessment.sensitivity).toLowerCase()}
+            </span>
+            <span className="chip">
+              Budget{" "}
+              {quizLabel(questions, "budget_max", budgetKeyOf(assessment.budget_max))}
+            </span>
+            <span className="chip">
+              Tekstur {quizLabel(questions, "texture_pref", assessment.texture_pref).toLowerCase()}
+            </span>
             {assessment.prefer_fragrance_free && <span className="chip chip-sage">Wajib bebas parfum</span>}
             {assessment.had_irritation && <span className="chip chip-rose">Pernah iritasi</span>}
           </div>
@@ -152,7 +160,7 @@ export default function HasilPage() {
             <span className="text-xs text-stone-500">Keluhan:</span>
             {assessment.concerns.map((concern) => (
               <span key={concern} className="chip chip-rose">
-                {CONCERN_LABELS[concern]}
+                {quizLabel(questions, "concerns", concern)}
               </span>
             ))}
           </div>
@@ -200,9 +208,11 @@ export default function HasilPage() {
                 title="Tidak ada rekomendasi pada kuesioner ini"
                 description="Tidak ada produk aktif yang cocok dengan filter Anda. Coba isi ulang kuesioner dengan budget lebih tinggi atau keluhan yang berbeda."
                 action={
-                  <Link href="/quiz" className="btn btn-gold">
-                    Isi ulang kuesioner
-                  </Link>
+                  isOwner ? (
+                    <Link href="/quiz" className="btn btn-gold">
+                      Isi ulang kuesioner
+                    </Link>
+                  ) : undefined
                 }
               />
             </div>

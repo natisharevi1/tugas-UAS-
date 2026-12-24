@@ -1,26 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Alert from "@/components/Alert";
+import { MAX_CONCERNS, type Concern, type Sensitivity, type SkinType, type TexturePref } from "@/lib/labels";
 import {
-  BUDGET_OPTIONS,
-  CONCERNS,
-  CONCERN_LABELS,
-  MAX_CONCERNS,
-  SENSITIVITIES,
-  SENSITIVITY_LABELS,
-  SKIN_TYPES,
-  SKIN_TYPE_LABELS,
-  TEXTURE_PREFS,
-  TEXTURE_PREF_LABELS,
-  type Concern,
-  type Sensitivity,
-  type SkinType,
-  type TexturePref,
-} from "@/lib/labels";
-import type { QuizAnswers } from "@/lib/types";
+  budgetKeyOf,
+  budgetValueFromOption,
+  optionsOf,
+  questionOf,
+  type QuizQuestion,
+} from "@/lib/quiz-config";
+import { useQuizQuestions } from "@/lib/useQuizQuestions";
+import type { QuizAnswers, User } from "@/lib/types";
 
 type Draft = {
   skin_type: SkinType | null;
@@ -31,8 +24,6 @@ type Draft = {
   prefer_fragrance_free: boolean | null;
   had_irritation: boolean | null;
 };
-
-const TOTAL_STEPS = 7;
 
 function OptionButton({
   selected,
@@ -66,8 +57,69 @@ function OptionButton({
   );
 }
 
+/** Daftar pilihan tunggal dengan teks dari konfigurasi admin. */
+function ChoiceList({
+  question,
+  isSelected,
+  onSelect,
+  columns,
+}: {
+  question: QuizQuestion | undefined;
+  isSelected: (value: string) => boolean;
+  onSelect: (value: string) => void;
+  columns?: boolean;
+}) {
+  if (!question) return null;
+  return (
+    <div className={columns ? "mt-5 grid gap-2.5 sm:grid-cols-2" : "mt-5 grid gap-2.5"}>
+      {question.options.map((option) => (
+        <OptionButton
+          key={option.value}
+          selected={isSelected(option.value)}
+          onClick={() => onSelect(option.value)}
+        >
+          {option.label}
+          {option.hint && (
+            <span className="block text-xs font-normal text-stone-500">{option.hint}</span>
+          )}
+        </OptionButton>
+      ))}
+    </div>
+  );
+}
+
+function AdminBlocked() {
+  return (
+    <div className="page-wrap py-14">
+      <div className="mx-auto max-w-lg">
+        <section className="card relative overflow-hidden p-7">
+          <span
+            className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#d9b479] via-[#e9c98f] to-[#c97d86]"
+            aria-hidden="true"
+          />
+          <span className="eyebrow">Khusus pengguna</span>
+          <h1 className="mt-2 font-display text-2xl font-semibold">Admin tidak mengisi kuesioner</h1>
+          <p className="mt-2 text-sm leading-relaxed text-stone-600">
+            Kuesioner dipakai untuk mengumpulkan data pengguna. Akun admin bertugas mengelola
+            pertanyaan dan melihat ringkasan hasil, bukan mengisi jawaban.
+          </p>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <Link href="/admin/kuesioner" className="btn btn-gold btn-sm">
+              Edit teks kuesioner
+            </Link>
+            <Link href="/admin" className="btn btn-outline btn-sm">
+              Ke dashboard
+            </Link>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
+
 export default function QuizPage() {
   const router = useRouter();
+  const questions = useQuizQuestions();
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState<Draft>({
     skin_type: null,
@@ -81,6 +133,20 @@ export default function QuizPage() {
   const [error, setError] = useState<string | null>(null);
   const [needLogin, setNeedLogin] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then(async (res) => (res.ok ? ((await res.json()) as { user: User }).user : null))
+      .then((user) => {
+        if (active && user?.role === "admin") setIsAdmin(true);
+      })
+      .catch(() => null);
+    return () => {
+      active = false;
+    };
+  }, []);
 
   function update<K extends keyof Draft>(key: K, value: Draft[K]) {
     setDraft((prev) => ({ ...prev, [key]: value }));
@@ -132,7 +198,7 @@ export default function QuizPage() {
       return;
     }
     setError(null);
-    setStep((s) => Math.min(TOTAL_STEPS - 1, s + 1));
+    setStep((s) => Math.min(questions.length - 1, s + 1));
   }
 
   function back() {
@@ -186,8 +252,12 @@ export default function QuizPage() {
     }
   }
 
-  const progress = Math.round(((step + 1) / TOTAL_STEPS) * 100);
-  const isLast = step === TOTAL_STEPS - 1;
+  if (isAdmin) return <AdminBlocked />;
+
+  const totalSteps = questions.length;
+  const current = questions[step];
+  const progress = Math.round(((step + 1) / totalSteps) * 100);
+  const isLast = step === totalSteps - 1;
 
   return (
     <div className="page-wrap py-10">
@@ -203,7 +273,7 @@ export default function QuizPage() {
             </h1>
           </div>
           <span className="rounded-full border border-[#e7d6bf] bg-white/70 px-3 py-1.5 text-xs font-semibold text-stone-600">
-            Langkah <span className="text-gold-dark">{step + 1}</span> / {TOTAL_STEPS}
+            Langkah <span className="text-gold-dark">{step + 1}</span> / {totalSteps}
           </span>
         </div>
 
@@ -226,189 +296,98 @@ export default function QuizPage() {
             className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#d9b479] via-[#e9c98f] to-[#c97d86]"
             aria-hidden="true"
           />
-          {step === 0 && (
-            <fieldset>
-              <legend className="font-display text-xl font-semibold">
-                Bagaimana kondisi jenis kulit Anda sehari-hari?
-              </legend>
-              <p className="mt-1 text-sm text-stone-600">
-                Pilih yang paling menggambarkan kulit wajah Anda.
-              </p>
-              <div className="mt-5 grid gap-2.5">
-                {SKIN_TYPES.map((skin) => (
-                  <OptionButton
-                    key={skin}
-                    selected={draft.skin_type === skin}
-                    onClick={() => update("skin_type", skin)}
-                  >
-                    {SKIN_TYPE_LABELS[skin]}
-                    <span className="block text-xs font-normal text-stone-500">
-                      {skin === "normal" && "Kulit terasa nyaman, tidak terlalu kering atau berminyak."}
-                      {skin === "dry" && "Kulit terasa kencang, kasar, atau kadang mengelupas."}
-                      {skin === "oily" && "Kulit cepat berminyak, terutama di area T."}
-                      {skin === "combination" && "Berminyak di area T, tetapi kering di pipi."}
-                      {skin === "sensitive" && "Kulit mudah kemerahan, gatal, atau perih."}
-                    </span>
-                  </OptionButton>
-                ))}
-              </div>
-            </fieldset>
-          )}
+          <fieldset>
+            <legend className="font-display text-xl font-semibold">
+              {current?.title ?? "Kuesioner"}
+            </legend>
+            {current?.help && <p className="mt-1 text-sm text-stone-600">{current.help}</p>}
 
-          {step === 1 && (
-            <fieldset>
-              <legend className="font-display text-xl font-semibold">
-                Apa keluhan utama kulit Anda?
-              </legend>
-              <p className="mt-1 text-sm text-stone-600">
-                Pilih 1 sampai {MAX_CONCERNS} keluhan ({draft.concerns.length}/{MAX_CONCERNS}{" "}
-                dipilih).
-              </p>
-              <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
-                {CONCERNS.map((concern) => {
-                  const selected = draft.concerns.includes(concern);
-                  const full = !selected && draft.concerns.length >= MAX_CONCERNS;
-                  return (
-                    <OptionButton
-                      key={concern}
-                      selected={selected}
-                      disabled={full}
-                      onClick={() => toggleConcern(concern)}
-                    >
-                      {CONCERN_LABELS[concern]}
-                    </OptionButton>
-                  );
-                })}
-              </div>
-            </fieldset>
-          )}
+            {step === 0 && (
+              <ChoiceList
+                question={questionOf(questions, "skin_type")}
+                isSelected={(value) => draft.skin_type === (value as SkinType)}
+                onSelect={(value) => update("skin_type", value as SkinType)}
+              />
+            )}
 
-          {step === 2 && (
-            <fieldset>
-              <legend className="font-display text-xl font-semibold">
-                Seberapa sensitif kulit Anda?
-              </legend>
-              <p className="mt-1 text-sm text-stone-600">
-                Sensitivitas membantu sistem memilih produk yang lebih aman.
-              </p>
-              <div className="mt-5 grid gap-2.5">
-                {SENSITIVITIES.map((sens) => (
-                  <OptionButton
-                    key={sens}
-                    selected={draft.sensitivity === sens}
-                    onClick={() => update("sensitivity", sens)}
-                  >
-                    {SENSITIVITY_LABELS[sens]}
-                    <span className="block text-xs font-normal text-stone-500">
-                      {sens === "low" && "Jarang bereaksi terhadap produk baru."}
-                      {sens === "medium" && "Kadang terasa perih atau memerah dengan produk tertentu."}
-                      {sens === "high" && "Sering iritasi atau mudah bereaksi terhadap produk baru."}
-                    </span>
-                  </OptionButton>
-                ))}
-              </div>
-            </fieldset>
-          )}
+            {step === 1 && (
+              <>
+                <p className="mt-1 text-xs text-stone-500">
+                  {draft.concerns.length}/{MAX_CONCERNS} dipilih
+                </p>
+                <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
+                  {optionsOf(questions, "concerns").map((option) => {
+                    const concern = option.value as Concern;
+                    const selected = draft.concerns.includes(concern);
+                    const full = !selected && draft.concerns.length >= MAX_CONCERNS;
+                    return (
+                      <OptionButton
+                        key={option.value}
+                        selected={selected}
+                        disabled={full}
+                        onClick={() => toggleConcern(concern)}
+                      >
+                        {option.label}
+                        {option.hint && (
+                          <span className="block text-xs font-normal text-stone-500">
+                            {option.hint}
+                          </span>
+                        )}
+                      </OptionButton>
+                    );
+                  })}
+                </div>
+              </>
+            )}
 
-          {step === 3 && (
-            <fieldset>
-              <legend className="font-display text-xl font-semibold">
-                Berapa budget maksimal untuk satu produk?
-              </legend>
-              <p className="mt-1 text-sm text-stone-600">
-                Produk di atas budget tidak akan direkomendasikan.
-              </p>
-              <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
-                {BUDGET_OPTIONS.map((option) => (
-                  <OptionButton
-                    key={option.label}
-                    selected={draft.budget_max !== undefined && draft.budget_max === option.value}
-                    onClick={() => update("budget_max", option.value)}
-                  >
-                    {option.label}
-                  </OptionButton>
-                ))}
-              </div>
-            </fieldset>
-          )}
+            {step === 2 && (
+              <ChoiceList
+                question={questionOf(questions, "sensitivity")}
+                isSelected={(value) => draft.sensitivity === (value as Sensitivity)}
+                onSelect={(value) => update("sensitivity", value as Sensitivity)}
+              />
+            )}
 
-          {step === 4 && (
-            <fieldset>
-              <legend className="font-display text-xl font-semibold">
-                Tekstur produk seperti apa yang Anda sukai?
-              </legend>
-              <p className="mt-1 text-sm text-stone-600">
-                Pilihan &ldquo;Apa saja&rdquo; berarti tekstur tidak memengaruhi skor.
-              </p>
-              <div className="mt-5 grid gap-2.5">
-                {TEXTURE_PREFS.map((pref) => (
-                  <OptionButton
-                    key={pref}
-                    selected={draft.texture_pref === pref}
-                    onClick={() => update("texture_pref", pref)}
-                  >
-                    {TEXTURE_PREF_LABELS[pref]}
-                    <span className="block text-xs font-normal text-stone-500">
-                      {pref === "light" && "Mudah meresap, tidak terasa lengket."}
-                      {pref === "rich" && "Lebih pekat dan melembapkan intensif."}
-                      {pref === "any" && "Tidak ada preferensi khusus."}
-                    </span>
-                  </OptionButton>
-                ))}
-              </div>
-            </fieldset>
-          )}
+            {step === 3 && (
+              <ChoiceList
+                columns
+                question={questionOf(questions, "budget_max")}
+                isSelected={(value) => draft.budget_max !== undefined && budgetKeyOf(draft.budget_max) === value}
+                onSelect={(value) => update("budget_max", budgetValueFromOption(value))}
+              />
+            )}
 
-          {step === 5 && (
-            <fieldset>
-              <legend className="font-display text-xl font-semibold">
-                Apakah Anda ingin produk yang wajib bebas parfum?
-              </legend>
-              <p className="mt-1 text-sm text-stone-600">
-                Jika ya, produk berparfum tidak akan masuk rekomendasi.
-              </p>
-              <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
-                <OptionButton
-                  selected={draft.prefer_fragrance_free === true}
-                  onClick={() => update("prefer_fragrance_free", true)}
-                >
-                  Ya, wajib bebas parfum
-                </OptionButton>
-                <OptionButton
-                  selected={draft.prefer_fragrance_free === false}
-                  onClick={() => update("prefer_fragrance_free", false)}
-                >
-                  Tidak apa-apa berparfum
-                </OptionButton>
-              </div>
-            </fieldset>
-          )}
+            {step === 4 && (
+              <ChoiceList
+                question={questionOf(questions, "texture_pref")}
+                isSelected={(value) => draft.texture_pref === (value as TexturePref)}
+                onSelect={(value) => update("texture_pref", value as TexturePref)}
+              />
+            )}
 
-          {step === 6 && (
-            <fieldset>
-              <legend className="font-display text-xl font-semibold">
-                Apakah Anda pernah mengalami iritasi akibat produk skincare?
-              </legend>
-              <p className="mt-1 text-sm text-stone-600">
-                Bila pernah, sistem otomatis memprioritaskan produk yang lebih lembut (bebas
-                parfum dan bebas alkohol).
-              </p>
-              <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
-                <OptionButton
-                  selected={draft.had_irritation === true}
-                  onClick={() => update("had_irritation", true)}
-                >
-                  Ya, pernah
-                </OptionButton>
-                <OptionButton
-                  selected={draft.had_irritation === false}
-                  onClick={() => update("had_irritation", false)}
-                >
-                  Tidak pernah
-                </OptionButton>
-              </div>
-            </fieldset>
-          )}
+            {step === 5 && (
+              <ChoiceList
+                columns
+                question={questionOf(questions, "prefer_fragrance_free")}
+                isSelected={(value) =>
+                  draft.prefer_fragrance_free !== null &&
+                  String(draft.prefer_fragrance_free) === value
+                }
+                onSelect={(value) => update("prefer_fragrance_free", value === "true")}
+              />
+            )}
+
+            {step === 6 && (
+              <ChoiceList
+                columns
+                question={questionOf(questions, "had_irritation")}
+                isSelected={(value) =>
+                  draft.had_irritation !== null && String(draft.had_irritation) === value
+                }
+                onSelect={(value) => update("had_irritation", value === "true")}
+              />
+            )}
+          </fieldset>
 
           {error && (
             <Alert type="error" className="mt-5">

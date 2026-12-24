@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Alert from "@/components/Alert";
+import type { User } from "@/lib/types";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -22,12 +23,13 @@ export default function LoginPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
       });
-      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      const data = (await res.json().catch(() => ({}))) as { error?: string; user?: User };
       if (!res.ok) {
         setError(data.error ?? "Gagal masuk. Coba lagi.");
         return;
       }
-      router.push("/quiz");
+      // Admin diarahkan ke dashboard (admin tidak mengisi kuesioner).
+      router.push(data.user?.role === "admin" ? "/admin" : "/quiz");
       router.refresh();
     } catch {
       setError("Tidak dapat terhubung ke server. Periksa koneksi lalu coba lagi.");

@@ -5,6 +5,7 @@ DROP TABLE IF EXISTS feedback CASCADE;
 DROP TABLE IF EXISTS recommendations CASCADE;
 DROP TABLE IF EXISTS assessments CASCADE;
 DROP TABLE IF EXISTS products CASCADE;
+DROP TABLE IF EXISTS quiz_questions CASCADE;
 DROP TABLE IF EXISTS users CASCADE;
 
 -- ------------------------------------------------------------------ pengguna
@@ -38,6 +39,18 @@ CREATE TABLE products (
 );
 
 CREATE INDEX idx_products_active ON products (is_active);
+
+-- ------------------------------------------------------------------ teks kuesioner
+-- Hanya teks/pertanyaan/pilihan yang bisa diubah admin. Kolom key dan value pilihan
+-- TIDAK boleh berubah karena dipakai oleh validasi server dan perhitungan AI.
+CREATE TABLE quiz_questions (
+  key         TEXT PRIMARY KEY,
+  step        INTEGER NOT NULL UNIQUE,
+  title       TEXT NOT NULL,
+  help        TEXT NOT NULL DEFAULT '',
+  options     JSONB NOT NULL,
+  updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
 
 -- ------------------------------------------------------------------ kuesioner
 CREATE TABLE assessments (

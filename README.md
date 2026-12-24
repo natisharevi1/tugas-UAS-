@@ -17,7 +17,7 @@ mengelola katalog produk dan melihat dashboard statistik.
 |---|---|
 | Pengunjung | Landing page, katalog produk dengan filter kategori & pencarian, daftar akun, login (termasuk tombol isi otomatis akun demo) |
 | Pengguna | Kuesioner 7 langkah (jenis kulit, keluhan, sensitivitas, budget, tekstur, preferensi bebas parfum, riwayat iritasi), hasil 3 rekomendasi + skor kemiripan + alasan, riwayat kuesioner, rating bintang 1–5 untuk produk yang direkomendasikan |
-| Admin | Dashboard statistik (total pengguna, kuesioner, rating, rata-rata rating, produk terpopuler, sebaran jenis kulit), kelola produk (tambah, ubah, aktif/nonaktifkan, hapus) |
+| Admin | Dashboard statistik (total pengguna, kuesioner, rating, rata-rata rating, produk terpopuler, sebaran jenis kulit), kelola produk (tambah, ubah, aktif/nonaktifkan, hapus), kelola teks kuesioner (judul, penjelasan, label pilihan). Admin tidak mengisi kuesioner; menunya tidak tampil dan API menolak dengan 403 |
 | Umum | Sesi login aman (cookie HttpOnly), validasi input di server, pengecekan kepemilikan data, tampilan responsif dengan palet krem–emas, kartu beranda yang menjelaskan alur AI, dan pita statistik berisi angka evaluasi nyata |
 
 ### Cara AI bekerja (ringkas)
@@ -45,7 +45,7 @@ Struktur folder:
 
 ```text
 loreal-skinmatch/
-├─ db/schema.sql                 # 5 tabel: users, products, assessments, recommendations, feedback
+├─ db/schema.sql                 # 6 tabel: users, products, quiz_questions, assessments, recommendations, feedback
 ├─ data/products.json            # 24 produk dummy
 ├─ data/eval_profiles.json       # 60 profil uji dummy untuk evaluasi
 ├─ scripts/init-db.mjs           # buat ulang tabel + seed produk & akun demo
@@ -135,15 +135,17 @@ internal sistem, bukan kepuasan pengguna nyata). Detail di `docs/PENGUJIAN.md`.
 | `/` | Landing page + penjelasan cara kerja |
 | `/produk` | Katalog publik (filter kategori, pencarian) |
 | `/register`, `/login` | Daftar dan masuk |
-| `/quiz` | Kuesioner 7 langkah (perlu login) |
+| `/quiz` | Kuesioner 7 langkah (perlu login; admin ditolak) |
 | `/hasil/[id]` | Hasil 3 rekomendasi, skor, alasan, rating (hanya pemilik; admin boleh melihat) |
-| `/riwayat` | Riwayat kuesioner milik pengguna yang login |
+| `/riwayat` | Riwayat kuesioner milik pengguna yang login (menu admin disembunyikan) |
 | `/admin` | Dashboard statistik (khusus admin) |
 | `/admin/produk` | Kelola produk: tambah, ubah, aktif/nonaktifkan, hapus (khusus admin) |
+| `/admin/kuesioner` | Kelola teks 7 pertanyaan & label pilihan (khusus admin) |
 
 API utama: `POST /api/auth/register|login|logout`, `GET /api/auth/me`, `GET /api/products`,
 `GET|POST /api/assessments`, `GET /api/assessments/[id]`, `POST /api/feedback`,
-`GET /api/admin/dashboard`, `GET|POST /api/admin/products`, `PATCH|DELETE /api/admin/products/[id]`.
+`GET /api/quiz-questions`, `GET|PUT /api/admin/quiz-questions`, `GET /api/admin/dashboard`,
+`GET|POST /api/admin/products`, `PATCH|DELETE /api/admin/products/[id]`.
 
 ---
 

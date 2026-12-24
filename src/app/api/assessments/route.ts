@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { errorResponse, ok, readJson } from "@/lib/api";
+import { ApiError, errorResponse, ok, readJson } from "@/lib/api";
 import { requireUser } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { recommend } from "@/lib/recommender";
@@ -39,6 +39,12 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   try {
     const user = await requireUser();
+    if (user.role === "admin") {
+      throw new ApiError(
+        403,
+        "Admin tidak mengisi kuesioner. Kuesioner hanya untuk pengguna biasa; admin mengelola teksnya di Dashboard.",
+      );
+    }
     const quiz = validateQuiz(await readJson(request));
 
     const products = await sql<Product[]>`

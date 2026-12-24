@@ -8,12 +8,12 @@ Dokumen ini memandu pengambilan tangkapan layar untuk laporan & slide. Simpan se
 | File | Isi | Diambil kapan |
 |---|---|---|
 | `01-landing.png` | Landing page (hero + penjelasan cara kerja) | Saat uji UI, viewport 800px |
-| `02-hasil-rekomendasi.png` | Halaman hasil: 3 kartu produk, skor kemiripan, alasan, form rating | Saat uji UI (kuesioner #5) |
-| `03-dashboard-admin.png` | Dashboard admin: 4 stat card, produk terpopuler, rating, sebaran jenis kulit | Saat uji UI (data uji: 3 pengguna, 5 kuesioner, 2 rating) |
+| `02-hasil-rekomendasi.png` | Halaman hasil: 3 kartu produk, skor kemiripan, alasan, form rating | Saat uji UI (kuesioner uji, database kemudian direset) |
+| `03-dashboard-admin.png` | Dashboard admin: 4 stat card, produk terpopuler, rating, sebaran jenis kulit | State demo bersih (2 akun, 0 kuesioner) |
+| `15-admin-kuesioner.png` | Halaman admin **Kelola teks kuesioner** (editor 7 pertanyaan) | State demo bersih |
 
-> Catatan: screenshot 02 dan 03 memperlihatkan **data uji** yang kemudian dihapus saat database
-> di-reset. Angka di dashboard karena itu tidak sama dengan state demo bersih (2 akun, 0 kuesioner).
-> Ini wajar dan boleh dijelaskan saat presentasi.
+> Catatan: screenshot 02 memperlihatkan **data uji** yang kemudian dihapus saat database
+> di-reset. Screenshot 03 sudah diambil ulang pada state bersih (2 akun, 0 kuesioner).
 
 ## 2. Perlu Diambil (melengkapi 10 halaman)
 
@@ -40,6 +40,7 @@ Opsional (nilai tambah):
 | 12 | `12-mode-fallback.png` | Hasil dengan banner `popular_fallback` atau `no_candidate` |
 | 13 | `13-dialog-hapus.png` | Dialog konfirmasi hapus produk di `/admin/produk` |
 | 14 | `14-register.png` | Halaman daftar akun |
+| 15 | `15-admin-kuesioner.png` | Editor teks kuesioner di `/admin/kuesioner` (sudah tersedia) |
 
 ## 3. Cara Mengambil
 

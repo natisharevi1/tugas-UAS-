@@ -17,6 +17,14 @@ import {
   type TexturePref,
 } from "./labels";
 import type { QuizAnswers } from "./types";
+import {
+  DEFAULT_QUIZ_QUESTIONS,
+  QUIZ_KEYS,
+  withDefaults,
+  type QuizKey,
+  type QuizOption,
+  type QuizQuestion,
+} from "./quiz-config";
 
 const BUDGET_VALUES = [150000, 300000, 500000];
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -247,6 +255,71 @@ export function validateFeedback(body: unknown): FeedbackInput {
   const product_id = integer(data.product_id, "ID produk", 1, Number.MAX_SAFE_INTEGER);
   const rating = integer(data.rating, "Rating", 1, 5);
   return { assessment_id, product_id, rating };
+}
+
+// ---------------------------------------------------------------- teks kuesioner
+
+/**
+ * Admin hanya boleh mengubah teks. Nilai (value) tiap pilihan dan jumlahnya harus
+ * tetap sama seperti bawaan, karena nilai itu yang disimpan di database dan dipakai AI.
+ */
+export function validateQuizQuestionsUpdate(body: unknown): QuizQuestion[] {
+  const data = asObject(body);
+  if (!Array.isArray(data.questions)) {
+    throw new ApiError(422, "Daftar pertanyaan wajib dikirim.");
+  }
+  if (data.questions.length !== QUIZ_KEYS.length) {
+    throw new ApiError(422, `Kuesioner harus berisi ${QUIZ_KEYS.length} pertanyaan.`);
+  }
+
+  const result: QuizQuestion[] = [];
+  for (const [index, raw] of data.questions.entries()) {
+    const item = asObject(raw);
+    const key = oneOf<QuizKey>(item.key, `Pertanyaan ke-${index + 1}`, QUIZ_KEYS);
+    if (result.some((question) => question.key === key)) {
+      throw new ApiError(422, "Setiap pertanyaan hanya boleh muncul satu kali.");
+    }
+
+    const expected = DEFAULT_QUIZ_QUESTIONS.find((question) => question.key === key);
+    if (!expected) throw new ApiError(422, "Pertanyaan tidak dikenali.");
+
+    const title = text(item.title, `Judul pertanyaan ${index + 1}`, 5, 160);
+    const help = text(item.help ?? "", `Penjelasan pertanyaan ${index + 1}`, 0, 300);
+
+    if (!Array.isArray(item.options)) {
+      throw new ApiError(422, `Pilihan pertanyaan ${index + 1} harus berupa daftar.`);
+    }
+    if (item.options.length !== expected.options.length) {
+      throw new ApiError(
+        422,
+        `Jumlah pilihan pertanyaan ${index + 1} tidak boleh diubah (harus ${expected.options.length}).`,
+      );
+    }
+
+    const options: QuizOption[] = [];
+    for (const rawOption of item.options) {
+      const option = asObject(rawOption);
+      const canonical = expected.options.find((row) => row.value === option.value);
+      if (!canonical) {
+        throw new ApiError(
+          422,
+          "Nilai pilihan tidak boleh diubah karena dipakai untuk menghitung rekomendasi.",
+        );
+      }
+      if (options.some((row) => row.value === canonical.value)) {
+        throw new ApiError(422, "Pilihan tidak boleh duplikat.");
+      }
+      const label = text(option.label, "Label pilihan", 1, 80);
+      const hint =
+        option.hint === undefined || option.hint === ""
+          ? undefined
+          : text(option.hint, "Petunjuk pilihan", 1, 120);
+      options.push(hint ? { value: canonical.value, label, hint } : { value: canonical.value, label });
+    }
+    result.push({ key, step: index + 1, title, help, options });
+  }
+
+  return withDefaults(result);
 }
 
 // ---------------------------------------------------------------- util
