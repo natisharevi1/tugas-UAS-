@@ -5,7 +5,7 @@
 | Tanggal rencana | 2026-12-24 |
 | Asumsi waktu | 1 hari efektif ± 9 jam kerja + 1 jam buffer |
 | Prinsip | Selesaikan **P0 dulu** → deploy → P1 → P2 → dokumen |
-| Status | Rencana. Belum ada kode aplikasi. |
+| Status | Tahap 3 (implementasi & uji lokal) selesai; deploy menunggu akun. |
 
 > Semua durasi adalah **ESTIMASI**. Jika waktu mepet, ikuti aturan prioritas di §4.
 > Setiap langkah di Tahap 3 dikerjakan **satu per satu** dan berhenti menunggu "LANJUT".
@@ -89,6 +89,9 @@ Pada setiap gate, mahasiswa sebaiknya cepat meninjau: buka aplikasi, cek fitur, 
 | Akun **GitHub/GitLab** | Ya | M10 (boleh lebih awal) | Untuk push repo & syarat tugas |
 | Akun **Vercel** | Ya | M10 | Hubungkan repo GitHub, set environment `DATABASE_URL` + `SESSION_SECRET` |
 | Akun **Vercel** / Neon kuota | Berubah-ubah | M10 | **Dicek ulang saat deploy**; jika gagal, demo lokal + README tetap sah, nilai tambah deploy hangus |
+
+> **Catatan Tahap 3:** saat pengembangan lokal dipakai PostgreSQL portable di port `55432`
+> (tanpa akun cloud). Akun Neon/GitHub/Vercel tetap diperlukan untuk langkah deploy M10.
 
 > **Alternatif jika Neon tidak bisa dibuat:** pakai Postgres gratis lain yang kompatibel
 > (mis. Supabase connection string) — tetap satu driver SQL yang sama; catat di `AGENT_LOG.md`.

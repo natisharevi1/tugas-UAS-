@@ -8,7 +8,7 @@ diikuti setiap saat.
 - **Repo root:** folder `loreal-skinmatch/` (di dalam `Documents/Default Project/`).
 - **Bahasa:** semua penjelasan ke mahasiswa dan teks UI memakai **Bahasa Indonesia yang sederhana**.
   Nama variabel/kolom/tabel dalam bahasa Inggris; komentar kode Bahasa Indonesia secukupnya.
-- **Status:** Tahap 2 selesai (dokumen). **Belum ada kode aplikasi.** Tahap 3 belum dimulai.
+- **Status:** Tahap 3 berjalan — fitur inti (DB, auth, CRUD produk, kuesioner + AI, rating, dashboard, halaman) sudah dibuat, build sukses, dan diuji lokal (bukti di `docs/AGENT_LOG.md` dan `docs/PENGUJIAN.md`). **Deploy belum dilakukan** (menunggu akun mahasiswa). Evaluasi AI sudah dijalankan (`npm run eval`).
 
 > Jangan menyentuh file/folder lain di luar `loreal-skinmatch/` (ada proyek lain di folder induk).
 
@@ -36,17 +36,17 @@ diikuti setiap saat.
 
 | Bagian | Pilihan | Catatan |
 |---|---|---|
-| Runtime | Node.js LTS | **Belum terpasang** di komputer; pasang di awal Tahap 3 (winget/zip portable) |
-| Framework | Next.js (App Router) + React + TypeScript | Satu proyek: halaman + API |
+| Runtime | Node.js LTS | Terpasang portable (v26.15.1) di `%TEMP%\opencode\tools\node` (lihat §12) |
+| Framework | Next.js (App Router) + React + TypeScript | Satu proyek: halaman + API. Next.js 16.5.3, Tailwind CSS v4 |
 | Styling | Tailwind CSS | Responsif, mobile-first |
-| Database | Neon Postgres (free tier) | Koneksi lewat `DATABASE_URL`; dipakai lokal & produksi |
-| Driver | `@neondatabase/serverless` | Wajib tag template `sql\`...\`` (parameterized) |
+| Database | PostgreSQL (lokal: Postgres portable 18.7; online: Neon/Supabase) | Koneksi lewat `DATABASE_URL`; `DATABASE_SSL=true` untuk cloud yang mewajibkan SSL |
+| Driver | `postgres` (postgres.js) | Wajib tag template `sql\`...\`` (parameterized); `prepare: false` untuk kompatibilitas pooler. Menggantikan rencana awal `@neondatabase/serverless` agar satu driver jalan di Postgres lokal & Neon |
 | Auth | `bcryptjs` + `jose` (JWT HS256 di cookie HttpOnly) | Tanpa library auth berat |
 | Validasi | fungsi manual di `src/lib/validation.ts` | Tanpa zod |
 | AI | `src/lib/recommender.ts` (cosine similarity) | **Tanpa API luar / tanpa API berbayar** |
 | Evaluasi | `tsx` + `scripts/eval-recommender.ts` | `npm run eval` |
-| Hosting | Vercel (free) + Neon (free) | Cek dukungan & kuota saat tahap deploy |
-| Git | Git CLI + remote GitHub/GitLab | **Belum terpasang**; pasang di awal Tahap 3 |
+| Hosting | Vercel (free) + Neon (free) | Cek dukungan & kuota saat tahap deploy (belum dilakukan) |
+| Git | Git CLI + remote GitHub/GitLab | Terpasang portable (MinGit 2.56.1); repo lokal sudah ada, remote belum |
 
 Dilarang menambah dependency/framework lain tanpa persetujuan mahasiswa. Dilarang memakai layanan
 berbayar (LLM API, OCR API, dsb.).
@@ -64,15 +64,15 @@ berbayar (LLM API, OCR API, dsb.).
 ```text
 loreal-skinmatch/
 ├─ AGENTS.md  README.md  package.json  .gitignore  .env.example
-├─ db/        schema.sql  seed.sql
+├─ db/        schema.sql
 ├─ data/      products.json  eval_profiles.json
 ├─ scripts/   init-db.mjs  eval-recommender.ts
-├─ docs/      PRD.md DESIGN.md RENCANA.md AGENT_LOG.md
-│             PENGUJIAN.md LAPORAN.md SCREENSHOT.md SLIDE.md
+├─ docs/      PRD.md DESIGN.md RENCANA.md AGENT_LOG.md PENGUJIAN.md
+│             (LAPORAN.md SCREENSHOT.md SLIDE.md menyusul Tahap 4–5)
 └─ src/
    ├─ app/          halaman (page.tsx) + route handler (api/**/route.ts)
-   ├─ components/   komponen UI kecil dan bisa dipakai ulang
-   └─ lib/          db.ts auth.ts validation.ts labels.ts recommender.ts types.ts
+   ├─ components/   Navbar, Footer, ProductCard, RatingStars, Alert, EmptyState, AdminProductForm
+   └─ lib/          api.ts auth.ts validation.ts labels.ts db.ts recommender.ts types.ts
 ```
 
 Detail tanggung jawab tiap file ada di `docs/DESIGN.md` §3.
@@ -86,7 +86,9 @@ Detail tanggung jawab tiap file ada di `docs/DESIGN.md` §3.
 - Satu-satunya tempat logika AI adalah `src/lib/recommender.ts`; API dan skrip evaluasi memanggil
   fungsi yang **sama**.
 - Teks UI, error, dan validasi: Bahasa Indonesia yang ramah dan jelas.
-- Semua query SQL memakai tag template `neon()`; **tidak boleh** menyambung string SQL.
+- Semua query SQL memakai tag template `sql\`...\`` dari `src/lib/db.ts` (postgres.js, parameterized);
+  **tidak boleh** menyambung string SQL dengan input pengguna. Pengecualian: `scripts/init-db.mjs`
+  menjalankan perintah dari file `db/schema.sql` lewat `sql.unsafe` (file lokal tetap, bukan input pengguna).
 - Semua route handler:
   1. Cek sesi/role dulu (`requireUser` / `requireAdmin`) bila perlu;
   2. Validasi body/query (return **422** dengan pesan jelas);
@@ -167,20 +169,31 @@ Dicatat setelah setiap langkah/fitur (bukan ditulis ulang di akhir).
 ## 9. Perintah Penting
 
 ```powershell
-# (Tahap 3 awal) pasang Node LTS & Git — pilih salah satu, catat hasilnya
-winget install OpenJS.NodeJS.LTS
-winget install Git.Git
-# bila winget gagal: unduh zip portable Node LTS + MinGit, ekstrak, tambahkan ke PATH sesi
+# Alat portable hasil Tahap 3 (folder sementara — bisa hilang jika %TEMP% dibersihkan):
+#   %TEMP%\opencode\tools\node\node-v26.15.1-win-x64   (node.exe, npm.cmd, npx.cmd)
+#   %TEMP%\opencode\tools\git\cmd                      (git.exe)
+#   %TEMP%\opencode\tools\pg\bin                        (initdb.exe, pg_ctl.exe, postgres.exe)
+# Contoh memakai alat portable di sesi PowerShell baru:
+$t = "$env:TEMP\opencode\tools"
+$env:Path = "$t\node\node-v26.15.1-win-x64;$t\git\cmd;$env:Path"
+
+# Menyalakan PostgreSQL lokal (PGDATA sudah di-init sebelumnya di $t\pgdata, port 55432)
+& "$t\pg\bin\pg_ctl.exe" -D "$t\pgdata" -o "-p 55432 -c listen_addresses=127.0.0.1" -l "$t\pg.log" start
+
+# Alternatif permanen (butuh internet & hak pasang): winget install OpenJS.NodeJS.LTS ; winget install Git.Git
 
 # dari folder loreal-skinmatch
 npm install
 npm run dev                 # http://localhost:3000
 npm run build               # uji build produksi
+npm run start               # jalankan hasil build (produksi lokal)
+npm run lint                # ESLint
+npm run typecheck           # tsc --noEmit
 npm run eval                # evaluasi recommender vs baseline
-node --env-file=.env.local scripts/init-db.mjs   # buat tabel + seed data dummy
+npm run db:init             # node --env-file=.env.local scripts/init-db.mjs (tabel + seed dummy)
 ```
 
-`package.json` scripts yang direncanakan: `dev`, `build`, `start`, `lint`, `eval`, `db:init`.
+`package.json` scripts: `dev`, `build`, `start`, `lint`, `typecheck`, `eval`, `db:init`.
 
 Harapan `npm run eval` (contoh bentuk output, angka belum diketahui):
 
@@ -222,11 +235,15 @@ Fallback: X dari 60 profil
 
 ---
 
-## 12. Fakta Lingkungan (saat Tahap 2)
+## 12. Fakta Lingkungan (diperbarui Tahap 3)
 
-- OS Windows, shell PowerShell; folder kerja `C:\Users\natis\OneDrive\Documents\Default Project`.
-  (Catatan: folder ini di OneDrive — `node_modules` sebaiknya tidak disinkronkan, tapi untuk
-  kesederhanaan proyek tetap di `loreal-skinmatch/`; jika `npm install` bermasalah, laporkan.)
-- **Java 17 terpasang; Node.js, npm, git, python belum terpasang.**
-- Akses internet tersedia (dipakai untuk verifikasi sumber di Tahap 1).
+- OS Windows, shell PowerShell; folder kerja `C:\Users\natis\OneDrive\Documents\Default Project`
+  (folder ini ada di OneDrive — `node_modules` ikut tersinkron; untuk kesederhanaan proyek tetap di sini).
+- **Terpasang (portable, di `%TEMP%\opencode\tools`):** Node.js v26.15.1 + npm, Git/MinGit 2.56.1,
+  PostgreSQL 18.7 (`pgdata` di `$env:TEMP\opencode\tools\pgdata`, port `55432`, user `postgres`,
+  auth `trust`, tanpa password). Java 17 juga ada. Python tidak terpasang.
+- `%TEMP%` bisa dibersihkan OS → jika alat hilang, pasang ulang (winget/zip) atau pakai Neon gratis.
+- Internet tersedia, tetapi sempat tidak stabil (gagal resolve `api.github.com`); gunakan `curl.exe`
+  dan coba ulang bila perlu.
+- **Akun Neon/GitHub/Vercel belum ada** → deploy (langkah 3.10) belum bisa dikerjakan.
 - Di folder induk ada proyek lain (NestlAc Smart Expiry) — **jangan diubah/dihapus**.

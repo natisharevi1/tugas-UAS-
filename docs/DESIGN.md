@@ -2,10 +2,10 @@
 
 | Item | Isi |
 |---|---|
-| Versi | 1.0 (Tahap 2 — Perancangan) |
+| Versi | 1.1 (Tahap 3 — Implementasi) |
 | Tanggal | 2026-12-24 |
 | Pasangan dokumen | `docs/PRD.md` |
-| Status | Rancangan. **Belum ada kode aplikasi.** |
+| Status | Diimplementasikan & diuji lokal; deploy belum dilakukan (menunggu akun). |
 
 ---
 
@@ -18,8 +18,13 @@ Satu proyek **Next.js (full-stack)**:
   mirip pola frontend/backend terpisah tetapi satu repo.)
 - **Backend**: *Route Handlers* Next.js di `src/app/api/**/route.ts`. Semua validasi, aturan role,
   dan query SQL ada di sini.
-- **Database**: PostgreSQL gratis di **Neon** (cloud), diakses lewat `@neondatabase/serverless`
-  dengan *tagged template* (otomatis parameterized → aman dari SQL injection).
+- **Database**: PostgreSQL. Driver **`postgres`** (postgres.js) dengan *tagged template*
+  `sql\`...\`` (otomatis parameterized → aman dari SQL injection). Koneksi diatur lewat
+  `DATABASE_URL` (+ `DATABASE_SSL=true` untuk cloud). Dipakai untuk PostgreSQL lokal saat
+  pengembangan dan Neon (atau Postgres cloud lain) saat deploy — kode aplikasi tidak berubah.
+  *Catatan perubahan dari rancangan awal:* rencana awal memakai `@neondatabase/serverless`;
+  diganti ke `postgres` agar satu driver bisa dipakai untuk Postgres lokal (portable, tanpa akun)
+  maupun Neon, dengan sintaks tagged template yang sama.
 - **AI**: modul fungsi murni `src/lib/recommender.ts` (cosine similarity), dipanggil API dan
   skrip evaluasi. Tidak ada API berbayar, tidak ada panggilan jaringan ke model luar.
 
@@ -29,7 +34,7 @@ flowchart TB
     P -->|"fetch JSON /api/..."| A["Route Handlers /api/*"]
     A --> AU["src/lib/auth.ts: sesi, hash, cek role"]
     A --> RE["src/lib/recommender.ts: cosine similarity"]
-    A --> DB[("Neon Postgres")]
+    A --> DB[("PostgreSQL (lokal / Neon)")]
     AU --> DB
     RE -.->|"menerima daftar produk dari API"| A
     EV["scripts/eval-recommender.ts (npm run eval)"] --> RE
@@ -43,7 +48,7 @@ sequenceDiagram
     participant U as Pengguna
     participant H as Halaman /quiz
     participant API as POST /api/assessments
-    participant DB as Neon Postgres
+    participant DB as PostgreSQL
     participant R as recommender.ts
     U->>H: Isi 7 pertanyaan, klik "Lihat rekomendasi"
     H->>API: kirim jawaban (JSON) + cookie sesi
@@ -66,17 +71,19 @@ sequenceDiagram
 | Bahasa | TypeScript | Satu bahasa untuk frontend + backend; error ketahuan lebih awal |
 | Framework | Next.js (App Router) | Satu proyek berisi halaman + API; deploy ke Vercel sangat mudah |
 | UI | Tailwind CSS | Cepat membuat tampilan rapi & responsif tanpa file CSS besar |
-| Database | Neon Postgres (free tier) | Tidak perlu instal database lokal; dipakai sama di lokal & online; SQL standar mudah dijelaskan |
-| Driver DB | `@neondatabase/serverless` | Ringan, jalan di Vercel serverless, tagged template = parameterized query |
+| Database | PostgreSQL (lokal saat dev; Neon free tier saat deploy) | SQL standar; driver yang sama untuk lokal & online; saat dev tidak perlu akun cloud |
+| Driver DB | `postgres` (postgres.js) | Tagged template = parameterized query; `prepare: false` agar kompatibel dengan connection pooler Neon; bisa untuk Postgres lokal & cloud |
 | Hash password | `bcryptjs` | Murni JavaScript (tidak perlu compiler di Windows); standar untuk hash password |
 | Sesi | `jose` (JWT HS256 di cookie HttpOnly) | Tidak perlu tabel sesi; cookie tidak bisa dibaca JavaScript di browser |
 | Validasi | fungsi manual di `src/lib/validation.ts` | Jumlah dependency minimal, aturan validasi terlihat jelas |
 | Evaluasi AI | `tsx` (devDependency) | Menjalankan skrip TypeScript `npm run eval` tanpa build |
 | Hosting | Vercel (Hobby/free) + Neon (free) | Keduanya gratis, tanpa kartu kredit saat rencana disusun; **dicek ulang saat deploy** |
 
-**Catatan lingkungan saat Tahap 2:** di komputer ini belum ada Node.js dan Git (yang ada Java 17).
-Karena itu Tahap 3 dimulai dengan memasang **Node.js LTS** dan **Git** (via `winget` atau zip portable),
-lalu `npm install`. Jika pemasangan gagal, dicatat di `AGENT_LOG.md` dan dilaporkan sebelum lanjut.
+**Catatan lingkungan saat Tahap 3:** Node.js (v26.15.1, LTS), Git (2.56.1) dipasang sebagai
+zip portable, dan PostgreSQL 18.7 portable dijalankan lokal di port `55432` (database `postgres`,
+user `postgres`, tanpa password — hanya untuk pengembangan). Semua alat portable berada di folder
+sementara `%TEMP%\opencode\tools` di komputer kampus; jika folder itu terhapus, pasang ulang atau
+pakai Neon gratis lalu isi `DATABASE_URL` di `.env.local`.
 
 ---
 
@@ -91,8 +98,7 @@ loreal-skinmatch/
 ├─ .env.example              # hanya NAMA variabel, tanpa nilai rahasia
 ├─ .env.local                # rahasia asli (TIDAK di-commit)
 ├─ db/
-│  ├─ schema.sql             # CREATE TABLE, constraint, index
-│  └─ seed.sql               # (opsional) data awal via SQL; produk dari data/products.json
+│  └─ schema.sql             # CREATE TABLE, constraint, index (DROP + CREATE ulang)
 ├─ data/
 │  ├─ products.json          # 24 produk dummy (sumber seed + evaluasi)
 │  └─ eval_profiles.json     # 60 profil uji dummy + produk relevan (ground truth dummy)
@@ -122,7 +128,7 @@ loreal-skinmatch/
 │  │         admin/dashboard/route.ts
 │  ├─ components/            # Navbar, ProductCard, RatingStars, Alert, EmptyState, dll.
 │  └─ lib/
-│     ├─ db.ts               # koneksi neon()
+│     ├─ db.ts               # koneksi postgres() (postgres.js), opsi SSL & pool
 │     ├─ auth.ts             # hashPassword, verifyPassword, buat/baca sesi, requireUser/requireAdmin
 │     ├─ validation.ts       # validasi input (quiz, produk, register, feedback)
 │     ├─ labels.ts           # peta nilai enum → label Bahasa Indonesia
@@ -450,7 +456,7 @@ cos(U, P) = ──────────────────────�
 | Aspek | Rencana |
 |---|---|
 | Data uji | `data/eval_profiles.json` — **60 profil dummy** + `relevant_product_ids`; terpisah dari akun/seed demo; tidak dipakai untuk melatih apa pun |
-| Aturan pelabelan ground truth (dummy) | Produk dianggap **relevan** untuk profil jika lolos filter wajib **dan** menargetkan ≥ 1 keluhan yang dipilih. Dibuat manual berbasis atribut produk; setiap profil dijamin punya ≥ 1 produk relevan |
+| Aturan pelabelan ground truth (dummy) | Produk dianggap **relevan** untuk profil jika lolos filter wajib **dan** menargetkan ≥ 1 keluhan yang dipilih. Label dihitung dengan aturan deterministik ini dari atribut produk dummy; setiap profil dijamin punya ≥ 2 produk relevan |
 | Metrik utama | **precision@3** = rata-rata `|top3 ∩ relevan| / 3` |
 | Metrik pendamping | **recall@3** = rata-rata `|top3 ∩ relevan| / |relevan|`; **hard-filter pass rate** (harus 100%); jumlah fallback |
 | Baseline pembanding | Filter wajib yang sama, lalu urutkan berdasarkan `popularity` menurun (bukan AI) |
@@ -485,7 +491,7 @@ cos = 7 / (2,6458 × 2,9155) = 7 / 7,714 = 0,9075 -> matchPercent = 91%
 | Ancaman | Mitigasi |
 |---|---|
 | Password bocor | Hash `bcryptjs` (10 salt rounds); tidak pernah dikirim balik API; tidak di-log |
-| SQL injection | Semua query memakai tagged template `neon()` (parameterized), tidak ada string SQL yang disambung manual |
+| SQL injection | Semua query memakai tagged template `sql\`...\`` dari postgres.js (parameterized); tidak ada string SQL yang disambung dengan input pengguna. Pengecualian: `scripts/init-db.mjs` menjalankan isi file `db/schema.sql` (file lokal tetap, bukan input pengguna) |
 | Akses tanpa hak | `requireUser()` / `requireAdmin()` di setiap route; cek kepemilikan `user_id` untuk riwayat, hasil, feedback |
 | XSS | React meng-escape teks; tidak memakai `dangerouslySetInnerHTML`; deskripsi admin ditampilkan sebagai teks |
 | CSRF | Cookie `SameSite=Lax`; mutasi memakai `fetch` JSON (tanpa form lintas situs) |
@@ -518,7 +524,7 @@ cos = 7 / (2,6458 × 2,9155) = 7 / 7,714 = 0,9075 -> matchPercent = 91%
 |---|---|---|
 | Content-based cosine di TypeScript | API LLM / computer vision | Gratis, offline, deterministik, bisa diukur; sesuai 1 hari & kemampuan penjelasan |
 | Filter wajib dulu, baru ranking | Ranking murni tanpa filter | Menjamin rekomendasi tidak melanggar budget / jenis kulit / bebas parfum |
-| Neon Postgres cloud | SQLite lokal | Sama untuk lokal & Vercel; data tidak hilang saat deploy serverless |
+| Postgres cloud (Neon) | SQLite lokal | Sama untuk lokal & Vercel; data tidak hilang saat deploy serverless; driver `postgres` tetap bisa dipakai untuk Postgres lokal saat dev |
 | Raw SQL via driver | Prisma/ORM | Lebih sedikit "keajaiban"; SQL terlihat jelas untuk dijelaskan |
 | Halaman client + API JSON | Server Components + Server Actions | Satu pola alur (browser → API → DB) yang seragam dan mudah dijelaskan |
 | bcryptjs + JWT cookie | NextAuth | Sedikit dependency, alur login terlihat seluruhnya di kode kita |
