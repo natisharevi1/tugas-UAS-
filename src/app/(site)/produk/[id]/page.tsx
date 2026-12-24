@@ -96,6 +96,7 @@ export default function ProductDetailPage() {
             {product.image_url ? (
               <Image
                 src={product.image_url}
+                unoptimized
                 alt={product.name}
                 fill
                 sizes="(max-width: 1024px) 100vw, 45vw"

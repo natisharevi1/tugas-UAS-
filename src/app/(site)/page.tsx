@@ -110,6 +110,7 @@ export default function HomePage() {
                   {featured[0]?.image_url && (
                     <Image
                       src={featured[0].image_url}
+                      unoptimized
                       alt={featured[0].name}
                       fill
                       sizes="220px"
@@ -124,6 +125,7 @@ export default function HomePage() {
                   {featured[1]?.image_url && (
                     <Image
                       src={featured[1].image_url}
+                      unoptimized
                       alt={featured[1].name}
                       fill
                       sizes="220px"

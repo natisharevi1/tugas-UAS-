@@ -246,6 +246,7 @@ export default function AdminDashboardPage() {
                     {product.image_url && (
                       <Image
                         src={product.image_url}
+                        unoptimized
                         alt=""
                         fill
                         sizes="36px"

@@ -153,6 +153,7 @@ export default function RiwayatPage() {
                             src={item.top_product_image}
                             alt=""
                             fill
+                            unoptimized
                             sizes="64px"
                             className="object-contain p-1.5"
                           />

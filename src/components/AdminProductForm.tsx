@@ -279,6 +279,7 @@ export default function AdminProductForm({
             {values.image_url ? (
               <Image
                 src={values.image_url}
+                unoptimized
                 alt="Pratinjau gambar produk"
                 fill
                 sizes="260px"

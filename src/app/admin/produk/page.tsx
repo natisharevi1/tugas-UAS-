@@ -281,6 +281,7 @@ export default function AdminProdukPage() {
                           {product.image_url ? (
                             <Image
                               src={product.image_url}
+                              unoptimized
                               alt=""
                               fill
                               sizes="40px"

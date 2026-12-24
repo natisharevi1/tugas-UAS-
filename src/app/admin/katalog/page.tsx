@@ -188,6 +188,7 @@ export default function AdminKatalogPage() {
                   {product.image_url ? (
                     <Image
                       src={product.image_url}
+                      unoptimized
                       alt={product.name}
                       fill
                       sizes="(max-width: 640px) 100vw, 33vw"
@@ -263,6 +264,7 @@ export default function AdminKatalogPage() {
                 {detail.image_url ? (
                   <Image
                     src={detail.image_url}
+                    unoptimized
                     alt={detail.name}
                     fill
                     sizes="180px"
