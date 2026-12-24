@@ -13,8 +13,10 @@
 ## 1. Ringkasan
 
 Emina × SkinMatch membantu pengguna memilih produk perawatan wajah Emina melalui kuesioner
-singkat. Pengguna menjawab 4 pertanyaan, sistem menampilkan 3 produk yang paling sesuai beserta
-persentase kecocokan dan alasan. Admin dapat mengelola katalog dan kuesioner tanpa mengubah kode.
+singkat. Pengguna menjawab **5 pertanyaan** (jenis kulit, keluhan, kebutuhan, sensitivitas, tekstur),
+sistem menampilkan 3 produk yang paling sesuai beserta persentase kecocokan dan alasan, lalu
+panduan rutinitas pagi/malam. Hasil tersimpan di riwayat dan dua hasil dapat dibandingkan. Admin
+dapat mengelola katalog, kuesioner, dan aturan prioritas produk tanpa mengubah kode.
 
 Proyek ini **prototipe akademik**, bukan toko online, bukan diagnosis medis, dan tidak terafiliasi
 dengan Emina/Paragon.
@@ -54,12 +56,12 @@ Sumber: halaman *Tentang Kami* Emina, katalog resmi Emina, dan artikel Kompas (1
 | Rekomendasi relevan | precision@3 pada 20 profil uji | ≥ 0,80 dan > baseline |
 | Tidak ada hasil kosong | hard-filter pass / fallback | 100% / 0 |
 | Konsisten | determinisme dua kali jalan | sama |
-| Mudah dikelola | admin ubah kuesioner tanpa kode | ya |
+| Mudah dikelola | admin ubah kuesioner & aturan tanpa kode | ya |
 | Responsif | overflow horizontal | tidak ada |
 | Build sehat | typecheck, lint, build | lulus |
 
 Hasil aktual: precision@3 **0.967** vs baseline **0.400**; recall@3 0.445; hard-filter 100%;
-fallback 0/20; deterministik ya; build lulus (28 route).
+fallback 0/20; deterministik ya; build lulus (**29 route**).
 
 ---
 
@@ -70,10 +72,13 @@ fallback 0/20; deterministik ya; build lulus (28 route).
 - Landing + katalog 24 produk, pencarian, filter kategori & jenis kulit.
 - Detail produk (gambar, harga, deskripsi, manfaat, jenis kulit, bahan).
 - Register, login, logout, sesi aman.
-- Kuesioner dinamis 4 langkah (pertanyaan/pilihan/urutan/bobot dari database).
-- Rekomendasi top-3 + persentase + alasan + fallback jujur.
+- Kuesioner dinamis **5 langkah** (jenis kulit, keluhan, kebutuhan, sensitivitas, tekstur;
+  pertanyaan/pilihan/urutan/bobot dari database).
+- Rekomendasi top-3 + persentase + alasan per produk + fallback jujur.
+- Panduan rutinitas pagi/malam berurutan berdasarkan kategori.
 - Riwayat dan detail hasil milik pengguna.
-- Dashboard admin, CRUD produk, unggah gambar, kelola kuesioner.
+- Perbandingan dua hasil kuesioner (tanpa klaim medis).
+- Dashboard admin, CRUD produk, unggah gambar, kelola kuesioner, **kelola aturan prioritas produk**.
 - Tampilan responsif, loading/empty/error state, notifikasi, konfirmasi hapus.
 - Evaluasi AI (`npm run eval`).
 
@@ -101,10 +106,10 @@ fallback 0/20; deterministik ya; build lulus (28 route).
 ### 6.2 To-be
 
 1. Pengguna membuka SkinMatch dan menekan “Mulai Kuesioner”.
-2. Menjawab 4 pertanyaan (jenis kulit, keluhan, kebutuhan, tekstur).
+2. Menjawab 5 pertanyaan (jenis kulit, keluhan, kebutuhan, sensitivitas, tekstur).
 3. Sistem memfilter produk yang cocok, memberi skor, dan menampilkan 3 teratas + alasan.
-4. Pengguna membuka detail produk atau menyimpan hasil di riwayat.
-5. Admin memantau statistik dan memperbarui katalog/kuesioner bila perlu.
+4. Pengguna melihat rutinitas pagi/malam, membuka detail produk, atau menyimpan hasil di riwayat.
+5. Admin memantau statistik dan memperbarui katalog/kuesioner/aturan bila perlu.
 
 ---
 
@@ -113,8 +118,8 @@ fallback 0/20; deterministik ya; build lulus (28 route).
 | Peran | Hak |
 |---|---|
 | Tamu | Katalog, detail, cari/filter, daftar, login |
-| Pengguna | + kuesioner, hasil, riwayat miliknya |
-| Admin | + dashboard, CRUD produk, kelola kuesioner, unggah gambar |
+| Pengguna | + kuesioner, hasil, rutinitas, riwayat & perbandingan miliknya |
+| Admin | + dashboard, CRUD produk, kelola kuesioner, kelola aturan prioritas, unggah gambar |
 
 Pembatasan dilakukan di server (401/403), bukan hanya di UI.
 
@@ -126,13 +131,16 @@ Pembatasan dilakukan di server (401/403), bukan hanya di UI.
 |---|---|---|
 | US-01 | Sebagai tamu, saya ingin melihat katalog agar tahu produk yang tersedia | 24 kartu tampil; pencarian & filter bekerja; gambar termuat |
 | US-02 | Sebagai tamu, saya ingin melihat detail produk | Harga, deskripsi, manfaat, jenis kulit, bahan tampil |
-| US-03 | Sebagai pengguna, saya ingin mengisi kuesioner agar mendapat rekomendasi | 4 langkah; validasi; hasil 3 produk + alasan; tersimpan |
-| US-04 | Sebagai pengguna, saya ingin melihat riwayat | Daftar milik sendiri, terbaru di atas, bisa dibuka |
+| US-03 | Sebagai pengguna, saya ingin mengisi kuesioner agar mendapat rekomendasi | 5 langkah; validasi; hasil 3 produk + alasan; tersimpan |
+| US-04 | Sebagai pengguna, saya ingin melihat riwayat | Daftar milik sendiri, terbaru di atas, bisa dibuka; empty state jelas |
 | US-05 | Sebagai pengguna, saya ingin akun aman | Password hash; cookie HttpOnly; logout menghapus sesi |
 | US-06 | Sebagai admin, saya ingin mengelola produk | Tambah/ubah/hapus; validasi 422; konfirmasi hapus |
 | US-07 | Sebagai admin, saya ingin mengelola kuesioner | CRUD pertanyaan/pilihan, urutan, dimensi, bobot |
 | US-08 | Sebagai admin, saya ingin melihat ringkasan | Statistik dari database, grafik 7 hari, top produk |
 | US-09 | Sebagai pengguna, saya ingin tampilan nyaman di ponsel | Tidak ada overflow; grid menyesuaikan |
+| US-10 | Sebagai pengguna, saya ingin tahu urutan pemakaian | Rutinitas pagi/malam berurutan, hanya produk katalog |
+| US-11 | Sebagai pengguna, saya ingin membandingkan dua hasil | Pilih dua riwayat; tampil berdampingan; tanpa klaim medis |
+| US-12 | Sebagai admin, saya ingin memprioritaskan produk | CRUD aturan + pilih produk; bonus tidak melewati filter kulit |
 
 ---
 
@@ -154,6 +162,9 @@ Pembatasan dilakukan di server (401/403), bukan hanya di UI.
 | F-12 | CRUD pertanyaan + opsi + urutan + bobot |
 | F-13 | Dashboard statistik dari database |
 | F-14 | Evaluasi offline precision/recall vs baseline |
+| F-15 | Panduan rutinitas pagi/malam dari produk di database |
+| F-16 | Perbandingan dua hasil milik pengguna |
+| F-17 | CRUD aturan prioritas produk + pemilihan produk terkait |
 
 ---
 
@@ -177,14 +188,19 @@ Pembatasan dilakukan di server (401/403), bukan hanya di UI.
 
 1. Produk nonaktif tidak tampil di katalog dan tidak dipakai rekomendasi.
 2. Filter wajib = jenis kulit; bila kosong, sistem memakai semua produk aktif (fallback).
-3. Skor memakai bobot dari pertanyaan: jenis kulit 2, keluhan 3, kebutuhan 3, tekstur 1.
+3. Skor memakai bobot dari pertanyaan: jenis kulit 2, keluhan 3, kebutuhan 3, sensitivitas 2,
+   tekstur 1.
 4. Maksimal 3 keluhan dihitung; keluhan “none” tidak menambah skor.
-5. Urutan akhir: skor → popularitas → id (deterministik).
-6. Persentase = skor / skor maksimum profil; fallback popularitas tanpa persentase.
-7. Satu pengguna hanya bisa melihat assessment miliknya; admin tidak bisa mengubahnya.
-8. Pertanyaan yang dinonaktifkan tidak muncul di kuesioner dan tidak dipakai evaluasi.
-9. Nilai opsi harus termasuk nilai sah dimensi; server menolak nilai lain (422).
-10. Hapus produk yang dipakai riwayat ditolak (relasi `RESTRICT`).
+5. Bonus aturan admin ditambahkan setelah skor dasar; aturan tidak bisa melewati filter jenis kulit
+   dan total bonus per produk dibatasi 6.
+6. Urutan akhir: skor → popularitas → id (deterministik).
+7. Persentase = skor / skor maksimum profil; fallback popularitas tanpa persentase.
+8. Satu pengguna hanya bisa melihat assessment miliknya; admin tidak bisa mengubahnya.
+9. Pertanyaan yang dinonaktifkan tidak muncul di kuesioner dan tidak dipakai evaluasi.
+10. Nilai opsi harus termasuk nilai sah dimensi; server menolak nilai lain (422).
+11. Hapus produk yang dipakai riwayat ditolak (relasi `RESTRICT`).
+12. Rutinitas hanya memakai produk aktif; kategori yang tidak ada di database dilewati.
+13. Perbandingan tidak boleh menyimpulkan kulit membaik atau memburuk.
 
 ---
 
@@ -200,6 +216,7 @@ Pembatasan dilakukan di server (401/403), bukan hanya di UI.
 
 Katalog saat ini: 24 produk (pembersih, micellar water, pelembap, tabir surya). Kategori toner,
 serum, dan masker belum ditambahkan karena data resmi yang terverifikasi belum lengkap.
+Aturan prioritas bawaan: 4 aturan (jerawat, kulit berminyak, sensitif bebas parfum, tekstur gel).
 
 ---
 
@@ -221,6 +238,7 @@ serum, dan masker belum ditambahkan karena data resmi yang terverifikasi belum l
 - [x] Semua halaman dan API berjalan lokal.
 - [x] Kuesioner & rekomendasi tersimpan di database.
 - [x] Admin dapat mengelola produk dan kuesioner.
+- [x] Panduan rutinitas, riwayat detail, perbandingan, dan aturan admin berjalan.
 - [x] Evaluasi AI terdokumentasi dengan angka nyata.
 - [x] Dokumentasi pengujian, laporan, slide, dan screenshot diperbarui.
 - [ ] Deploy online (menunggu akun Neon/GitHub/Vercel).

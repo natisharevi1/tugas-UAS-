@@ -23,20 +23,20 @@ Angka yang dipakai adalah hasil nyata `npm run eval` pada katalog 24 produk.
 
 ### Slide 3 — Solusi
 
-- 4 pertanyaan singkat → 3 produk + **persentase kecocokan** + **alasan**.
+- 5 pertanyaan singkat → 3 produk + **persentase kecocokan** + **alasan**.
 - Tanpa foto, tanpa checkout, tanpa klaim medis.
-- Hasil bisa disimpan dan dibuka lagi di riwayat.
-- Admin dapat mengubah pertanyaan dan bobot tanpa mengubah kode.
+- Hasil dilengkapi **rutinitas pagi/malam**, bisa disimpan di riwayat, dan dua hasil bisa dibandingkan.
+- Admin dapat mengubah pertanyaan, bobot, dan **aturan prioritas produk** tanpa mengubah kode.
 
 ### Slide 4 — Pengguna & Alur
 
 | Peran | Aktivitas |
 |---|---|
 | Tamu | Lihat katalog, cari/filter, baca detail |
-| Pengguna | Isi kuesioner, lihat hasil, buka riwayat |
-| Admin | Kelola produk & kuesioner, lihat dashboard |
+| Pengguna | Isi kuesioner, lihat hasil + rutinitas, buka riwayat, bandingkan hasil |
+| Admin | Kelola produk, kuesioner & aturan, lihat dashboard |
 
-Alur: Katalog → Kuesioner → Hasil → Detail produk / Riwayat.
+Alur: Katalog → Kuesioner → Hasil + Rutinitas → Detail produk / Riwayat → Perbandingan.
 
 ### Slide 5 — Arsitektur
 
@@ -48,10 +48,12 @@ Alur: Katalog → Kuesioner → Hasil → Detail produk / Riwayat.
 ### Slide 6 — Cara Kerja AI
 
 1. **Filter wajib:** produk aktif + cocok jenis kulit.
-2. **Skor:** jenis kulit 2, keluhan 3 (maks. 3), kebutuhan 3, tekstur 1, bonus bebas parfum 0,5.
-3. **Normalisasi:** skor ÷ skor maksimum profil → persentase.
-4. **Urutan:** skor → popularitas → id (deterministik).
-5. **Alasan:** kalimat dari atribut yang benar-benar cocok.
+2. **Skor:** jenis kulit 2, keluhan 3 (maks. 3), kebutuhan 3, sensitivitas tinggi 2 (bebas parfum),
+   tekstur 1.
+3. **Bonus aturan admin:** 0–5 per aturan, total maks. 6; tidak bisa melewati filter jenis kulit.
+4. **Normalisasi:** skor ÷ skor maksimum profil → persentase.
+5. **Urutan:** skor → popularitas → id (deterministik).
+6. **Alasan:** kalimat dari atribut yang benar-benar cocok.
 
 ### Slide 7 — Transparansi & Mode Hasil
 
@@ -65,10 +67,10 @@ Alur: Katalog → Kuesioner → Hasil → Detail produk / Riwayat.
 Sisipkan tangkapan layar atau demo langsung:
 1. Katalog & filter.
 2. Detail produk.
-3. Kuesioner 4 langkah.
-4. Hasil + alasan.
-5. Riwayat.
-6. Dashboard admin.
+3. Kuesioner 5 langkah (termasuk sensitivitas).
+4. Hasil + alasan + rutinitas pagi/malam.
+5. Riwayat + perbandingan dua hasil.
+6. Dashboard admin + halaman Aturan Rekomendasi.
 
 ### Slide 9 — Evaluasi AI
 
@@ -88,7 +90,7 @@ Sisipkan tangkapan layar atau demo langsung:
 
 - Password bcrypt (10 rounds); hash tidak pernah dikirim ke browser.
 - Cookie `sm_session`: HttpOnly, SameSite=Lax, 7 hari.
-- Otorisasi server: 401 (belum login), 403 (bukan admin/pemilik).
+- Otorisasi server: 401 (belum login), 403 (bukan admin/pemilik), termasuk endpoint aturan.
 - Validasi 422 dengan pesan jelas; query parameterized.
 - Upload dibatasi PNG/JPG/WEBP maks. 2 MB.
 - Build, lint, typecheck lulus; tidak ada overflow horizontal.
@@ -120,10 +122,10 @@ Sisipkan tangkapan layar atau demo langsung:
 | 0:00–0:40 | Buka `/` | “Ini katalog 24 produk Emina dengan pencarian dan filter.” |
 | 0:40–1:20 | Filter “Tabir surya”, buka satu produk | “Detail menampilkan harga, manfaat, jenis kulit, dan bahan.” |
 | 1:20–2:00 | Login `user@skinmatch.demo` | “Akun demo pengguna; sesi aman di cookie HttpOnly.” |
-| 2:00–4:00 | Isi kuesioner 4 langkah | “Pertanyaan dan bobot dibaca dari database, bisa diubah admin.” |
-| 4:00–5:00 | Halaman hasil | “Tiga produk, persentase, dan alasan yang bisa diperiksa.” |
-| 5:00–5:40 | Buka riwayat & detail hasil | “Hasil tersimpan per pengguna dan bisa dibuka lagi.” |
-| 5:40–6:40 | Login admin, buka dashboard & kelola kuesioner | “Statistik dari database; pertanyaan/opsi/bobot bisa diubah tanpa kode.” |
+| 2:00–4:00 | Isi kuesioner 5 langkah | “Pertanyaan, bobot, dan aturan dibaca dari database; bisa diubah admin.” |
+| 4:00–5:00 | Halaman hasil | “Tiga produk, persentase, alasan, dan rutinitas pagi/malam yang bisa diperiksa.” |
+| 5:00–5:40 | Riwayat & bandingkan dua hasil | “Hasil tersimpan per pengguna; perbandingan tanpa klaim medis.” |
+| 5:40–6:40 | Login admin, dashboard, kuesioner & aturan | “Statistik dari database; pertanyaan, bobot, dan prioritas produk bisa diubah tanpa kode.” |
 | 6:40–7:00 | Tutup | “Evaluasi precision@3 0.967 vs baseline 0.400.” |
 
 **Cadangan bila jaringan/laptop bermasalah:** gunakan tangkapan layar di `docs/screenshots/`.
@@ -144,8 +146,8 @@ Sisipkan tangkapan layar atau demo langsung:
 5. **Apakah hasilnya acak?**
    Tidak. Tidak ada `Math.random()`; input sama menghasilkan output sama.
 6. **Bagaimana bobot ditentukan?**
-   Bobot awal ditetapkan sebelum evaluasi (jenis kulit 2, keluhan 3, kebutuhan 3, tekstur 1) dan
-   dapat diubah admin.
+   Bobot awal ditetapkan sebelum evaluasi (jenis kulit 2, keluhan 3, kebutuhan 3, sensitivitas 2,
+   tekstur 1) dan dapat diubah admin.
 7. **Apa arti persentase kecocokan?**
    Skor mentah dibagi skor maksimum profil, bukan probabilitas.
 8. **Kenapa recall lebih rendah dari precision?**
@@ -159,7 +161,8 @@ Sisipkan tangkapan layar atau demo langsung:
 12. **Bagaimana mencegah pengguna melihat riwayat orang lain?**
     API memeriksa kepemilikan assessment dan mengembalikan 403/404.
 13. **Apakah admin bisa mengubah hasil pengguna?**
-    Tidak. Admin hanya mengelola katalog dan kuesioner.
+    Tidak. Admin hanya mengelola katalog, kuesioner, dan aturan prioritas. Aturan hanya menambah
+    bonus skor dan tidak bisa melewati filter jenis kulit.
 14. **Apa yang terjadi jika produk dihapus?**
     Produk yang dipakai riwayat ditolak karena relasi `RESTRICT`; admin dapat menonaktifkannya.
 15. **Bagaimana gambar produk disimpan?**
@@ -173,7 +176,8 @@ Sisipkan tangkapan layar atau demo langsung:
 19. **Bagaimana rencana deploy?**
     Neon (database) + Vercel (hosting); upload lokal diganti URL gambar.
 20. **Apa pengembangan berikutnya?**
-    Lengkapi kategori produk, tambah dimensi (budget/sensitivitas), dan uji pengguna.
+    Lengkapi kategori produk, uji pengguna nyata, dan deploy Neon + Vercel. Aturan admin dan
+    dimensi sensitivitas sudah tersedia.
 
 ---
 

@@ -1,9 +1,10 @@
 # Emina × SkinMatch — Katalog & Rekomendasi Skincare
 
 Aplikasi web **prototipe akademik** untuk UAS mata kuliah *AI dalam Bisnis* (Opsi A).
-Pengguna mengisi kuesioner kulit 4 langkah, lalu sistem merekomendasikan **3 produk Emina**
-berdasarkan jenis kulit, keluhan, kebutuhan, dan preferensi tekstur. Admin mengelola katalog
-produk dan pertanyaan kuesioner (termasuk bobot dan urutan) tanpa mengubah kode.
+Pengguna mengisi kuesioner kulit 5 langkah, lalu sistem merekomendasikan **3 produk Emina**
+berdasarkan jenis kulit, keluhan, kebutuhan, sensitivitas, dan preferensi tekstur. Setiap produk
+dilengkapi alasan sederhana, panduan rutinitas pagi/malam, riwayat, dan perbandingan hasil. Admin
+mengelola katalog, pertanyaan kuesioner, dan aturan prioritas produk tanpa mengubah kode.
 
 > **Catatan penting:** ini proyek akademik, **bukan diagnosis medis**, dan **tidak terafiliasi**
 > dengan Emina. Foto produk memakai packshot resmi dari situs Emina hanya sebagai materi
@@ -16,20 +17,22 @@ produk dan pertanyaan kuesioner (termasuk bobot dan urutan) tanpa mengubah kode.
 | Peran | Fitur |
 |---|---|
 | Pengunjung | Katalog 24 produk Emina, pencarian, filter kategori & jenis kulit, halaman detail produk (deskripsi, manfaat, jenis kulit, bahan), daftar & masuk akun |
-| Pengguna | Kuesioner 4 langkah dengan progress bar & validasi, hasil 3 rekomendasi + persentase kecocokan + alasan, riwayat hasil (terbaru di atas), halaman detail hasil, ulangi kuesioner, disclaimer |
-| Admin | Dashboard (total produk/pengguna/kuesioner/rekomendasi, grafik aktivitas 7 hari, produk sering direkomendasikan, aktivitas terbaru), katalog, kelola produk (tambah/ubah/hapus/cari/filter/unggah gambar), kelola kuesioner (tambah/ubah/hapus/urutkan pertanyaan & pilihan, atur bobot) |
+| Pengguna | Kuesioner 5 langkah (termasuk sensitivitas) dengan progress bar & validasi, hasil 3 rekomendasi + persentase kecocokan + alasan, kartu produk berisi manfaat & jenis kulit yang sesuai, panduan rutinitas pagi/malam, riwayat hasil (terbaru di atas) dengan detail profil, perbandingan dua hasil, ulangi kuesioner, disclaimer |
+| Admin | Dashboard (total produk/pengguna/kuesioner/rekomendasi, grafik aktivitas 7 hari, produk sering direkomendasikan, aktivitas terbaru), katalog, kelola produk (tambah/ubah/hapus/cari/filter/unggah gambar), kelola kuesioner (tambah/ubah/hapus/urutkan pertanyaan & pilihan, atur bobot), kelola aturan prioritas produk (tambah/ubah/hapus, pilih produk terkait) |
 | Umum | Sesi login aman (cookie HttpOnly), validasi input di server, pengecekan kepemilikan data, tampilan responsif, loading/empty/error state, notifikasi sukses, konfirmasi hapus |
 
 ### Cara AI bekerja (ringkas)
 
 1. **Filter wajib**: hanya produk aktif yang cocok dengan jenis kulit pengguna.
 2. **Skor aturan** dari atribut nyata produk: jenis kulit (bobot 2), setiap keluhan yang cocok
-   (bobot 3, maksimal 3 keluhan), kebutuhan skincare (bobot 3), tekstur (bobot 1), plus bonus
-   0,5 untuk produk bebas parfum bila kulit sensitif.
-3. Skor dinormalisasi terhadap skor maksimum profil → **persentase kecocokan**.
-4. Ambil 3 teratas; seri dipecah dengan popularitas lalu id (deterministik, tanpa `Math.random`).
-5. Bila semua skor 0 → mode `popular_fallback`; bila katalog kosong → mode `no_candidate`.
-6. Semua logika ada di `src/lib/recommender.ts`; API dan skrip evaluasi memanggil fungsi yang sama.
+   (bobot 3, maksimal 3 keluhan), kebutuhan skincare (bobot 3), sensitivitas tinggi (bobot 2 untuk
+   produk bebas parfum), dan tekstur (bobot 1).
+3. **Bonus aturan admin** ditambahkan bila jawaban pengguna memenuhi aturan (mis. jerawat atau
+   kulit berminyak). Bonus tidak bisa melewati filter jenis kulit dan totalnya dibatasi 6 poin.
+4. Skor dinormalisasi terhadap skor maksimum profil → **persentase kecocokan**.
+5. Ambil 3 teratas; seri dipecah dengan popularitas lalu id (deterministik, tanpa `Math.random`).
+6. Bila semua skor 0 → mode `popular_fallback`; bila katalog kosong → mode `no_candidate`.
+7. Semua logika ada di `src/lib/recommender.ts`; API dan skrip evaluasi memanggil fungsi yang sama.
 
 ---
 
@@ -46,18 +49,20 @@ Struktur folder:
 
 ```text
 loreal-skinmatch/                 # nama folder lama, isi sudah Emina × SkinMatch
-├─ db/schema.sql                  # users, products, quiz_questions, assessments, recommendations, feedback
+├─ db/schema.sql                  # users, products, quiz_questions, assessments, recommendations, feedback, recommendation_rules, recommendation_rule_products
 ├─ data/products.json             # 24 produk Emina
-├─ data/quiz-questions.json       # 4 pertanyaan kuesioner bawaan
+├─ data/quiz-questions.json       # 5 pertanyaan kuesioner bawaan
+├─ data/recommendation-rules.json # 4 aturan prioritas bawaan
 ├─ data/eval_profiles.json        # 60 profil lama (tidak dipakai skrip evaluasi saat ini)
 ├─ public/products/               # packshot produk
 ├─ scripts/init-db.mjs            # buat ulang tabel + seed
+├─ scripts/migrate-features.mjs   # migrasi aman untuk fitur baru (tanpa hapus data)
 ├─ scripts/eval-recommender.ts    # evaluasi rule-based vs baseline popularitas
 ├─ src/app/(site)/                # halaman pengguna: katalog, produk/[id], kuesioner, hasil/[id], riwayat, login, register
-├─ src/app/admin/                 # dashboard, katalog, produk, kuesioner
+├─ src/app/admin/                 # dashboard, katalog, produk, kuesioner, aturan
 ├─ src/app/api/                   # route handler JSON
-├─ src/components/                # Navbar, Footer, ProductCard, Alert, EmptyState, AdminProductForm
-└─ src/lib/                       # recommender.ts, quiz-config.ts, db.ts, auth.ts, validation.ts, labels.ts, types.ts
+├─ src/components/                # Navbar, Footer, ProductCard, RecommendationCard, RoutineGuide, ComparePanel, RuleProductPicker, dll.
+└─ src/lib/                       # recommender.ts, rules.ts, routine.ts, quiz-config.ts, db.ts, auth.ts, validation.ts, labels.ts, types.ts
 ```
 
 ---
@@ -86,8 +91,14 @@ COOKIE_SECURE=false
 
 ```powershell
 npm install
-npm run db:init        # PERINGATAN: menghapus & membuat ulang tabel, seed 24 produk + 2 akun demo
+npm run db:init        # PERINGATAN: menghapus & membuat ulang tabel, seed 24 produk, 5 pertanyaan, 4 aturan, 2 akun demo
 npm run dev            # http://localhost:3000
+```
+
+Untuk database yang **sudah berisi data**, jangan jalankan `db:init`. Gunakan migrasi aman:
+
+```powershell
+npm run db:migrate     # tambah tabel/kolom fitur baru tanpa menghapus data
 ```
 
 Perintah lain:
@@ -116,14 +127,15 @@ npm run db:products    # sinkronkan katalog dari data/products.json tanpa mengha
 |---|---|
 | `/` | Katalog + hero, pencarian, filter kategori & jenis kulit |
 | `/produk/[id]` | Detail produk |
-| `/kuesioner` | Kuesioner 4 langkah |
-| `/hasil/[id]` | Hasil rekomendasi (hanya pemilik atau admin) |
-| `/riwayat` | Riwayat kuesioner pengguna |
+| `/kuesioner` | Kuesioner 5 langkah |
+| `/hasil/[id]` | Hasil rekomendasi + panduan rutinitas (hanya pemilik atau admin) |
+| `/riwayat` | Riwayat kuesioner pengguna + panel perbandingan dua hasil |
 | `/login`, `/register` | Autentikasi |
 | `/admin` | Dashboard admin |
 | `/admin/katalog` | Katalog (tampilan baca) |
 | `/admin/produk` | Kelola produk |
-| `/admin/kuesioner` | Kelola pertanyaan & aturan |
+| `/admin/kuesioner` | Kelola pertanyaan kuesioner |
+| `/admin/aturan` | Kelola aturan prioritas produk |
 
 `/quiz` dan `/produk` dipertahankan sebagai redirect agar tautan lama tetap jalan.
 
@@ -131,12 +143,13 @@ npm run db:products    # sinkronkan katalog dari data/products.json tanpa mengha
 
 ## Hasil Evaluasi
 
-`npm run eval` — 20 kombinasi profil dummy (17 dinilai), ground truth dummy:
+`npm run eval` — 20 kombinasi profil dummy (20 dinilai), ground truth dummy:
 
 ```text
-Model (rule-based)  precision@3 = 0.922  recall@3 = 0.680  hard-filter pass = 100.0%
-Baseline (populer)  precision@3 = 0.490  recall@3 = 0.369
-Fallback popular_fallback: 0 dari 17 profil
+Model (rule-based)  precision@3 = 0.967  recall@3 = 0.445  hard-filter pass = 100.0%
+Baseline (populer)  precision@3 = 0.400  recall@3 = 0.174
+Fallback popular_fallback: 0 dari 20 profil
+Jumlah aturan bonus: 4 (dari data/recommendation-rules.json)
 ```
 
 Angka berasal dari output nyata `npm run eval`; rincian ada di `docs/PENGUJIAN.md`.

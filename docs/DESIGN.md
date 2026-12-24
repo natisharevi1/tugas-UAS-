@@ -46,7 +46,7 @@ sequenceDiagram
     participant API as POST /api/assessments
     participant DB as PostgreSQL
     participant R as recommender.ts
-    U->>H: Isi 4 pertanyaan, klik "Lihat rekomendasi"
+    U->>H: Isi 5 pertanyaan, klik "Lihat rekomendasi"
     H->>API: kirim jawaban (JSON) + cookie sesi
     API->>API: cek sesi (401) & validasi jawaban (422)
     API->>DB: INSERT assessments
@@ -95,12 +95,14 @@ loreal-skinmatch/                 # nama folder lama, isi sudah Emina × SkinMat
 │  └─ schema.sql                # CREATE TABLE, constraint, index (DROP + CREATE ulang)
 ├─ data/
 │  ├─ products.json             # 24 produk Emina + atribut katalog
-│  ├─ quiz-questions.json       # 4 pertanyaan kuesioner bawaan
+│  ├─ quiz-questions.json       # 5 pertanyaan kuesioner bawaan
+│  ├─ recommendation-rules.json # 4 aturan prioritas bawaan
 │  └─ eval_profiles.json        # profil uji lama (tidak dipakai skrip evaluasi saat ini)
 ├─ public/
 │  └─ products/                 # packshot resmi Emina
 ├─ scripts/
 │  ├─ init-db.mjs               # buat tabel + seed (destruktif)
+│  ├─ migrate-features.mjs      # migrasi aman untuk fitur baru
 │  ├─ sync-products.mjs         # upsert produk tanpa menghapus data lain
 │  └─ eval-recommender.ts       # precision@3, recall@3, baseline
 ├─ docs/
@@ -124,10 +126,13 @@ loreal-skinmatch/                 # nama folder lama, isi sudah Emina × SkinMat
    │  │  ├─ page.tsx                 # dashboard
    │  │  ├─ katalog/page.tsx
    │  │  ├─ produk/page.tsx
-   │  │  └─ kuesioner/page.tsx
+   │  │  ├─ kuesioner/page.tsx
+   │  │  └─ aturan/page.tsx          # aturan prioritas produk
    │  └─ api/                        # route handler JSON
-   ├─ components/                    # Navbar, Footer, ProductCard, Alert, EmptyState, AdminProductForm
-   └─ lib/                           # api, auth, db, labels, quiz-config, recommender, types, useQuizQuestions, validation
+   ├─ components/                    # Navbar, Footer, ProductCard, RecommendationCard,
+   │                                 # RoutineGuide, ComparePanel, RuleProductPicker, Alert, EmptyState
+   └─ lib/                           # api, auth, db, labels, quiz-config, recommender,
+                                     # rules, routine, types, useQuizQuestions, validation
 ```
 
 ---
@@ -142,6 +147,8 @@ erDiagram
     assessments ||--o{ feedback : "dinilai"
     products ||--o{ recommendations : "direkomendasikan"
     products ||--o{ feedback : "dinilai"
+    recommendation_rules ||--o{ recommendation_rule_products : "memilih"
+    products ||--o{ recommendation_rule_products : "dipakai"
 
     users {
         int id PK
@@ -186,6 +193,7 @@ erDiagram
         int id PK
         int user_id FK
         jsonb answers
+        text sensitivity
         text result_mode
         timestamptz created_at
     }
@@ -204,6 +212,19 @@ erDiagram
         int product_id FK
         int rating
     }
+    recommendation_rules {
+        int id PK
+        text name
+        text dimension
+        text value
+        numeric bonus
+        text reason
+        bool is_active
+    }
+    recommendation_rule_products {
+        int rule_id FK
+        int product_id FK
+    }
 ```
 
 ### 4.1 Enum & Aturan
@@ -213,13 +234,15 @@ erDiagram
 | `products.category` | `cleanser`, `toner`, `serum`, `moisturizer`, `sunscreen`, `treatment` |
 | `products.texture` | `light`, `gel`, `cream`, `rich` |
 | `quiz_questions.type` | `single`, `multi` |
-| `quiz_questions.dimension` | `skin_type`, `concern`, `need`, `texture`, `info` |
+| `quiz_questions.dimension` | `skin_type`, `concern`, `need`, `sensitivity`, `texture`, `info` |
 | `assessments.result_mode` | `rule_match`, `cosine` (warisan), `popular_fallback`, `no_candidate` |
 | `users.role` | `user`, `admin` |
 
 Aturan tambahan:
 
 - `recommendations` unik per `(assessment_id, product_id)` dan `(assessment_id, rank)`.
+- `recommendation_rules.bonus` dibatasi 0–5; total bonus per produk saat rekomendasi dibatasi 6.
+- `recommendation_rule_products` memakai `ON DELETE CASCADE` untuk aturan maupun produk.
 - `feedback` dipertahankan di skema, tetapi **tidak dipakai** di UI/API versi ini.
 - `quiz_questions.options` berisi array `{ value, label, hint? }`; nilai harus termasuk nilai sah
   dimensi (divalidasi di server).
@@ -242,13 +265,15 @@ Semua respons sukses berupa JSON data; kegagalan `{ "error": "..." }`.
 | `GET /api/auth/me` | Publik | Profil sesi saat ini atau 401 |
 | `POST /api/assessments` | Pengguna | Simpan jawaban + hitung 3 rekomendasi |
 | `GET /api/assessments` | Pengguna | Riwayat milik sendiri |
-| `GET /api/assessments/[id]` | Pemilik | Detail hasil + rekomendasi |
+| `GET /api/assessments/[id]` | Pemilik | Detail hasil + rekomendasi + rutinitas pagi/malam |
 | `GET/POST /api/admin/products` | Admin | Daftar semua produk / tambah produk |
 | `PATCH/DELETE /api/admin/products/[id]` | Admin | Ubah / hapus produk |
 | `GET /api/admin/quiz-questions` | Admin | Semua pertanyaan |
 | `POST /api/admin/quiz-questions` | Admin | Tambah pertanyaan |
 | `PUT /api/admin/quiz-questions` | Admin | Ubah urutan pertanyaan |
 | `PATCH/DELETE /api/admin/quiz-questions/[key]` | Admin | Ubah / hapus pertanyaan |
+| `GET/POST /api/admin/rules` | Admin | Daftar / tambah aturan prioritas |
+| `PATCH/DELETE /api/admin/rules/[id]` | Admin | Ubah / hapus aturan prioritas |
 | `POST /api/admin/upload` | Admin | Unggah gambar (PNG/JPG/WEBP, maks. 2 MB) |
 | `GET /api/admin/dashboard` | Admin | Statistik, aktivitas 7 hari, top produk |
 | `GET /api/uploads/[file]` | Publik | Menyajikan file unggahan |
@@ -266,14 +291,15 @@ Kode status: **200** sukses, **201** dibuat, **401** belum login, **403** bukan 
 |---|---|
 | `/` | Hero “Kenali kulitmu. Temukan skincare-mu.”, 24 kartu produk, pencarian, filter kategori & jenis kulit |
 | `/produk/[id]` | Gambar besar, harga, deskripsi, manfaat, jenis kulit, bahan, tombol kembali |
-| `/kuesioner` | Progress bar, satu pertanyaan per langkah, pilihan dengan hint, validasi |
-| `/hasil/[id]` | Ringkasan jawaban, 3 kartu rekomendasi + persentase + alasan, disclaimer |
-| `/riwayat` | Daftar hasil terbaru di atas, jumlah produk, tautan detail |
+| `/kuesioner` | Progress bar, 5 pertanyaan (termasuk sensitivitas), satu pertanyaan per langkah, pilihan dengan hint, validasi |
+| `/hasil/[id]` | Ringkasan jawaban, 3 kartu rekomendasi + persentase + alasan, panduan rutinitas pagi/malam, disclaimer |
+| `/riwayat` | Daftar hasil terbaru di atas (tanggal, profil, jumlah produk), empty state, panel perbandingan dua hasil |
 | `/login`, `/register` | Layout split-screen: panel cerita brand + formulir |
 | `/admin` | 4 kartu statistik, grafik aktivitas 7 hari, top 5 produk, aktivitas terbaru |
 | `/admin/katalog` | Katalog versi admin + ringkasan status |
 | `/admin/produk` | Tabel produk, pencarian/filter, tambah/ubah/hapus |
 | `/admin/kuesioner` | Tabel pertanyaan, editor pilihan, urutan, dimensi & bobot |
+| `/admin/aturan` | Aturan prioritas produk: daftar kartu, form tambah/ubah, pemilih produk, hapus |
 
 ### 6.2 Bahasa visual (Emina)
 
@@ -316,6 +342,7 @@ di database.
 | Jenis kulit | `normal`, `dry`, `oily`, `combination`, `sensitive` |
 | Keluhan | `acne`, `dullness`, `dryness`, `oiliness`, `aging`, `dark_spots`, `redness`, `pores` |
 | Kebutuhan | `moisturizing`, `brightening`, `oil_control`, `acne_care`, `soothing`, `protection` |
+| Sensitivitas | `low`, `medium`, `high` |
 | Tekstur | `light`, `gel`, `cream`, `rich`, `any` |
 
 Label Bahasa Indonesia ada di `src/lib/labels.ts`.
@@ -330,15 +357,18 @@ Label Bahasa Indonesia ada di `src/lib/labels.ts`.
    skor = 2·[jenis kulit cocok]
         + 3·Σ[keluhan cocok]        (maks. 3 keluhan)
         + 3·[kebutuhan cocok]
+        + 2·[sensitivitas tinggi dan bebas parfum]
         + 1·[tekstur cocok]
-        + 0,5·[sensitif tinggi dan bebas parfum]
+        + bonus aturan admin        (0–5 per aturan, total maks. 6)
    ```
 
-   Bobot diambil dari `quiz_questions.weight` per dimensi (dapat diubah admin).
+   Bobot diambil dari `quiz_questions.weight` per dimensi (dapat diubah admin). Bonus aturan hanya
+   menambah skor produk yang **sudah lolos filter jenis kulit**; maksimal 2 alasan dari aturan per
+   produk.
 3. **Normalisasi** — `skor / skor_maksimum_profil`, dibatasi 0–1, lalu dibulatkan menjadi persentase.
 4. **Urutan** — skor turun, lalu popularitas turun, lalu id naik.
-5. **Alasan** — kalimat dari atribut yang cocok (maks. 4): jenis kulit, keluhan, kebutuhan, tekstur,
-   bebas parfum.
+5. **Alasan** — kalimat dari atribut yang cocok (jenis kulit, keluhan, kebutuhan, sensitivitas,
+   tekstur, aturan admin).
 6. **Fallback** — semua skor 0 → `popular_fallback` (urut popularitas, tanpa persentase); tidak ada
    produk aktif → `no_candidate`.
 
@@ -356,14 +386,16 @@ Label Bahasa Indonesia ada di `src/lib/labels.ts`.
 (produk yang cocok jenis kulit **dan** kebutuhan), lalu membandingkan model dengan baseline
 popularitas memakai filter wajib yang sama.
 
-Hasil (24 produk): **precision@3 0.967**, **recall@3 0.445**, baseline **0.400 / 0.174**,
-hard-filter pass **100%**, fallback **0/20**, deterministik **YA**. Detail di `docs/PENGUJIAN.md`.
+Hasil (24 produk, 4 aturan bonus): **precision@3 0.967**, **recall@3 0.445**, baseline
+**0.400 / 0.174**, hard-filter pass **100%**, fallback **0/20**, deterministik **YA**. Detail di
+`docs/PENGUJIAN.md`.
 
 ### 8.6 Contoh perhitungan (ilustrasi)
 
-Profil: kulit berminyak, keluhan jerawat + minyak berlebih, kebutuhan `acne_care`, tekstur `gel`.
-Untuk produk yang cocok di keempat dimensi: `2 + 3 + 3 + 3 + 1 = 12`; skor maksimum `2 + 6 + 3 + 1
-+ 0,5 = 12,5`; kecocokan `12 / 12,5 = 96%`.
+Profil: kulit berminyak, keluhan jerawat + minyak berlebih, kebutuhan `acne_care`, sensitivitas
+tinggi, tekstur `gel`. Untuk produk yang cocok di semua dimensi: `2 + 3 + 3 + 3 + 2 + 1 = 14`;
+skor maksimum profil `2 + 6 + 3 + 2 + 1 = 14`; kecocokan `14 / 14 = 100%`. Jika aturan admin
+memberi bonus 1,5, skor mentah menjadi 15,5 dan tetap dinormalisasi terhadap skor maksimum.
 
 ---
 
@@ -387,7 +419,8 @@ Untuk produk yang cocok di keempat dimensi: `2 + 3 + 3 + 3 + 1 = 12`; skor maksi
 |---|---|
 | Memuat data | Skeleton/spinner dan teks “Memuat…” pada katalog, riwayat, dashboard |
 | Katalog kosong | `EmptyState` dengan ajakan mengubah filter |
-| Riwayat kosong | Penjelasan + tombol “Mulai kuesioner” |
+| Riwayat kosong | Teks “Kamu belum memiliki riwayat rekomendasi. Yuk, kenali kebutuhan kulitmu terlebih dahulu!” + tombol “Mulai Kuesioner” |
+| Perbandingan | Dua hasil dipilih; hasil yang sama ditolak; tanpa klaim membaik/memburuk |
 | Gagal fetch | `Alert` merah dengan tombol coba lagi |
 | Validasi form | Pesan per kolom, fokus ke kolom pertama yang bermasalah |
 | Sukses simpan/hapus | Notifikasi hijau singkat |
@@ -403,6 +436,9 @@ Untuk produk yang cocok di keempat dimensi: `2 + 3 + 3 + 3 + 1 = 12`; skor maksi
 | Aturan berbobot, bukan cosine | Mudah dijelaskan & deterministik | Tidak belajar dari perilaku pengguna |
 | Kuesioner disimpan di database | Admin bisa ubah tanpa deploy | Perlu validasi nilai per dimensi |
 | Packshot disajikan langsung | Latar putih tetap murni | Tidak ada resize otomatis |
+| Aturan admin hanya bonus skor | Admin bisa memprioritaskan tanpa merusak filter wajib | Tidak bisa memaksa produk yang tidak cocok jenis kulit |
+| Rutinitas mengambil produk pelengkap | Urutan pagi/malam tetap lengkap | Hanya kategori yang ada di database |
+| Perbandingan tanpa kesimpulan medis | Menghindari klaim yang tidak bisa dibuktikan | Pengguna menafsirkan sendiri |
 | Upload lokal `public/products` | Sederhana untuk dev | Di Vercel folder sementara → gunakan URL gambar |
 | `feedback` dipertahankan | Menghindari migrasi data lama | Tidak dipakai di UI (bisa membingungkan) |
 | 24 produk | Cukup untuk demo & evaluasi | Belum seluruh katalog Emina |
@@ -411,11 +447,12 @@ Untuk produk yang cocok di keempat dimensi: `2 + 3 + 3 + 3 + 1 = 12`; skor maksi
 
 ## 12. Rencana Pengujian (ringkas)
 
-1. **Build & statik** — `typecheck`, `lint`, `build` (28 route).
-2. **API black-box** — auth, produk, kuesioner, assessment, admin CRUD, upload.
+1. **Build & statik** — `typecheck`, `lint`, `build` (**29 route**).
+2. **API black-box** — auth, produk, kuesioner, assessment (5 jawaban), rutinitas, admin CRUD,
+   upload, aturan rekomendasi.
 3. **AI** — `npm run eval` + cek determinisme.
-4. **UI** — katalog, detail, kuesioner, hasil, riwayat, login/register, admin; viewport 360px &
-   desktop; tidak ada overflow horizontal.
+4. **UI** — katalog, detail, kuesioner 5 langkah, hasil + rutinitas, riwayat + perbandingan,
+   login/register, admin + aturan; viewport 390px & desktop; tidak ada overflow horizontal.
 5. **Keamanan** — akses tanpa login (401), non-admin (403), data pengguna lain (403/404), validasi
    (422).
 

@@ -44,12 +44,13 @@ Perkiraan waktu: 20–30 menit. Lakukan berurutan: **Neon → GitHub → Vercel 
    ```
    Harus muncul (angka mengikuti data saat ini):
    ```text
-   [ok] 14 perintah SQL dijalankan (tabel dibuat ulang).
+   [ok] 21 perintah SQL dijalankan (tabel dibuat ulang).
    [ok] 2 akun demo dibuat: admin@skinmatch.demo, user@skinmatch.demo
    [ok] 24 produk Emina dimasukkan.
-   [ok] 4 pertanyaan kuesioner dimasukkan.
+   [ok] 5 pertanyaan kuesioner dimasukkan.
+   [ok] 4 contoh aturan rekomendasi dimasukkan.
    [ok] 3 contoh riwayat kuesioner dummy dimasukkan.
-   [verifikasi] produk : 24, pengguna : 2, pertanyaan : 4, kuesioner : 3
+   [verifikasi] produk : 24, pengguna : 2, pertanyaan : 5, kuesioner : 3
    ```
    `init-db` bersifat **destruktif** (menghapus lalu membuat ulang tabel). Untuk memperbarui
    katalog tanpa menghapus pengguna/riwayat, gunakan:
@@ -136,12 +137,13 @@ Lakukan di URL publik (bukan localhost):
 | 2 | Cari & filter kategori/jenis kulit | Hasil menyaring dengan benar |
 | 3 | Login `admin@skinmatch.demo` / `admin1234` | Berhasil, menu **Dashboard** muncul |
 | 4 | Login `user@skinmatch.demo` / `user1234` | Berhasil, menu **Kuesioner** & **Riwayat** muncul |
-| 5 | Isi kuesioner 4 langkah | Diarahkan ke `/hasil/[id]`, 3 produk + kecocokan + alasan |
-| 6 | Buka `/riwayat` | Kuesioner tadi muncul dan bisa dibuka lagi |
+| 5 | Isi kuesioner 5 langkah | Diarahkan ke `/hasil/[id]`, 3 produk + kecocokan + alasan + rutinitas |
+| 6 | Buka `/riwayat` | Kuesioner tadi muncul, bisa dibuka lagi, dan bisa dibandingkan |
 | 7 | `/admin` | Angka sesuai database (bukan angka tetap) |
 | 8 | `/admin/produk` → tambah lalu hapus produk uji | Pesan sukses; katalog kembali normal |
 | 9 | `/admin/kuesioner` → ubah urutan/teks pertanyaan | Perubahan tampil di kuesioner pengguna |
-| 10 | Logout | Kembali ke landing; `/riwayat` menolak (401/redirect) |
+| 10 | `/admin/aturan` → tambah lalu hapus aturan uji | Perubahan tersimpan; rekomendasi baru memakai aturan |
+| 11 | Logout | Kembali ke landing; `/riwayat` menolak (401/redirect) |
 
 Catat hasil nyata (tanggal, URL, langkah yang gagal) di `docs/AGENT_LOG.md`.
 
@@ -166,7 +168,7 @@ Catat hasil nyata (tanggal, URL, langkah yang gagal) di `docs/AGENT_LOG.md`.
 ## 6. Setelah Deploy Berhasil
 
 1. Salin URL publik ke `README.md` (bagian atas) dan `docs/AGENT_LOG.md`.
-2. Catat hasil smoke test (10 langkah) di `docs/AGENT_LOG.md` + `docs/PENGUJIAN.md`.
+2. Catat hasil smoke test (11 langkah) di `docs/AGENT_LOG.md` + `docs/PENGUJIAN.md`.
 3. Commit:
    ```powershell
    git add README.md docs/AGENT_LOG.md docs/PENGUJIAN.md
@@ -187,9 +189,9 @@ Catat hasil nyata (tanggal, URL, langkah yang gagal) di `docs/AGENT_LOG.md`.
 ## 7. Checklist Deploy
 
 - [ ] Akun Neon, GitHub, Vercel siap.
-- [ ] Database Neon berisi 6 tabel, 24 produk Emina, 2 akun demo, dan 4 pertanyaan kuesioner.
+- [ ] Database Neon berisi 8 tabel, 24 produk Emina, 2 akun demo, 5 pertanyaan, dan 4 aturan.
 - [ ] Repo GitHub berisi seluruh commit, tanpa `.env`/rahasia.
 - [ ] Vercel deploy sukses dengan 4 environment variable.
-- [ ] 10 langkah smoke test lulus.
+- [ ] 11 langkah smoke test lulus.
 - [ ] URL publik dicatat di README & AGENT_LOG.
 - [ ] `.env.deploy.local` dihapus dari komputer.

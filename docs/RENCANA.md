@@ -6,6 +6,7 @@
 | Prinsip | Selesaikan alur inti → uji → dokumentasi → deploy |
 | Status | Implementasi, pengujian lokal, dan dokumentasi **selesai**; **deploy menunggu akun** (Neon/GitHub/Vercel) |
 | Katalog | 24 produk Emina (pembersih, micellar water, pelembap, tabir surya) |
+| Kuesioner | 5 pertanyaan (jenis kulit, keluhan, kebutuhan, sensitivitas, tekstur) |
 | Evaluasi | precision@3 **0.967** vs baseline **0.400** pada 20 profil uji |
 
 > Catatan: proyek semula direncanakan memakai katalog L'Oréal. Setelah evaluasi desain, proyek
@@ -21,6 +22,7 @@
 | **P0 (wajib)** | Setup & Git, DB + seed, register/login/logout + proteksi role, CRUD produk admin, kuesioner + rekomendasi AI + simpan hasil, halaman hasil, evaluasi AI | ✅ Selesai |
 | **P1 (penting)** | Riwayat & detail hasil, dashboard admin, katalog publik, empty/error state, UI responsif, laporan & slide | ✅ Selesai |
 | **P2 (tambahan)** | Filter katalog, desain Emina, 12 produk tambahan, screenshot otomatis | ✅ Selesai |
+| **P3 (personalization)** | Pertanyaan sensitivitas, alasan per produk, rutinitas pagi/malam, riwayat detail, perbandingan, aturan rekomendasi admin | ✅ Selesai |
 | **Deploy** | Neon + GitHub + Vercel, smoke test URL publik | ⏳ Menunggu akun |
 
 Fitur **rating 1–5 dihapus** dari UI/API; tabel `feedback` hanya tersisa di skema.
@@ -33,7 +35,7 @@ Fitur **rating 1–5 dihapus** dari UI/API; tabel `feedback` hanya tersisa di sk
 |---|---|---|---|
 | **M0** | Cek alat & akun | Node.js v26.15.1, Git 2.56.1, PostgreSQL 18.7 portable | ✅ |
 | **M1** | Setup proyek & Git | `loreal-skinmatch/` Next.js + Tailwind, `.gitignore`, repo lokal | ✅ |
-| **M2** | Database & seed | `db/schema.sql` (6 tabel), `init-db.mjs`, 24 produk, 2 akun demo, 4 pertanyaan | ✅ |
+| **M2** | Database & seed | `db/schema.sql` (8 tabel), `init-db.mjs`, 24 produk, 2 akun demo, 5 pertanyaan, 4 aturan | ✅ |
 | **M3** | Auth & role | Register/login/logout/me, bcrypt, cookie HttpOnly, uji 401/403 | ✅ |
 | **M4** | CRUD produk admin | Tabel, tambah/ubah/nonaktifkan/hapus, unggah gambar/URL, validasi 422 | ✅ |
 | **M5** | Kuesioner + AI + hasil | `recommender.ts` (aturan berbobot), `POST /api/assessments`, `/kuesioner`, `/hasil/[id]` | ✅ |
@@ -42,8 +44,9 @@ Fitur **rating 1–5 dihapus** dari UI/API; tabel `feedback` hanya tersisa di sk
 | **M8** | UI/UX | Desain “playful beauty editorial” Emina, responsif, loading/error/empty, konfirmasi hapus | ✅ |
 | **M9** | Evaluasi AI + pengujian | `npm run eval` (20 profil), `docs/PENGUJIAN.md` black-box lengkap | ✅ |
 | **M10** | Build & deploy | `npm run build` sukses; deploy Vercel + Neon | ⏳ build ✅, deploy ⏳ |
-| **M11** | Laporan & lampiran | `LAPORAN.md`, `PRD.md`, `DESIGN.md`, `SCREENSHOT.md`, `SLIDE.md`, `DEPLOY.md`, 12 screenshot | ✅ |
+| **M11** | Laporan & lampiran | `LAPORAN.md`, `PRD.md`, `DESIGN.md`, `SCREENSHOT.md`, `SLIDE.md`, `DEPLOY.md`, **18 screenshot** | ✅ |
 | **M12** | Presentasi & latihan | Latihan demo 7 menit, jawab 20 pertanyaan, cek akhir repo | ⏳ |
+| **M13** | Personalization | Sensitivitas, alasan, rutinitas, riwayat detail, perbandingan, aturan admin | ✅ |
 
 ---
 
@@ -51,7 +54,8 @@ Fitur **rating 1–5 dihapus** dari UI/API; tabel `feedback` hanya tersisa di sk
 
 ```text
 M0/M1 ✅ -> M2 ✅ -> M3 ✅ -> M4 ✅ -> M5 ✅ -> M6 ✅ -> M7 ✅ -> M8 ✅ -> M9 ✅
--> redesign Emina + 24 produk ✅ -> build & uji ✅ -> dokumentasi ✅ -> deploy ⏳ -> presentasi ⏳
+-> redesign Emina + 24 produk ✅ -> build & uji ✅ -> dokumentasi ✅
+-> 7 fitur personalization ✅ -> pengujian ulang & screenshot 18 file ✅ -> deploy ⏳ -> presentasi ⏳
 ```
 
 Setiap langkah dilaporkan dan di-commit terpisah. Riwayat lengkap ada di `docs/AGENT_LOG.md`.
@@ -64,7 +68,7 @@ Setiap langkah dilaporkan dan di-commit terpisah. Riwayat lengkap ada di `docs/A
 |---|---|---|
 | `docs/PRD.md`, `docs/DESIGN.md`, `docs/LAPORAN.md` | Analisis masalah & perancangan | ✅ |
 | Repo Git dengan commit bertahap | Pemanfaatan coding agent | ✅ |
-| Aplikasi: katalog, kuesioner, AI, hasil, riwayat, admin CRUD | Fungsionalitas | ✅ |
+| Aplikasi: katalog, kuesioner, AI, hasil, rutinitas, riwayat, perbandingan, admin CRUD & aturan | Fungsionalitas | ✅ |
 | `recommender.ts` + `npm run eval` vs baseline | Fitur AI | ✅ |
 | `AGENT_LOG.md`, `AGENTS.md` | Pemanfaatan coding agent | ✅ |
 | KPI di `LAPORAN.md` | Dampak bisnis & KPI | ✅ |
@@ -105,7 +109,8 @@ Panduan langkah demi langkah: `docs/DEPLOY.md`.
 - [x] Fitur P0 & P1 diuji black-box; hasil di `docs/PENGUJIAN.md`.
 - [x] `npm run eval` menghasilkan angka nyata vs baseline (0.967 / 0.445 vs 0.400 / 0.174).
 - [x] Dokumentasi laporan, PRD, DESIGN, screenshot, slide, dan deploy diperbarui ke versi Emina.
-- [x] 12 screenshot tersedia di `docs/screenshots/`.
+- [x] **18 screenshot** tersedia di `docs/screenshots/` (desktop + mobile).
+- [x] Fitur personalization (sensitivitas, alasan, rutinitas, riwayat, perbandingan, aturan admin) diuji.
 - [ ] Deploy online + URL publik dicatat di README.
 - [ ] Latihan presentasi & demo 7 menit.
 - [ ] `AGENT_LOG.md` final setelah deploy.

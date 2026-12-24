@@ -779,3 +779,56 @@ Error — Perbaikan — File**. Entri ditulis jujur setelah langkah selesai.
   `src/app/admin/layout.tsx`, `src/app/admin/kuesioner/page.tsx`, `docs/AGENT_LOG.md`.
 - **Commit:** `feat: halaman admin untuk mengelola aturan rekomendasi`
 - **Menunggu mahasiswa:** periksa Tahap 6; ketik "LANJUT" untuk Tahap 7 (pengujian & dokumentasi).
+
+---
+
+## 2026-12-25 Pengembangan lanjutan — Tahap 7: pengujian menyeluruh, dokumentasi, dan screenshot
+
+- **Prompt mahasiswa:** "lanjut".
+- **Yang dikerjakan:**
+  - Menguji ulang seluruh alur setelah 7 fitur personalization: build/typecheck/lint, halaman,
+    auth/role, kuesioner 5 pertanyaan, rekomendasi + alasan, rutinitas, riwayat, kepemilikan data,
+    perbandingan, CRUD produk/kuesioner/aturan, unggah gambar, dan dashboard.
+  - Mengambil ulang **18 screenshot** dengan Chrome headless (CDP) pada viewport desktop 1280×900
+    dan mobile 390×844, termasuk halaman baru `/admin/aturan` dan form aturannya.
+  - Menghapus screenshot lama yang sudah tidak sesuai (alur 4 pertanyaan) dan menggantinya dengan
+    nama file baru yang berurutan.
+  - Memperbarui `README.md`, `AGENTS.md`, `docs/PENGUJIAN.md`, `docs/LAPORAN.md`, `docs/DESIGN.md`,
+    `docs/PRD.md`, `docs/RENCANA.md`, `docs/SLIDE.md`, `docs/SCREENSHOT.md`, dan `docs/DEPLOY.md`
+    agar konsisten dengan implementasi: 5 pertanyaan, 8 tabel, 29 route, 18 screenshot, rutinitas,
+    perbandingan, dan aturan admin.
+  - Menghapus akun/riwayat uji sementara setelah pengujian; database kembali ke 3 pengguna,
+    24 produk, 5 pertanyaan, 8 kuesioner, 24 rekomendasi, dan 4 aturan.
+- **Hasil / bukti (nyata):**
+  - `npm run typecheck`, `npm run lint`, `npm run build` exit 0; **29 route** ter-build.
+  - `GET /api/products` 24 produk; `GET /api/quiz-questions` 5 pertanyaan
+    (`skin_type, concerns, need, sensitivity, texture_pref`).
+  - Login admin/user berhasil; `GET /api/admin/rules` tanpa sesi **401**, sebagai user **403**.
+  - Akun baru: riwayat 0; membuka hasil milik orang lain **403**.
+  - Submit kuesioner 5 jawaban: `mode=rule_match`, 3 item, contoh #1
+    *Bright Stuff for Acne Prone Skin Face Wash 100ml* 100%, #2 *Ms. Pimple Acne Solution
+    Moisturizing Gel* 100%, #3 *Bright Stuff for Acne Prone Skin Face Wash 50ml* 95%.
+  - Detail hasil: `profile.sensitivity=high`; rutinitas pagi 3 langkah (2 rekomendasi + 1 pelengkap
+    sunscreen), malam 2 langkah.
+  - Submit tanpa sensitivitas **422**; riwayat akun uji 2 item dengan urutan terbaru di atas.
+  - `npm run eval`: precision@3 **0.967**, recall@3 **0.445**, baseline **0.400/0.174**,
+    hard-filter **100%**, fallback **0/20**, deterministik **YA**.
+  - Halaman `/`, `/kuesioner`, `/riwayat`, `/login`, `/register`, `/produk/15`, `/hasil/8`,
+    `/admin`, `/admin/produk`, `/admin/katalog`, `/admin/kuesioner`, `/admin/aturan` → **HTTP 200**.
+  - Database akhir: `users=3 products=24 questions=5 assessments=8 recommendations=24 rules=4`.
+  - Screenshot diperiksa satu per satu (hasil, rutinitas, riwayat, perbandingan, admin aturan,
+    form aturan, mobile) dan tidak ada layout terpotong.
+- **Error / kendala saat pengujian (sudah diperbaiki):**
+  - Skrip uji awal memakai `assessment.id` dan `routine.morning.step`; API mengembalikan
+    `assessment_id` dan field `order`. Skrip diperbaiki, bukan kode aplikasi.
+  - Skrip screenshot awal memakai teks halaman lama ("Langkah 1 dari 4", "Katalog produk Emina")
+    dan selektor pilihan yang salah; diperbaiki ke teks/kelas yang benar.
+  - Beautify: nama file screenshot lama bertabrakan dengan urutan baru, sehingga file lama dihapus
+    lebih dulu sebelum menulis ulang.
+- **Perbaikan:** dokumentasi diselaraskan ke angka dan fitur terbaru; screenshot memakai satu
+  skrip otomatis agar ukuran dan urutan konsisten. Skrip screenshot sementara tidak di-commit.
+- **File:** `README.md`, `AGENTS.md`, `docs/PENGUJIAN.md`, `docs/LAPORAN.md`, `docs/DESIGN.md`,
+  `docs/PRD.md`, `docs/RENCANA.md`, `docs/SLIDE.md`, `docs/SCREENSHOT.md`, `docs/DEPLOY.md`,
+  `docs/AGENT_LOG.md`, `docs/screenshots/*` (18 file).
+- **Commit:** `docs: perbarui pengujian dan dokumentasi fitur personalisasi`
+- **Menunggu mahasiswa:** periksa Tahap 7. Deploy online masih menunggu akun Neon/GitHub/Vercel.

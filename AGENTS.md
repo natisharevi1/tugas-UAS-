@@ -8,7 +8,7 @@ diikuti setiap saat.
 - **Repo root:** folder `loreal-skinmatch/` (di dalam `Documents/Default Project/`).
 - **Bahasa:** semua penjelasan ke mahasiswa dan teks UI memakai **Bahasa Indonesia yang sederhana**.
   Nama variabel/kolom/tabel dalam bahasa Inggris; komentar kode Bahasa Indonesia secukupnya.
-- **Status:** Tahap 3 selesai kecuali deploy — fitur inti (DB, auth, CRUD produk, kuesioner + AI, riwayat, dashboard, halaman) sudah dibuat, build sukses, diuji lokal, dan dievaluasi (bukti di `docs/AGENT_LOG.md` dan `docs/PENGUJIAN.md`). Dokumentasi (laporan, PRD, DESIGN, pengujian, slide, screenshot, deploy) sudah diselaraskan ke versi Emina. **Deploy belum dilakukan** (menunggu akun mahasiswa).
+- **Status:** Tahap 1–7 selesai kecuali deploy - fitur inti (DB, auth, CRUD produk, kuesioner + AI, rekomendasi beralasan, rutinitas, riwayat, perbandingan, aturan admin, dashboard, halaman) sudah dibuat, build sukses, diuji lokal, dan dievaluasi (bukti di `docs/AGENT_LOG.md` dan `docs/PENGUJIAN.md`). Dokumentasi (laporan, PRD, DESIGN, pengujian, slide, screenshot, deploy) sudah diselaraskan ke versi Emina. **Deploy belum dilakukan** (menunggu akun mahasiswa).
 
 > Jangan menyentuh file/folder lain di luar `loreal-skinmatch/` (ada proyek lain di folder induk).
 
@@ -66,7 +66,7 @@ loreal-skinmatch/
 ├─ AGENTS.md  README.md  package.json  .gitignore  .env.example
 ├─ db/        schema.sql
 ├─ data/      products.json  quiz-questions.json  eval_profiles.json (lama)
-├─ scripts/   init-db.mjs  sync-products.mjs  eval-recommender.ts
+├─ scripts/   init-db.mjs  migrate-features.mjs  sync-products.mjs  eval-recommender.ts
 ├─ public/    products/ (packshot resmi Emina), uploads/
 ├─ docs/      PRD.md DESIGN.md RENCANA.md AGENT_LOG.md PENGUJIAN.md
 │             LAPORAN.md SCREENSHOT.md SLIDE.md DEPLOY.md screenshots/
@@ -131,12 +131,14 @@ Detail tanggung jawab tiap file ada di `docs/DESIGN.md` §3.
 - `data/products.json`: 24 produk Emina (pembersih, micellar water, pelembap, tabir surya). Jangan
   menambah produk yang tidak bisa diverifikasi dari situs resmi. Kategori toner/serum/masker belum
   dimasukkan karena listing resmi belum terverifikasi.
-- `data/quiz-questions.json`: 4 pertanyaan (jenis kulit, keluhan, kebutuhan, tekstur).
+- `data/quiz-questions.json`: 5 pertanyaan (jenis kulit, keluhan, kebutuhan, sensitivitas, tekstur).
+- `data/recommendation-rules.json`: 4 aturan prioritas bawaan (admin dapat mengubah lewat UI).
 - `data/eval_profiles.json`: berkas lama berisi 60 profil dan **tidak dipakai** skrip evaluasi saat
   ini. `npm run eval` membangkitkan **20 profil** (5 jenis kulit × 4 kebutuhan); label relevan =
   produk yang cocok jenis kulit **dan** kebutuhan. Aturan lengkap: `docs/DESIGN.md` §8.5.
 - Skor memakai aturan berbobot: jenis kulit 2, keluhan 3 per kecocokan (maks. 3), kebutuhan 3,
-  tekstur 1, bonus 0,5 bebas parfum untuk sensitivitas tinggi. Bobot dibaca dari
+  sensitivitas tinggi 2 (produk bebas parfum), tekstur 1, ditambah bonus aturan admin 0–5 per aturan
+  dengan total maks. 6. Bonus tidak boleh melewati filter jenis kulit. Bobot dibaca dari
   `quiz_questions.weight` dan dapat diubah admin. Jangan menyetel bobot memakai data uji; jika
   diubah, catat jujur di `AGENT_LOG.md` dan `PENGUJIAN.md` bahwa data uji sudah “terlihat”.
 - Hasil evaluasi hanya boleh ditulis setelah `npm run eval` benar-benar dijalankan dan outputnya
@@ -203,7 +205,7 @@ npm run db:products         # node --env-file=.env.local scripts/sync-products.m
 ```
 
 `package.json` scripts: `dev`, `build`, `start`, `lint`, `typecheck`, `eval`, `db:init`,
-`db:products`.
+`db:migrate`, `db:products`.
 
 Harapan `npm run eval` (angka aktual saat ini; jalankan ulang untuk memverifikasi):
 
@@ -220,7 +222,7 @@ Fallback: 0 dari 20 profil
 | # | Langkah | Kriteria selesai (harus dibuktikan dengan perintah + output) |
 |---|---|---|
 | 3.1 | Setup project & Git | Node/npm/git terpasang; Next.js + Tailwind jalan; `.gitignore`; `git init`; commit awal; `npm run dev` bisa dibuka |
-| 3.2 | Database & data | `db/schema.sql`; `scripts/init-db.mjs` sukses membuat 6 tabel + seed 24 produk Emina + akun demo; query verifikasi ditampilkan |
+| 3.2 | Database & data | `db/schema.sql`; `scripts/init-db.mjs` sukses membuat 8 tabel + seed 24 produk Emina + akun demo + 5 pertanyaan + 4 aturan; query verifikasi ditampilkan |
 | 3.3 | Login & role | Register/login/logout/me jalan; password hash; cookie HttpOnly; halaman terlindungi redirect; API admin menolak non-admin (403) |
 | 3.4 | CRUD produk (admin) | Tambah/ubah/nonaktifkan/hapus produk lewat UI admin; validasi 422 tampil; pengguna biasa ditolak |
 | 3.5 | Alur bisnis utama (kuesioner + AI + hasil) | Submit kuesioner → 3 rekomendasi tersimpan → halaman hasil; riwayat & detail; data milik orang lain ditolak |

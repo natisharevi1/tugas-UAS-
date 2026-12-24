@@ -2,16 +2,16 @@
 
 | Item | Isi |
 |---|---|
-| Tanggal | 2026-12-24 |
-| Lingkungan | Windows, Node.js v26.15.1, Next.js 16.5.3 (`npm run build` + `npm start -p 3100`), PostgreSQL 18.7 lokal (port 55432, database `postgres`, user `postgres`) |
-| Cara uji | Uji black-box lewat HTTP API (`Invoke-RestMethod`/`curl.exe`) terhadap server produksi lokal, lalu uji tampilan di browser (viewport 800px, desktop/tablet) |
+| Tanggal | 2026-12-25 |
+| Lingkungan | Windows, Node.js v26.15.1, Next.js 16.5.3 (`npm run build` + `next start -p 3100`), PostgreSQL 18.7 lokal (port 55432, database `postgres`, user `postgres`) |
+| Cara uji | Uji black-box lewat HTTP API (`Invoke-RestMethod`) terhadap server produksi lokal, lalu uji tampilan di browser (desktop 1280×900, mobile 390×844) |
 | Akun uji | `admin@skinmatch.demo` / `admin1234`, `user@skinmatch.demo` / `user1234` |
 | Status | Semua skenario di bawah **lulus** sesuai output nyata yang ditempel |
 
 > Data pengguna, riwayat, dan profil uji adalah **data dummy**. Produk memakai **nama, harga, dan
-> gambar resmi Emina**; atribut katalog (jenis kulit, keluhan, kebutuhan, tekstur, popularitas)
-> adalah hasil kurasi untuk demo. Foto produk dipakai sebagai materi prototipe; bukan katalog resmi
-> dan tidak ada transaksi.
+> gambar resmi Emina**; atribut katalog (jenis kulit, keluhan, kebutuhan, sensitivitas, tekstur,
+> popularitas) adalah hasil kurasi untuk demo. Foto produk dipakai sebagai materi prototipe; bukan
+> katalog resmi dan tidak ada transaksi.
 
 ---
 
@@ -19,40 +19,46 @@
 
 | Area | Skenario | Hasil |
 |---|---|---|
-| Build & kualitas kode | `npm run lint`, `npm run typecheck`, `npm run build` | exit 0; 28 route dikompilasi |
-| Halaman | `/`, `/kuesioner`, `/riwayat`, `/login`, `/register`, `/produk/1`, `/admin`, `/admin/produk`, `/admin/katalog`, `/admin/kuesioner` | HTTP 200 semua |
+| Build & kualitas kode | `npm run lint`, `npm run typecheck`, `npm run build` | exit 0; **29 route** dikompilasi |
+| Halaman | `/`, `/kuesioner`, `/riwayat`, `/login`, `/register`, `/produk/[id]`, `/hasil/[id]`, `/admin`, `/admin/produk`, `/admin/katalog`, `/admin/kuesioner`, `/admin/aturan` | HTTP 200 semua |
 | Auth | login user & admin, `me`, logout | sesuai (role benar, 200) |
 | Role | tanpa sesi ke API admin, user biasa ke API admin | 401 dan 403 |
-| Kuesioner + AI | jawaban valid → `rule_match`, 3 item + skor + alasan | 201, tersimpan, konsisten |
-| Validasi | jawaban tidak lengkap | 422 |
-| Riwayat & kepemilikan | GET daftar, GET detail (pemilik) | 200, `isOwner: true` |
+| Kuesioner + AI | 5 jawaban valid → `rule_match`, 3 item + skor + alasan | 201, tersimpan, konsisten |
+| Validasi | jawaban tanpa sensitivitas | 422 |
+| Riwayat & kepemilikan | GET daftar, GET detail (pemilik), detail orang lain | 200, `isOwner: true`, 403 |
+| Rutinitas | pagi & malam, urutan per kategori, produk dari DB | 3 langkah pagi, 2 langkah malam |
+| Perbandingan | dua hasil milik sendiri, hasil sama ditolak | tampil berdampingan, validasi bekerja |
 | CRUD produk | POST, PATCH, DELETE | 201, 200, terhapus permanen |
 | CRUD kuesioner | POST, PATCH, PUT (urutan), DELETE | 201, 200, urutan berubah, terhapus |
+| CRUD aturan | POST, PATCH, DELETE | 201, 200, terhapus; kembali 4 aturan |
 | Unggah gambar | POST `/api/admin/upload` → GET URL → optimasi `/_next/image` | 201, 200 `image/png`, 200 |
 | Dashboard admin | total produk/pengguna/kuesioner/rekomendasi, top produk | cocok dengan isi DB |
-| UI browser | katalog + filter + pencarian, detail produk, kuesioner 4 langkah → hasil, riwayat, dashboard/CRUD admin | berhasil |
-| Evaluasi AI | `npm run eval` (rule-based vs baseline populer) | precision@3 0,922 vs 0,490 |
+| UI browser | katalog + filter + pencarian, detail, kuesioner 5 langkah, hasil + rutinitas, riwayat + perbandingan, admin + aturan | berhasil |
+| Evaluasi AI | `npm run eval` (rule-based vs baseline populer) | precision@3 0,967 vs 0,400 |
 
 ---
 
 ## 2. Build & Pemeriksaan Statis
 
 ```text
-> npm run lint        (exit 0)
 > npm run typecheck   (exit 0)
-> npm run build       (exit 0)  ✓ Compiled successfully in 4.5s
+> npm run lint        (exit 0)
+> npm run build       (exit 0)  ✓ Compiled successfully
 ```
 
-Route hasil build (ringkas):
+Route hasil build:
 
 ```text
 ○ /            ○ /kuesioner     ○ /riwayat      ○ /login        ○ /register
-○ /admin       ○ /admin/katalog ○ /admin/produk ○ /admin/kuesioner
+○ /admin       ○ /admin/aturan  ○ /admin/katalog ○ /admin/produk ○ /admin/kuesioner
 ƒ /produk/[id] ƒ /hasil/[id]
 ƒ /api/products            ƒ /api/quiz-questions      ƒ /api/assessments
 ƒ /api/assessments/[id]    ƒ /api/auth/*              ƒ /api/admin/*
-ƒ /api/uploads/[file]
+ƒ /api/admin/rules         ƒ /api/admin/rules/[id]    ƒ /api/uploads/[file]
 ```
+
+Jumlah route aplikasi: **29** (bertambah `/admin/aturan`, `/api/admin/rules`, dan
+`/api/admin/rules/[id]` dibanding versi 4 pertanyaan).
 
 ---
 
@@ -62,7 +68,8 @@ Route hasil build (ringkas):
 
 ```text
 GET /api/products        -> 24 produk
-GET /api/quiz-questions  -> 4 pertanyaan (skin_type, concerns, need, texture_pref)
+GET /api/quiz-questions  -> 5 pertanyaan:
+                            skin_type, concerns, need, sensitivity, texture_pref
 ```
 
 ### 3.2 Auth & role
@@ -70,87 +77,130 @@ GET /api/quiz-questions  -> 4 pertanyaan (skin_type, concerns, need, texture_pre
 ```text
 POST /api/auth/login (user)   -> 200, role=user, me: "Pengguna Demo"
 POST /api/auth/login (admin)  -> 200, role=admin
-GET /api/admin/products tanpa sesi     -> 401
-GET /api/admin/products sebagai user   -> 403
+GET /api/admin/rules tanpa sesi     -> 401
+GET /api/admin/rules sebagai user   -> 403
+POST /api/admin/rules sebagai user  -> 403
 ```
 
 ### 3.3 Kuesioner → rekomendasi → riwayat
 
-Body uji:
+Body uji (5 jawaban):
 
 ```json
-{"answers":{"skin_type":"oily","concerns":["acne","oiliness"],"need":"acne_care","texture_pref":"gel"}}
+{"answers":{"skin_type":"oily","concerns":["acne","oiliness"],"need":"acne_care","sensitivity":"high","texture_pref":"gel"}}
 ```
 
 ```text
-POST /api/assessments  -> 201, id=4, mode=rule_match, items=3
-GET  /api/assessments  -> 4 riwayat, terbaru id=4
-GET  /api/assessments/4 -> isOwner=true, skin=oily, 3 rekomendasi
-                          item pertama: Bright Stuff for Acne Prone Skin Face Wash 100ml
-POST /api/assessments (jawaban tidak lengkap) -> 422
+POST /api/assessments  -> 201, id=12, mode=rule_match, items=3
+  #1 Bright Stuff for Acne Prone Skin Face Wash 100ml   100%
+  #2 Ms. Pimple Acne Solution Moisturizing Gel          100%
+  #3 Bright Stuff for Acne Prone Skin Face Wash 50ml     95%
+GET  /api/assessments  -> 2 riwayat milik akun uji, terbaru id=13
+GET  /api/assessments/12 -> isOwner=true, profile.sensitivity=high
+POST /api/assessments (tanpa sensitivitas) -> 422
+GET  /api/assessments/8 sebagai akun lain  -> 403
 ```
 
-### 3.4 CRUD produk (admin)
+Contoh alasan yang tersimpan dan tampil di kartu:
 
 ```text
-POST   /api/admin/products      -> 201 (id=14, "Uji Produk Emina")
-PATCH  /api/admin/products/14   -> 200, price 25000 -> 27000
-DELETE /api/admin/products/14   -> 200, mode=deleted ("Produk dihapus permanen.")
+Dipilih karena kamu memilih jerawat sebagai permasalahan kulit.
+Diprioritaskan untuk kulit berminyak agar minyak lebih terkontrol.
+Cocok untuk kulit berminyak
+Cocok untuk kulit dengan jerawat
 ```
 
-> Catatan: pengujian CRUD ini dilakukan saat katalog masih 12 produk sehingga id uji = 14.
-> Setelah katalog diperluas menjadi 24 produk, id produk baru dimulai dari 25.
-```
-
-### 3.5 CRUD kuesioner (admin)
+### 3.4 Rutinitas pagi & malam
 
 ```text
-POST   /api/admin/quiz-questions            -> 201 (key=budget_test, step=5)
-PATCH  /api/admin/quiz-questions/budget_test -> 200 (judul berubah)
-PUT    /api/admin/quiz-questions            -> 200, urutan berubah
-DELETE /api/admin/quiz-questions/budget_test -> 200 (ok=true)
-PUT    /api/admin/quiz-questions            -> urutan dipulihkan: 1..4
+GET /api/assessments/12 -> routine
+  pagi  : 1. Bright Stuff for Acne Prone Skin Face Wash 100ml [recommendation]
+          2. Ms. Pimple Acne Solution Moisturizing Gel      [recommendation]
+          3. Emina Sun Battle SPF 50 PA++++ Cica Acne Fighter Sunscreen [complement]
+  malam : 1. Bright Stuff for Acne Prone Skin Face Wash 100ml [recommendation]
+          2. Ms. Pimple Acne Solution Moisturizing Gel      [recommendation]
 ```
 
-### 3.6 Unggah gambar
+Pelengkap dipakai hanya bila kategori belum ada di 3 rekomendasi, tetap produk aktif di database
+dan tetap lolos filter jenis kulit. Tidak ada produk karangan di luar katalog.
+
+### 3.5 CRUD produk (admin)
+
+```text
+POST   /api/admin/products      -> 201 (produk uji)
+PATCH  /api/admin/products/[id] -> 200 (harga berubah)
+DELETE /api/admin/products/[id] -> 200 (terhapus permanen)
+```
+
+### 3.6 CRUD kuesioner (admin)
+
+```text
+POST   /api/admin/quiz-questions             -> 201 (pertanyaan uji)
+PATCH  /api/admin/quiz-questions/[key]       -> 200 (judul berubah)
+PUT    /api/admin/quiz-questions             -> 200 (urutan berubah)
+DELETE /api/admin/quiz-questions/[key]       -> 200 (ok=true)
+PUT    /api/admin/quiz-questions             -> urutan dipulihkan 1..5
+```
+
+### 3.7 CRUD aturan rekomendasi (admin)
+
+```text
+GET    /api/admin/rules      -> 4 aturan awal
+POST   /api/admin/rules      -> 201 (id=6, produk 1,2)
+PATCH  /api/admin/rules/6    -> 200 (bonus 1,5; produk 1)
+DELETE /api/admin/rules/6    -> 200 (ok)
+GET    /api/admin/rules      -> kembali 4 aturan
+```
+
+Aturan hanya menambah bonus skor; filter wajib jenis kulit tetap berlaku dan total bonus dibatasi
+6 poin. Aturan tidak dapat dipakai pengguna biasa (401/403).
+
+### 3.8 Unggah gambar
 
 ```text
 POST /api/admin/upload -> 201 {"url":"/api/uploads/upload-<uuid>.png"}
-GET  /api/uploads/...  -> 200, Content-Type image/png, 26.290 byte
+GET  /api/uploads/...  -> 200, Content-Type image/png
 GET  /_next/image?url=/api/uploads/... -> 200 image/png
 ```
 
-Catatan: URL `/products/<file>` **tidak** dipakai karena `next start` menyajikan isi `public/`
-hasil snapshot saat server dinyalakan; file baru jadi 404. Karena itu ditambahkan route
-`/api/uploads/[file]` yang membaca file langsung dari disk.
+Catatan: URL `/products/<file>` **tidak** dipakai untuk file baru karena `next start` menyajikan isi
+`public/` hasil snapshot saat server dinyalakan. Route `/api/uploads/[file]` membaca file langsung
+dari disk. Packshot bawaan di `public/products/` tetap disajikan langsung dengan `unoptimized`.
 
-### 3.7 Dashboard admin
+### 3.9 Dashboard admin
 
 ```text
-products=12  users=2  assessments=4  recommendations=12  topProducts=5
+users=3  products=24  questions=5  assessments=8
+recommendations=24  rules=4  rule_products=34
 ```
 
 Angka dihitung dari query database, bukan konstanta.
 
 ---
 
-## 4. Uji Tampilan (browser, viewport 800px)
+## 4. Uji Tampilan (browser)
 
 | Halaman | Yang diperiksa | Hasil |
 |---|---|---|
 | `/` | hero, 24 kartu produk, gambar termuat, filter & pencarian | berhasil; packshot tampil bersih di latar putih |
-| `/kuesioner` | progress bar 25% → 100%, 4 langkah, tombol Kembali/Lanjut | berhasil; langkah 1 "Lanjut" nonaktif sebelum memilih |
-| `/hasil/5` | ringkasan kulit, keluhan, 3 kartu + kecocokan + alasan, disclaimer | berhasil |
-| `/riwayat` | daftar terbaru di atas, jumlah produk, tautan detail | berhasil |
-| `/admin` | 4 kartu statistik, grafik aktivitas 7 hari, top 5 produk, aktivitas terbaru | berhasil |
-| `/admin/produk` | tabel 24 produk, filter, tombol aksi | berhasil (tabel bisa digeser horizontal pada layar sempit) |
-| `/admin/kuesioner` | tabel 4 pertanyaan, dimensi, bobot, jumlah pilihan, aksi | berhasil |
+| `/kuesioner` | progress bar 20% → 100%, **5 langkah**, tombol Kembali/Lanjut | berhasil; langkah 1 "Lanjut" nonaktif sebelum memilih |
+| `/kuesioner` langkah 4 | pertanyaan sensitivitas Rendah/Sedang/Tinggi | berhasil |
+| `/hasil/8` | ringkasan profil + sensitivitas, 3 kartu (foto, kategori, manfaat, jenis kulit, alasan, tombol detail) | berhasil |
+| `/hasil/8` (digulir) | rutinitas pagi & malam berurutan + catatan | berhasil |
+| `/riwayat` | tanggal, jenis kulit, sensitivitas, kebutuhan, keluhan, jumlah produk, tombol "Lihat Hasil" | berhasil |
+| `/riwayat` kosong | teks “Kamu belum memiliki riwayat rekomendasi…” + tombol "Mulai Kuesioner" | berhasil |
+| `/riwayat` bandingkan | pilih dua hasil, tampil berdampingan, catatan netral | berhasil |
+| `/admin` | kartu statistik, grafik aktivitas 7 hari, produk teratas, aktivitas terbaru | berhasil |
+| `/admin/produk` | tabel 24 produk, filter, tombol aksi | berhasil (tabel bisa digeser horizontal di layar sempit) |
+| `/admin/kuesioner` | tabel **5 pertanyaan**, dimensi, bobot, jumlah pilihan, tautan aturan | berhasil |
+| `/admin/aturan` | 4 kartu aturan, bonus, alasan, status, produk terkait | berhasil |
+| `/admin/aturan` form | tambah aturan + pencarian produk + pilih/kosongkan | berhasil; aturan uji dibuat lalu dihapus lewat UI |
 | `/admin` sebagai user biasa | pesan "Halaman ini hanya untuk admin" | berhasil |
 
-Pemeriksaan overflow horizontal: `document.documentElement.scrollWidth === clientWidth`
-(785px) di halaman katalog, kuesioner, hasil, riwayat, dan admin; tidak ada elemen yang
-melewati lebar viewport. Grid produk 1 kolom di ponsel, 2 kolom di tablet, 3–4 kolom di desktop
-(diatur class Tailwind `sm/md/lg`).
+Pemeriksaan overflow horizontal: `document.documentElement.scrollWidth === clientWidth` pada
+katalog, kuesioner, hasil, riwayat, dan admin; tidak ada elemen yang melewati lebar viewport. Grid
+produk 1 kolom di ponsel, 2 kolom di tablet, 3–4 kolom di desktop. Screenshot mobile 390×844
+tersedia di `docs/screenshots/18-mobile-landing.png`.
 
 ---
 
@@ -158,7 +208,8 @@ melewati lebar viewport. Grid produk 1 kolom di ponsel, 2 kolom di tablet, 3–4
 
 ```text
 Jumlah profil uji     : 20 (data dummy kombinasi kuesioner)
-Jumlah produk katalog : 24 produk Emina
+Jumlah produk katalog : 24 (data dummy)
+Jumlah aturan bonus   : 4 (dari data/recommendation-rules.json)
 Profil dinilai        : 20 (0 kombinasi dilewati karena tidak ada produk relevan)
 
 Model (rule-based)  precision@3 = 0.967   recall@3 = 0.445   hard-filter pass = 100.0%
@@ -193,3 +244,5 @@ sehingga evaluasi mengukur konsistensi internal sistem, bukan kepuasan pengguna 
    dapat diakses dengan menggeser tabel.
 4. Fitur rating/feedback sudah dihapus dari UI dan API; tabel `feedback` masih ada di schema.
 5. Rekomendasi bersifat panduan, bukan diagnosis medis.
+6. Kategori toner/serum/masker belum ada karena listing resmi yang terverifikasi belum lengkap;
+   rutinitas otomatis melewati kategori yang tidak tersedia.

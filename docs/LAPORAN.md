@@ -22,15 +22,19 @@
 Pelanggan muda sering bingung memilih produk perawatan kulit karena varian banyak, istilah
 kandungan terasa teknis, dan kebutuhan tiap orang berbeda. **Emina × SkinMatch** adalah aplikasi web
 yang mengubah kebingungan itu menjadi keputusan dalam kurang dari dua menit: pengguna menjawab
-**4 pertanyaan** (jenis kulit, keluhan, kebutuhan utama, preferensi tekstur), lalu sistem
-menampilkan **3 produk Emina** beserta **persentase kecocokan** dan **alasan** yang mudah dibaca.
+**5 pertanyaan** (jenis kulit, keluhan, kebutuhan utama, sensitivitas, preferensi tekstur), lalu
+sistem menampilkan **3 produk Emina** beserta **persentase kecocokan**, **alasan** yang mudah
+dibaca, dan **panduan rutinitas pagi/malam**. Hasil tersimpan di riwayat dan dua hasil dapat
+dibandingkan berdampingan.
 
 Fitur AI berupa *content-based recommendation* dengan **aturan berbobot** (rule-based) yang berjalan
-di server sendiri, tanpa API berbayar dan tanpa unsur acak. Pada evaluasi **20 profil uji** yang
-dibangkitkan dari kombinasi jenis kulit × kebutuhan, model mencapai **precision@3 = 0.967** dan
-**recall@3 = 0.445**, jauh di atas baseline popularitas (**0.400 / 0.174**), dengan **100% item
-lolos filter wajib** dan **0 fallback**. Aplikasi sudah diuji end-to-end: autentikasi, kuesioner,
-rekomendasi, riwayat, CRUD produk, dan pengelolaan kuesioner oleh admin.
+di server sendiri, tanpa API berbayar dan tanpa unsur acak. Admin juga dapat menambah **aturan
+prioritas produk** (bonus skor) tanpa mengubah kode; aturan tidak bisa melewati filter jenis kulit.
+Pada evaluasi **20 profil uji** yang dibangkitkan dari kombinasi jenis kulit × kebutuhan, model
+mencapai **precision@3 = 0.967** dan **recall@3 = 0.445**, jauh di atas baseline popularitas
+(**0.400 / 0.174**), dengan **100% item lolos filter wajib** dan **0 fallback**. Aplikasi sudah
+diuji end-to-end: autentikasi, kuesioner, rekomendasi, rutinitas, riwayat, perbandingan, CRUD
+produk, pengelolaan kuesioner, dan pengelolaan aturan oleh admin.
 
 ---
 
@@ -85,10 +89,11 @@ Angka berikut adalah **asumsi awal** untuk kerangka KPI, bukan hasil pengukuran:
 ### B.1 Ruang Lingkup
 
 **Dibuat:** landing + katalog publik 24 produk, pencarian & filter, detail produk, register/login/
-logout, kuesioner 4 langkah yang dapat dikelola admin, rekomendasi top-3 + persentase kecocokan +
-alasan, riwayat & detail hasil, dashboard admin, CRUD produk (termasuk unggah gambar), pengelolaan
-pertanyaan/pilihan/urutan/bobot kuesioner, tampilan responsif, validasi server, empty/error state,
-serta label data prototipe & disclaimer.
+logout, kuesioner **5 langkah** yang dapat dikelola admin, rekomendasi top-3 + persentase kecocokan +
+alasan per produk, **panduan rutinitas pagi/malam**, riwayat & detail hasil, **perbandingan dua
+hasil**, **aturan prioritas produk oleh admin**, dashboard admin, CRUD produk (termasuk unggah
+gambar), pengelolaan pertanyaan/pilihan/urutan/bobot kuesioner, tampilan responsif, validasi server,
+empty/error state, serta label data prototipe & disclaimer.
 
 **Tidak dibuat:** keranjang/checkout/pembayaran, analisis foto, diagnosis medis, integrasi sistem
 Emina asli, verifikasi email/lupa password/OAuth/2FA, notifikasi, chatbot, aplikasi mobile native,
@@ -100,7 +105,7 @@ manajemen stok, API berbayar, dan data pengguna asli.
 |---|---|---|
 | Tamu | Lihat landing & katalog aktif, cari/filter produk, daftar, login | Isi kuesioner, lihat riwayat, akses admin |
 | Pengguna | Semua hak tamu + kuesioner, hasil & riwayat **miliknya** | Akses admin, melihat data pengguna lain |
-| Admin | Semua hak tamu + dashboard, CRUD produk, kelola kuesioner, unggah gambar | Mengubah hasil pengguna lain, melihat password |
+| Admin | Semua hak tamu + dashboard, CRUD produk, kelola kuesioner, **kelola aturan prioritas produk**, unggah gambar | Mengubah hasil pengguna lain, melihat password |
 
 Aturan ditegakkan **di server** (bukan hanya menyembunyikan menu): endpoint terlindungi
 mengembalikan **401** bila belum login dan **403** bila role/kepemilikan tidak sesuai. Halaman
@@ -119,14 +124,14 @@ kuesioner menampilkan pesan khusus bila akun yang masuk adalah admin.
 
 | Indikator | Target | Hasil nyata | Status |
 |---|---|---|---|
-| Build produksi & lint | Lulus tanpa error | `typecheck`, `lint`, `build` exit 0 (28 route) | Tercapai |
+| Build produksi & lint | Lulus tanpa error | `typecheck`, `lint`, `build` exit 0 (**29 route**) | Tercapai |
 | precision@3 (20 profil uji) | ≥ 0,80 dan > baseline | **0.967** vs baseline **0.400** | Tercapai |
 | Hard-filter pass | 100% | **100.0%** | Tercapai |
 | Rekomendasi deterministik | Sama pada dua kali jalan | **YA** | Tercapai |
 | Fallback pada profil uji | 0 | **0 dari 20 profil** | Tercapai |
 | Tampilan responsif | Tanpa overflow horizontal | `scrollWidth == clientWidth` (785px) di katalog, detail, kuesioner, admin | Tercapai |
 | Kepuasan pengguna nyata | ≥ 4,0 | **belum diuji pengguna nyata** | Belum terukur |
-| Waktu memilih < 2 menit | < 2 menit | alur 4 langkah; **belum diukur dengan pengguna** | Belum terukur |
+| Waktu memilih < 2 menit | < 2 menit | alur 5 langkah; **belum diukur dengan pengguna** | Belum terukur |
 
 ---
 
@@ -158,19 +163,21 @@ flowchart TB
     EV --> D2["data/products.json + data/quiz-questions.json"]
 ```
 
-### C.2 Model Data (6 tabel)
+### C.2 Model Data (8 tabel)
 
 | Tabel | Isi penting |
 |---|---|
 | `users` | id, nama, email unik, `password_hash`, role (`user`/`admin`), created_at |
 | `products` | nama, brand, kategori (6 pilihan), harga, deskripsi, `benefits[]`, `skin_types[]`, `concerns[]`, `needs[]`, `ingredients[]`, tekstur, bebas parfum/alkohol, popularitas, gambar, `is_active` |
 | `quiz_questions` | key, urutan `step`, judul, bantuan, tipe (`single`/`multi`), `dimension`, `weight`, `max_select`, `options` (JSONB), `is_active` |
-| `assessments` | jawaban `answers` (JSONB), kolom ringkasan lama (jenis kulit/keluhan/tekstur), `result_mode`, created_at |
+| `assessments` | jawaban `answers` (JSONB), kolom ringkasan lama (jenis kulit/keluhan/sensitivitas/tekstur), `result_mode`, created_at |
 | `recommendations` | assessment_id, product_id, skor, rank 1–3, `reasons[]` |
+| `recommendation_rules` | nama aturan, dimensi pemicu, nilai, bonus 0–5, alasan, `is_active` |
+| `recommendation_rule_products` | relasi banyak-ke-banyak aturan ↔ produk |
 | `feedback` | rating 1–5 (tabel dipertahankan, **tidak dipakai di UI/API versi ini**) |
 
 Relasi utama: satu pengguna punya banyak assessment; satu assessment punya maksimal tiga
-recommendation; recommendation menunjuk produk.
+recommendation; recommendation menunjuk produk; satu aturan dapat terhubung ke banyak produk.
 
 ### C.3 Rancangan AI (Aturan Berbobot)
 
@@ -180,17 +187,20 @@ recommendation; recommendation menunjuk produk.
    - jenis kulit cocok: **2**
    - setiap keluhan yang cocok: **3** (maksimal 3 keluhan)
    - kebutuhan utama cocok: **3**
+   - sensitivitas tinggi + produk bebas parfum: **2**
    - tekstur sesuai preferensi: **1**
-   - bonus **0,5** untuk produk bebas parfum bila sensitivitas tinggi (bila datanya ada)
-3. **Normalisasi**: skor dibagi skor maksimum profil → **persentase kecocokan** (0–100%).
-4. **Urutan**: skor tertinggi, lalu popularitas, lalu id terkecil (deterministik).
-5. **Alasan**: disusun dari atribut yang benar-benar cocok (jenis kulit, keluhan, kebutuhan,
-   tekstur, bebas parfum), maksimal 4 alasan.
-6. **Fallback jujur**: bila semua skor 0 → mode `popular_fallback` (urut popularitas, tanpa
+3. **Bonus aturan admin**: bila jawaban pengguna memenuhi aturan aktif (mis. jerawat atau kulit
+   berminyak), produk terkait mendapat bonus 0–5. Bonus **tidak bisa melewati filter jenis kulit**
+   dan total bonus per produk dibatasi **6 poin**. Maksimal 2 alasan dari aturan per produk.
+4. **Normalisasi**: skor dibagi skor maksimum profil → **persentase kecocokan** (0–100%).
+5. **Urutan**: skor tertinggi, lalu popularitas, lalu id terkecil (deterministik).
+6. **Alasan**: disusun dari atribut yang benar-benar cocok (jenis kulit, keluhan, kebutuhan,
+   sensitivitas, tekstur, aturan admin).
+7. **Fallback jujur**: bila semua skor 0 → mode `popular_fallback` (urut popularitas, tanpa
    persentase); bila tidak ada produk aktif → `no_candidate`.
 
 Bobot dimensi diambil dari tabel `quiz_questions` (kolom `weight`) dan dapat diubah admin tanpa
-mengubah kode. Nilai bawaan: jenis kulit 2, keluhan 3, kebutuhan 3, tekstur 1.
+mengubah kode. Nilai bawaan: jenis kulit 2, keluhan 3, kebutuhan 3, sensitivitas 2, tekstur 1.
 
 ### C.4 Alur Pengguna
 
@@ -201,7 +211,7 @@ sequenceDiagram
     participant API as POST /api/assessments
     participant DB as PostgreSQL
     participant R as recommender.ts
-    U->>H: Isi 4 pertanyaan, klik "Lihat rekomendasi"
+    U->>H: Isi 5 pertanyaan, klik "Lihat rekomendasi"
     H->>API: kirim jawaban (JSON) + cookie sesi
     API->>API: cek sesi (401) & validasi jawaban (422)
     API->>DB: INSERT assessments
@@ -219,14 +229,15 @@ sequenceDiagram
 |---|---|
 | `/` | Landing + katalog 24 produk, pencarian, filter kategori & jenis kulit |
 | `/produk/[id]` | Detail produk: gambar, harga, deskripsi, manfaat, jenis kulit, bahan |
-| `/kuesioner` | Kuesioner dinamis 4 langkah dengan progress bar |
-| `/hasil/[id]` | Ringkasan jawaban + 3 rekomendasi + kecocokan + alasan |
-| `/riwayat` | Daftar hasil milik pengguna (terbaru di atas) |
+| `/kuesioner` | Kuesioner dinamis 5 langkah dengan progress bar |
+| `/hasil/[id]` | Ringkasan jawaban + 3 rekomendasi + kecocokan + alasan + panduan rutinitas pagi/malam |
+| `/riwayat` | Daftar hasil milik pengguna (terbaru di atas) + panel perbandingan dua hasil |
 | `/login`, `/register` | Autentikasi dengan layout split-screen |
 | `/admin` | Dashboard statistik dari database |
 | `/admin/katalog` | Katalog tampilan admin |
 | `/admin/produk` | CRUD produk, pencarian/filter, unggah gambar |
 | `/admin/kuesioner` | CRUD pertanyaan, pilihan, urutan, dimensi & bobot |
+| `/admin/aturan` | CRUD aturan prioritas produk + pemilih produk terkait |
 
 ---
 
@@ -235,13 +246,18 @@ sequenceDiagram
 ### D.1 Fitur yang Berjalan
 
 - **Katalog & detail** — 24 produk Emina, gambar packshot resmi, harga Rupiah, filter dan pencarian.
-- **Kuesioner dinamis** — pertanyaan, pilihan, urutan, dimensi, dan bobot dibaca dari database;
-  validasi jumlah pilihan dan nilai yang sah.
-- **Rekomendasi** — top-3 deterministik, persentase kecocokan, alasan, dan fallback yang jujur.
-- **Riwayat** — hasil tersimpan per pengguna, detail hasil dapat dibuka kembali.
+- **Kuesioner dinamis** — 5 pertanyaan (termasuk sensitivitas); pertanyaan, pilihan, urutan,
+  dimensi, dan bobot dibaca dari database; validasi jumlah pilihan dan nilai yang sah.
+- **Rekomendasi** — top-3 deterministik, persentase kecocokan, alasan per produk, dan fallback yang
+  jujur.
+- **Rutinitas pagi/malam** — urutan berdasarkan kategori; memakai produk hasil kuesioner dan
+  pelengkap dari database yang tetap lolos filter jenis kulit.
+- **Riwayat** — hasil tersimpan per pengguna, detail dapat dibuka kembali, dan dua hasil dapat
+  dibandingkan tanpa klaim medis.
 - **Autentikasi** — register, login, logout, sesi JWT di cookie HttpOnly; halaman terlindungi.
 - **Admin** — dashboard (produk, pengguna, kuesioner, rekomendasi, grafik 7 hari), CRUD produk,
-  unggah gambar (PNG/JPG/WEBP maks. 2 MB) atau memakai URL, serta pengelolaan kuesioner.
+  unggah gambar (PNG/JPG/WEBP maks. 2 MB) atau memakai URL, pengelolaan kuesioner, serta
+  **pengelolaan aturan prioritas produk** dengan pemilih produk.
 - **Tampilan** — desain “playful beauty editorial” Emina, responsif, loading/empty/error state,
   notifikasi sukses, dan konfirmasi hapus.
 
@@ -264,8 +280,14 @@ di `docs/SCREENSHOT.md`.
 
 ```powershell
 npm install
-npm run db:init        # buat ulang tabel + seed 24 produk, 2 akun demo, 4 pertanyaan
+npm run db:init        # buat ulang tabel + seed 24 produk, 2 akun demo, 5 pertanyaan, 4 aturan
 npm run dev            # http://localhost:3000
+```
+
+Untuk database yang sudah berisi data, gunakan migrasi aman (tanpa menghapus data):
+
+```powershell
+npm run db:migrate
 ```
 
 Perintah verifikasi:
@@ -301,6 +323,7 @@ Akun demo: `admin@skinmatch.demo` / `admin1234` dan `user@skinmatch.demo` / `use
 ```text
 Jumlah profil uji     : 20 (kombinasi jenis kulit × kebutuhan)
 Jumlah produk katalog : 24
+Jumlah aturan bonus   : 4
 Profil dinilai        : 20
 
 Model (rule-based)  precision@3 = 0.967   recall@3 = 0.445   hard-filter pass = 100.0%
@@ -351,8 +374,9 @@ Model > baseline           : 0.967 vs 0.400 -> YA
 | recall@3 vs baseline | 0.445 vs 0.174 |
 | Hard-filter pass | 100% |
 | Fallback | 0 dari 20 profil |
-| Build & lint | Lulus |
-| Overflow horizontal | Tidak ada pada viewport 785px |
+| Build & lint | Lulus (29 route) |
+| Rutinitas & perbandingan | Diuji lewat API dan browser |
+| Overflow horizontal | Tidak ada pada viewport 390px dan desktop |
 
 ### F.2 KPI Bisnis: Rumus & Skenario (ASUMSI)
 
@@ -393,10 +417,12 @@ Semua angka pada tabel ini adalah **skenario**, bukan hasil pengukuran.
 ## H. Kesimpulan
 
 Emina × SkinMatch menunjukkan bahwa masalah pemilihan skincare bisa didekati dengan sistem
-rekomendasi sederhana yang **deterministik, dapat dijelaskan, dan dapat dikelola admin**. Dengan 4
-pertanyaan dan 24 produk nyata, model aturan berbobot mencapai precision@3 0.967 pada 20 profil uji,
-jauh di atas baseline popularitas 0.400. Keterbatasan utama bukan pada akurasi internal, melainkan
-pada validasi ke pengguna nyata dan kelengkapan katalog.
+rekomendasi sederhana yang **deterministik, dapat dijelaskan, dan dapat dikelola admin**. Dengan 5
+pertanyaan (termasuk sensitivitas) dan 24 produk nyata, model aturan berbobot mencapai precision@3
+0.967 pada 20 profil uji, jauh di atas baseline popularitas 0.400. Alasan per produk, rutinitas
+pagi/malam, riwayat, perbandingan, dan aturan prioritas admin membuat hasil tidak hanya berupa
+daftar produk, tetapi panduan yang bisa ditindaklanjuti. Keterbatasan utama bukan pada akurasi
+internal, melainkan pada validasi ke pengguna nyata dan kelengkapan katalog.
 
 ---
 
@@ -407,34 +433,43 @@ pada validasi ke pengguna nyata dan kelengkapan katalog.
 ```text
 npm run typecheck  -> exit 0
 npm run lint       -> exit 0
-npm run build      -> Compiled successfully (28 route)
+npm run build      -> Compiled successfully (29 route)
 npm run eval       -> precision@3 0.967, recall@3 0.445, baseline 0.400/0.174
 npm run db:products-> 12 baru, 12 diperbarui, total 24
 GET /api/products  -> 24 produk
+GET /api/quiz-questions -> 5 pertanyaan
+GET /api/admin/rules    -> 4 aturan
+Database           -> 3 pengguna, 24 produk, 5 pertanyaan, 8 kuesioner, 24 rekomendasi, 4 aturan
 ```
 
 ### L.2 Riwayat Commit (Git lokal, ringkas)
 
 ```text
+a3bcaa0 feat: halaman admin untuk mengelola aturan rekomendasi
+5adf041 feat: bandingkan dua hasil kuesioner di halaman riwayat
+4ac6c69 feat: perbarui halaman riwayat dengan detail profil dan empty state
+7f25bfb feat: panduan rutinitas skincare pagi dan malam
+6864fa7 feat: kartu hasil rekomendasi dengan alasan dan manfaat produk
+733b21f feat: tambah pertanyaan sensitivitas dan aturan rekomendasi admin
+be78c5d docs: selaraskan seluruh dokumen dengan implementasi Emina
 e9327d5 fix: sajikan packshot langsung agar latar putih menyatu dengan kartu
 58429e8 feat: tambah 12 produk resmi Emina dan sinkronisasi katalog
-fc29da9 style: rapikan panel cerita halaman daftar
-22a512c feat: samakan halaman daftar dengan layout split-screen
-15bac49 feat: desain ulang halaman masuk dengan layout split-screen
-0fdfd74 fix: rapikan latar packshot agar menyatu dengan kartu produk
-e27cdf5 feat: redesign Emina SkinMatch dengan katalog, kuesioner dinamis, dan admin baru
 ```
 
 ### L.3 File Penting
 
 | File | Fungsi |
 |---|---|
-| `src/lib/recommender.ts` | Mesin rekomendasi aturan berbobot |
+| `src/lib/recommender.ts` | Mesin rekomendasi aturan berbobot + bonus aturan admin |
+| `src/lib/rules.ts` | Memuat aturan rekomendasi dari database |
+| `src/lib/routine.ts` | Menyusun rutinitas pagi/malam dari produk di database |
 | `src/lib/quiz-config.ts` | Membaca pertanyaan & menurunkan profil dari jawaban |
 | `data/products.json` | 24 produk Emina + atribut katalog |
-| `data/quiz-questions.json` | 4 pertanyaan kuesioner bawaan |
-| `db/schema.sql` | Skema 6 tabel |
+| `data/quiz-questions.json` | 5 pertanyaan kuesioner bawaan |
+| `data/recommendation-rules.json` | 4 aturan prioritas bawaan |
+| `db/schema.sql` | Skema 8 tabel |
 | `scripts/init-db.mjs` | Seed database (destruktif) |
+| `scripts/migrate-features.mjs` | Migrasi aman untuk fitur baru |
 | `scripts/sync-products.mjs` | Sinkronisasi produk tanpa menghapus data lain |
 | `scripts/eval-recommender.ts` | Evaluasi precision/recall vs baseline |
 | `docs/PENGUJIAN.md` | Catatan pengujian black-box |
