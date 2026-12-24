@@ -8,18 +8,18 @@ import type { User as AppUser } from "@/lib/types";
 
 function BrandMark() {
   return (
-    <span className="flex items-center gap-2">
-      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose text-lg font-bold text-white shadow-[0_8px_18px_-12px_rgba(207,92,129,0.9)]">
+    <span className="flex items-center gap-2.5">
+      <span className="flex h-8 w-8 items-center justify-center border border-ink bg-ink font-display text-base leading-none text-bg">
         e
       </span>
       <span className="flex items-baseline gap-1.5">
-        <span className="font-display text-lg font-bold lowercase tracking-tight text-ink">
+        <span className="font-display text-lg lowercase leading-none tracking-tight text-ink">
           emina
         </span>
-        <span className="text-sm text-ink-soft">×</span>
-        <span className="font-display text-lg font-semibold tracking-tight text-rose-dark">
-          SkinMatch
+        <span className="text-[11px] leading-none text-ink-soft" aria-hidden="true">
+          ×
         </span>
+        <span className="kicker !text-[0.55rem]">SkinMatch</span>
       </span>
     </span>
   );
@@ -61,8 +61,10 @@ export default function Navbar() {
   function linkClass(href: string): string {
     const active =
       href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
-    return `rounded-lg px-3 py-2 text-sm font-medium transition ${
-      active ? "bg-pink text-rose-ink" : "text-ink-soft hover:bg-pink-soft hover:text-ink"
+    return `border-b pb-0.5 text-[11px] font-semibold uppercase tracking-[0.14em] transition ${
+      active
+        ? "border-ink text-ink"
+        : "border-transparent text-ink-soft hover:border-ink/40 hover:text-ink"
     }`;
   }
 
@@ -77,13 +79,13 @@ export default function Navbar() {
       ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line/80 bg-bg/90 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-ink/15 bg-bg/95 backdrop-blur-md">
       <div className="page-wrap flex h-16 items-center justify-between gap-4">
         <Link href="/" aria-label="Emina × SkinMatch, ke halaman katalog">
           <BrandMark />
         </Link>
 
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Navigasi utama">
+        <nav className="hidden items-center gap-6 md:flex" aria-label="Navigasi utama">
           {links.map((link) => (
             <Link key={link.href} href={link.href} className={linkClass(link.href)}>
               {link.label}
@@ -107,10 +109,14 @@ export default function Navbar() {
 
           {user && (
             <>
-              <span className="flex items-center gap-1.5 rounded-lg bg-white px-2.5 py-1.5 text-sm text-ink-soft ring-1 ring-line">
-                <User className="h-4 w-4 text-rose" aria-hidden="true" />
+              <span className="flex items-center gap-1.5 rounded-md border border-ink/15 bg-white px-2.5 py-1.5 text-sm text-ink-soft">
+                <User className="h-4 w-4 text-ink-soft" aria-hidden="true" />
                 <span className="max-w-[120px] truncate font-medium text-ink">{user.name}</span>
-                {isAdmin && <span className="chip chip-rose !text-[10px]">Admin</span>}
+                {isAdmin && (
+                  <span className="border border-ink/20 bg-butter-soft px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em] text-ink">
+                    Admin
+                  </span>
+                )}
               </span>
               <button
                 type="button"
@@ -146,7 +152,7 @@ export default function Navbar() {
                 key={link.href}
                 href={link.href}
                 onClick={() => setOpen(false)}
-                className={`${linkClass(link.href)} !text-base`}
+                className={`${linkClass(link.href)} !border-transparent !pb-2 !text-sm !font-semibold !tracking-[0.06em]`}
               >
                 {link.label}
               </Link>

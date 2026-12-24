@@ -832,3 +832,53 @@ Error — Perbaikan — File**. Entri ditulis jujur setelah langkah selesai.
   `docs/AGENT_LOG.md`, `docs/screenshots/*` (18 file).
 - **Commit:** `docs: perbarui pengujian dan dokumentasi fitur personalisasi`
 - **Menunggu mahasiswa:** periksa Tahap 7. Deploy online masih menunggu akun Neon/GitHub/Vercel.
+
+---
+
+## 2026-12-25 Redesain visual — “editorial color-block” untuk landing, katalog, dan hasil
+
+- **Prompt mahasiswa:** "apakah bisa membuat desain berwarna yang bagus dan seperti tidak kelihatan memakai AI",
+  lalu memilih arah **Editorial color-block** dengan cakupan **landing + katalog + hasil**.
+- **Yang dikerjakan:**
+  - Menetapkan bahasa visual editorial: judul serif **Fraunces**, teks isi **Inter**, garis tipis,
+    label kapital kecil, nomor besar, dan blok warna yang menyentuh tepi. Palet inti Emina tetap
+    (`#FFF8F5`, `#F8DCE6`, `#E97B9D`, `#DCD3F2`, `#342C35`) dengan aksen persimmon, butter, sage,
+    dan sky.
+  - **Landing** ditata ulang: hero asimetris + kolase produk, strip klaim, tiga langkah bernomor,
+    katalog dengan filter garis, dan ajakan kuesioner berlatar lavender.
+  - **Katalog**: kartu produk memakai bingkai warna bergantian dengan “mat” putih untuk packshot,
+    label kategori tunggal, harga dan jenis kulit yang ringkas; filter kategori menjadi tab garis.
+  - **Halaman hasil**: ringkasan profil menjadi lembar data berpetak, judul serif, kartu rekomendasi
+    dengan nomor peringkat besar, persentase kecocokan, manfaat, jenis kulit, dan blok alasan.
+  - **Rutinitas, navbar, footer, dan alert** diselaraskan dengan gaya yang sama tanpa mengubah logika.
+  - Memangkas **1px garis gelap bawaan** pada dua file packshot (`cleanser-niacinamide.png`,
+    `micellar-hyalubright.png`) agar tidak tampak sebagai garis di kartu.
+- **Hasil / bukti (nyata):**
+  - `npm run typecheck` exit 0; `npm run lint` exit 0; `npm run build` exit 0 (29 route).
+  - Pratinjau Chrome headless 1280×900 dan 390×844: landing, katalog, dan hasil diperiksa satu per
+    satu; tidak ada overflow horizontal; login demo `200`; `/hasil/8` tampil.
+  - Pemeriksaan piksel pada kartu katalog: tidak ada lagi garis panjang setelah packshot dipangkas.
+  - API `GET /api/products` 200 dan database tetap 24 produk.
+- **Error / kendala (sudah ditangani):**
+  - PostgreSQL lokal berhenti saat pengerjaan → login `500` dan API `ECONNREFUSED`; dinyalakan lagi
+    dengan `pg_ctl.exe`, lalu login `200`.
+  - Server pratinjau sempat mati karena perintah induk dihentikan → dijalankan ulang dengan
+    `Start-Process` dan diverifikasi `HTTP 200`.
+  - Packshot berlatar putih tampak seperti kotak di atas warna pastel → diberi mat putih dengan
+    bingkai warna; kategori yang tertulis dua kali dihapus salah satunya.
+  - Dua packshot memiliki garis gelap 1px di baris teratas → dipangkas 1px (produk tidak berubah).
+- **Perbaikan:** dokumentasi bahasa visual di `docs/DESIGN.md` diperbarui (Fraunces, aksen, bingkai
+  packshot). Screenshot dokumentasi **belum** diambil ulang pada langkah ini karena arah desain masih
+  mungkin disesuaikan; akan diperbarui setelah mahasiswa menyetujui tampilan.
+- **File:** `src/app/globals.css`, `src/app/layout.tsx`, `src/app/(site)/page.tsx`,
+  `src/app/(site)/hasil/[id]/page.tsx`, `src/components/ProductCard.tsx`,
+  `src/components/RecommendationCard.tsx`, `src/components/RoutineGuide.tsx`,
+  `src/components/Navbar.tsx`, `src/components/Footer.tsx`, `src/components/Alert.tsx`,
+  `public/products/cleanser-niacinamide.png`, `public/products/micellar-hyalubright.png`,
+  `docs/DESIGN.md`, `docs/AGENT_LOG.md`.
+- **Commit:** `feat: redesain editorial color-block untuk landing, katalog, dan hasil`
+- **Catatan:** permintaan awal menyebut Poppins/Inter; mahasiswa memilih arah editorial dengan serif
+  untuk judul, sehingga Fraunces dipakai untuk judul dan Inter tetap untuk teks isi. Palet inti dan
+  radius kartu 12px dipertahankan.
+- **Menunggu mahasiswa:** periksa tampilan. Bila setuju, langkah berikutnya mengambil ulang 18
+  screenshot dokumentasi dan menyelaraskan `docs/SCREENSHOT.md`.

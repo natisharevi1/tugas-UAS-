@@ -303,14 +303,18 @@ Kode status: **200** sukses, **201** dibuat, **401** belum login, **403** bukan 
 
 ### 6.2 Bahasa visual (Emina)
 
-- **Palet:** latar `#FFF8F5`, pink lembut `#F8DCE6`, rose `#E97B9D`, lavender `#DCD3F2`, teks
-  `#342C35`.
-- **Tipografi:** Poppins untuk judul, Inter untuk teks isi.
-- **Bentuk:** radius 12–16px, bayangan halus, kartu putih di atas latar krem-pink.
-- **Gaya:** “playful beauty editorial” — ceria, feminin, muda; tanpa gradasi neon, tanpa animasi
-  berlebihan, tanpa emoji di UI.
-- **Gambar produk:** packshot resmi dengan latar putih; disajikan langsung (tanpa optimizer) agar
-  putih menyatu dengan kartu.
+- **Palet inti:** latar `#FFF8F5`, pink lembut `#F8DCE6`, rose `#E97B9D`, lavender `#DCD3F2`, teks
+  `#342C35`. Aksen terkontrol: persimmon `#E4572E`, butter `#F2C14E`, sage `#7A9E7E`, sky
+  `#8DB4D9`, kertas `#F8EFE6`.
+- **Tipografi:** Fraunces (serif) untuk judul dan angka besar, Inter untuk teks isi dan kontrol.
+  Judul memakai italic sebagai aksen, bukan gradasi warna.
+- **Bentuk:** kartu radius 12px, garis tipis `#342C35` dengan opasitas rendah, bayangan nyaris rata;
+  label kecil huruf kapital dengan tracking lebar.
+- **Gaya:** “editorial color-block” — grid asimetris, blok warna yang menyentuh tepi, aturan tipis,
+  nomor besar, stiker miring secukupnya. Tanpa gradasi neon, glassmorphism, animasi berlebihan,
+  atau emoji di UI.
+- **Gambar produk:** packshot resmi diletakkan di atas “mat” putih dengan bingkai warna pastel yang
+  bergantian per kartu; disajikan langsung (tanpa optimizer) agar latar putih tetap bersih.
 
 ---
 

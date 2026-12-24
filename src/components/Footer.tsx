@@ -2,16 +2,19 @@ import Link from "next/link";
 
 export default function Footer() {
   return (
-    <footer className="mt-16 border-t border-line bg-white">
+    <footer className="mt-16 border-t border-ink/20 bg-paper">
       <div className="page-wrap grid gap-8 py-10 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-rose text-base font-bold text-white">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-8 w-8 items-center justify-center border border-ink bg-ink font-display text-base leading-none text-bg">
               e
             </span>
-            <span className="font-display text-base font-semibold">
-              emina <span className="text-ink-soft">×</span>{" "}
-              <span className="text-rose-dark">SkinMatch</span>
+            <span className="flex items-baseline gap-1.5">
+              <span className="font-display text-base lowercase leading-none">emina</span>
+              <span className="text-[11px] leading-none text-ink-soft" aria-hidden="true">
+                ×
+              </span>
+              <span className="kicker !text-[0.55rem]">SkinMatch</span>
             </span>
           </div>
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-ink-soft">
@@ -20,31 +23,27 @@ export default function Footer() {
           </p>
         </div>
         <div>
-          <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-ink">
-            Jelajahi
-          </p>
-          <ul className="mt-3 space-y-2 text-sm text-ink-soft">
+          <p className="kicker !text-[0.56rem] !text-ink-soft">Jelajahi</p>
+          <ul className="mt-3 space-y-2 text-sm text-ink">
             <li>
-              <Link href="/" className="hover:text-rose-dark">
+              <Link href="/" className="link-editorial">
                 Katalog produk
               </Link>
             </li>
             <li>
-              <Link href="/kuesioner" className="hover:text-rose-dark">
+              <Link href="/kuesioner" className="link-editorial">
                 Kuesioner kulit
               </Link>
             </li>
             <li>
-              <Link href="/riwayat" className="hover:text-rose-dark">
+              <Link href="/riwayat" className="link-editorial">
                 Riwayat hasil
               </Link>
             </li>
           </ul>
         </div>
         <div>
-          <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-ink">
-            Catatan
-          </p>
+          <p className="kicker !text-[0.56rem] !text-ink-soft">Catatan</p>
           <ul className="mt-3 space-y-2 text-sm text-ink-soft">
             <li>Nama, harga, dan foto produk berasal dari situs resmi Emina.</li>
             <li>Atribut katalog adalah data kurasi untuk prototipe, bukan katalog resmi Emina.</li>
@@ -53,8 +52,8 @@ export default function Footer() {
           </ul>
         </div>
       </div>
-      <div className="border-t border-line py-4 text-center text-xs text-ink-soft">
-        © 2026 SkinMatch × Emina — prototipe katalog &amp; rekomendasi skincare.
+      <div className="border-t border-ink/15 py-4 text-center text-[11px] uppercase tracking-[0.1em] text-ink-soft">
+        © 2026 SkinMatch × Emina — prototipe katalog &amp; rekomendasi skincare
       </div>
     </footer>
   );
