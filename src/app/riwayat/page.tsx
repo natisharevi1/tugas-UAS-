@@ -110,7 +110,7 @@ export default function RiwayatPage() {
                 <li key={item.id}>
                   <Link
                     href={`/hasil/${item.id}`}
-                    className="card block p-5 transition hover:border-[#cdb99f] hover:shadow-md"
+                    className="card card-lift block p-5"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0">

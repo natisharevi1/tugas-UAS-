@@ -39,7 +39,9 @@ export default function LoginPage() {
   return (
     <div className="page-wrap grid gap-8 py-12 md:grid-cols-[1fr_1fr] md:items-start">
       <div className="mx-auto w-full max-w-md">
-        <span className="eyebrow">Masuk</span>
+        <span className="eyebrow">
+          <span className="h-1.5 w-1.5 rounded-full bg-gold" aria-hidden="true" /> Masuk
+        </span>
         <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight">
           Selamat datang kembali
         </h1>
@@ -47,7 +49,15 @@ export default function LoginPage() {
           Masuk untuk mengisi kuesioner, melihat riwayat, dan menilai rekomendasi.
         </p>
 
-        <form onSubmit={handleSubmit} className="card mt-6 space-y-4 p-6" noValidate>
+        <form
+          onSubmit={handleSubmit}
+          className="card relative mt-6 space-y-4 overflow-hidden p-6"
+          noValidate
+        >
+          <span
+            className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#d9b479] via-[#e9c98f] to-[#c97d86]"
+            aria-hidden="true"
+          />
           {error && <Alert type="error">{error}</Alert>}
 
           <div>
@@ -95,13 +105,13 @@ export default function LoginPage() {
         </form>
       </div>
 
-      <aside className="card bg-[#fbf6ef] p-6">
+      <aside className="card overflow-hidden bg-gradient-to-br from-[#fdf8f1] to-[#f6ead9] p-6">
         <h2 className="font-display text-xl font-semibold">Akun demo</h2>
         <p className="mt-1 text-sm leading-relaxed text-stone-600">
           Untuk mencoba sistem tanpa mendaftar, gunakan akun dummy berikut:
         </p>
         <div className="mt-4 space-y-3">
-          <div className="rounded-2xl border border-[#eadfd2] bg-white p-4">
+          <div className="rounded-2xl border border-[#eadfd2] bg-white p-4 transition hover:border-[#dcc3a0] hover:shadow-[0_14px_28px_-26px_rgba(92,62,30,0.6)]">
             <p className="text-xs font-semibold uppercase tracking-wide text-gold-dark">Pengguna</p>
             <p className="mt-1 font-mono text-sm">user@skinmatch.demo</p>
             <p className="font-mono text-sm">user1234</p>
@@ -116,7 +126,7 @@ export default function LoginPage() {
               Isi otomatis
             </button>
           </div>
-          <div className="rounded-2xl border border-[#eadfd2] bg-white p-4">
+          <div className="rounded-2xl border border-[#eadfd2] bg-white p-4 transition hover:border-[#dcc3a0] hover:shadow-[0_14px_28px_-26px_rgba(92,62,30,0.6)]">
             <p className="text-xs font-semibold uppercase tracking-wide text-gold-dark">Admin</p>
             <p className="mt-1 font-mono text-sm">admin@skinmatch.demo</p>
             <p className="font-mono text-sm">admin1234</p>

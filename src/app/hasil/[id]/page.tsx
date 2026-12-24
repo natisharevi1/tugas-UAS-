@@ -105,7 +105,10 @@ export default function HasilPage() {
       <div className="mx-auto max-w-4xl">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <span className="eyebrow">Hasil rekomendasi</span>
+            <span className="eyebrow">
+              <span className="h-1.5 w-1.5 rounded-full bg-gold" aria-hidden="true" /> Hasil
+              rekomendasi
+            </span>
             <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
               Rekomendasi untuk Anda
             </h1>
@@ -124,7 +127,14 @@ export default function HasilPage() {
         </div>
 
         {/* Ringkasan jawaban */}
-        <section className="card mt-5 p-5" aria-label="Ringkasan jawaban kuesioner">
+        <section
+          className="card relative mt-5 overflow-hidden border-[#eadbc6] bg-gradient-to-br from-white to-[#fdf7ef] p-5"
+          aria-label="Ringkasan jawaban kuesioner"
+        >
+          <span
+            className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-[#e9c98f] to-[#c97d86]"
+            aria-hidden="true"
+          />
           <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-stone-500">
             Profil kulit Anda
           </h2>
@@ -201,7 +211,7 @@ export default function HasilPage() {
               {items.map((item) => (
                 <div key={item.product.id}>
                   <div className="mb-1.5 flex items-center gap-2 text-xs font-semibold text-stone-500">
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-ink text-[11px] text-white">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-[#2e2620] to-[#15110e] text-[11px] font-semibold text-[#eccd99]">
                       {item.rank}
                     </span>
                     Peringkat {item.rank}

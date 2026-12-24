@@ -55,7 +55,10 @@ function OptionButton({
     >
       <span>{children}</span>
       {selected && (
-        <span className="text-gold-dark" aria-hidden="true">
+        <span
+          className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gold text-[11px] font-bold text-white"
+          aria-hidden="true"
+        >
           ✓
         </span>
       )}
@@ -191,13 +194,16 @@ export default function QuizPage() {
       <div className="mx-auto w-full max-w-2xl">
         <div className="flex items-end justify-between gap-4">
           <div>
-            <span className="eyebrow">Kuesioner kulit</span>
+            <span className="eyebrow">
+              <span className="h-1.5 w-1.5 rounded-full bg-gold" aria-hidden="true" /> Kuesioner
+              kulit
+            </span>
             <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight">
               Kenali kebutuhan kulitmu
             </h1>
           </div>
-          <span className="whitespace-nowrap text-sm font-semibold text-stone-500">
-            {step + 1} / {TOTAL_STEPS}
+          <span className="rounded-full border border-[#e7d6bf] bg-white/70 px-3 py-1.5 text-xs font-semibold text-stone-600">
+            Langkah <span className="text-gold-dark">{step + 1}</span> / {TOTAL_STEPS}
           </span>
         </div>
 
@@ -210,12 +216,16 @@ export default function QuizPage() {
           aria-label="Kemajuan kuesioner"
         >
           <div
-            className="h-full rounded-full bg-gold transition-all duration-300"
+            className="h-full rounded-full bg-gradient-to-r from-[#d9b479] to-[#a97736] transition-all duration-300"
             style={{ width: `${progress}%` }}
           />
         </div>
 
-        <section className="card mt-5 p-6 sm:p-8">
+        <section className="card relative mt-5 overflow-hidden p-6 sm:p-8">
+          <span
+            className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#d9b479] via-[#e9c98f] to-[#c97d86]"
+            aria-hidden="true"
+          />
           {step === 0 && (
             <fieldset>
               <legend className="font-display text-xl font-semibold">

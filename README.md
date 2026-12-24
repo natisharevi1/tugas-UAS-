@@ -18,7 +18,7 @@ mengelola katalog produk dan melihat dashboard statistik.
 | Pengunjung | Landing page, katalog produk dengan filter kategori & pencarian, daftar akun, login (termasuk tombol isi otomatis akun demo) |
 | Pengguna | Kuesioner 7 langkah (jenis kulit, keluhan, sensitivitas, budget, tekstur, preferensi bebas parfum, riwayat iritasi), hasil 3 rekomendasi + skor kemiripan + alasan, riwayat kuesioner, rating bintang 1–5 untuk produk yang direkomendasikan |
 | Admin | Dashboard statistik (total pengguna, kuesioner, rating, rata-rata rating, produk terpopuler, sebaran jenis kulit), kelola produk (tambah, ubah, aktif/nonaktifkan, hapus) |
-| Umum | Sesi login aman (cookie HttpOnly), validasi input di server, pengecekan kepemilikan data, tampilan responsif |
+| Umum | Sesi login aman (cookie HttpOnly), validasi input di server, pengecekan kepemilikan data, tampilan responsif dengan palet krem–emas, kartu beranda yang menjelaskan alur AI, dan pita statistik berisi angka evaluasi nyata |
 
 ### Cara AI bekerja (ringkas)
 

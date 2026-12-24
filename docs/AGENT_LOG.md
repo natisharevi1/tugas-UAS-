@@ -251,3 +251,53 @@ Error — Perbaikan — File**. Entri ditulis jujur setelah langkah selesai.
 - **File:** `docs/DEPLOY.md`, `docs/AGENT_LOG.md`.
 - **Commit:** `docs: tambah panduan deploy Neon, GitHub, dan Vercel`.
 - **Menunggu mahasiswa:** login/daftar akun lalu konfirmasi untuk menjalankan langkah deploy bersama.
+
+---
+
+## 2026-12-24 Tahap 3.8 (lanjutan) — Desain ulang tampilan agar lebih menarik
+
+- **Prompt mahasiswa:** "buatkan desain yang lebih menarik".
+- **Yang dikerjakan:**
+  - Menyusun ulang sistem desain di `src/app/globals.css`: palet krem–emas yang lebih kaya, gradien
+    halus pada tombol/aksen, bayangan kartu berlapis, kelas baru `.card-lift` (efek angkat),
+    `.text-shine` (judul bergradien emas), `.glass`, `.rule-gold`, animasi `rise-in`/`drift`, dan
+    aturan `prefers-reduced-motion`.
+  - Navbar dibuat lengket dengan latar kaca (blur), logo berdering emas, dan status menu aktif yang
+    lebih jelas; tombol keluar kini langsung mengubah status pengguna tanpa menunggu refresh.
+  - Beranda ditulis ulang: hero baru ("Skincare yang benar-benar cocok. Bukan sekadar viral."),
+    kartu pratinjau hasil berlapis dengan chip "Hard filter" dan "Cosine similarity", pita
+    statistik (7 pertanyaan, 24 produk dummy, 3 rekomendasi, precision@3 0,956), bagian cara kerja
+    bernomor, panel gelap "Mengapa SkinMatch", dan ajakan menutup halaman.
+  - Halaman lain diselaraskan memakai komponen yang sama: login (aksen gradien + kartu akun demo),
+    register (panel manfaat gelap), kuesioner (indikator langkah, bilah kemajuan gradien, tanda
+    centang bulat), katalog, hasil, riwayat, dashboard admin (ikon statistik + bilah gradien), dan
+    footer bergradien.
+  - Tiga screenshot dokumentasi (`01-landing`, `02-hasil-rekomendasi`, `03-dashboard-admin`)
+    diambil ulang dari build produksi terbaru (1200×861).
+- **Hasil/bukti:**
+  - `npm run lint` → exit 0; `npm run typecheck` → exit 0; `npm run build` → exit 0
+    ("✓ Compiled successfully in 2.5s").
+  - Diperiksa langsung di browser pada lebar 800 px (beranda, login, register, katalog, kuesioner,
+    hasil, riwayat, dashboard, kelola produk): tidak ada elemen yang saling menimpa setelah
+    perbaikan; judul panjang yang membuat kolom sempit dipersingkat dan grid diubah ke `lg`/`xl`.
+  - Angka di beranda memakai data nyata: 24 produk, 7 pertanyaan, 3 rekomendasi, precision@3 0,956
+    dari `npm run eval` (60 profil uji dummy) — bukan angka karangan.
+- **Error:**
+  - `next dev` menambahkan blok aturan otomatis (penanda `nextjs-agent-rules`) ke `AGENTS.md`.
+  - Tiga masalah tata letak saat pemeriksaan: badge mengambang menutupi nama produk di kartu hero;
+    judul "dipertanggungjawabkan" memaksa kolom grid menyempit; hero dua kolom terlalu sempit pada
+    800 px.
+- **Perbaikan:**
+  - Blok tambahan `AGENTS.md` di-revert agar kontrak kerja tetap asli (tidak di-commit).
+  - Badge dipindah menjadi chip di dalam kartu; judul diganti "Rekomendasi yang bisa diperiksa";
+    hero dan panel gelap memakai dua kolom hanya pada layar lebar (`lg`), sehingga di tablet
+    tampil satu kolom yang rapi.
+- **File:** `src/app/globals.css`, `src/app/page.tsx`, `src/app/login/page.tsx`,
+  `src/app/register/page.tsx`, `src/app/quiz/page.tsx`,
+  `src/app/produk/page.tsx`, `src/app/hasil/[id]/page.tsx`, `src/app/riwayat/page.tsx`,
+  `src/app/admin/page.tsx`, `src/components/Navbar.tsx`, `src/components/Footer.tsx`,
+  `src/components/ProductCard.tsx`, `docs/DESIGN.md` (§6.1), `README.md`,
+  `docs/screenshots/*.png`, `docs/AGENT_LOG.md`.
+- **Commit:** `feat: perbarui desain antarmuka dan screenshot dokumentasi`.
+- **Menunggu mahasiswa:** konfirmasi tampilan sudah sesuai, lalu lanjut deploy atau lengkapi
+  screenshot sesuai `docs/SCREENSHOT.md`.

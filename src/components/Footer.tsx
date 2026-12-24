@@ -2,7 +2,11 @@ import Link from "next/link";
 
 export default function Footer() {
   return (
-    <footer className="mt-16 bg-ink text-stone-300">
+    <footer className="relative mt-16 bg-gradient-to-b from-[#241e19] to-[#15110e] text-stone-300">
+      <span
+        className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#c99a54]/60 to-transparent"
+        aria-hidden="true"
+      />
       <div className="page-wrap grid gap-8 py-10 md:grid-cols-[1.2fr_1fr_1fr]">
         <div>
           <div className="flex items-center gap-2.5">

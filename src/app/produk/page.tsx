@@ -66,7 +66,9 @@ export default function ProdukPage() {
     <div className="page-wrap py-10">
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <span className="eyebrow">Katalog</span>
+          <span className="eyebrow">
+            <span className="h-1.5 w-1.5 rounded-full bg-gold" aria-hidden="true" /> Katalog
+          </span>
           <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
             Katalog produk perawatan kulit
           </h1>

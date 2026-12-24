@@ -127,7 +127,9 @@ export default function AdminDashboardPage() {
     <div className="page-wrap py-10">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <span className="eyebrow">Admin</span>
+          <span className="eyebrow">
+            <span className="h-1.5 w-1.5 rounded-full bg-gold" aria-hidden="true" /> Admin
+          </span>
           <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight">
             Dashboard SkinMatch
           </h1>
@@ -147,12 +149,15 @@ export default function AdminDashboardPage() {
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map((stat) => (
-          <div key={stat.label} className="card p-5">
+          <div key={stat.label} className="card card-lift p-5">
             <div className="flex items-center justify-between">
               <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">
                 {stat.label}
               </p>
-              <span className="text-xl" aria-hidden="true">
+              <span
+                className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#f8efe1] to-[#f0e2cd] text-lg ring-1 ring-[#ecdfcc]"
+                aria-hidden="true"
+              >
                 {stat.emoji}
               </span>
             </div>
@@ -186,7 +191,7 @@ export default function AdminDashboardPage() {
                     </div>
                     <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[#efe4d7]">
                       <div
-                        className="h-full rounded-full bg-gold"
+                        className="h-full rounded-full bg-gradient-to-r from-[#d9b479] to-[#a97736]"
                         style={{ width: `${Math.max(6, (product.recommended_count / max) * 100)}%` }}
                       />
                     </div>
@@ -248,7 +253,7 @@ export default function AdminDashboardPage() {
                   <span className="w-24 shrink-0 font-medium">{label}</span>
                   <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-[#efe4d7]">
                     <div
-                      className="h-full rounded-full bg-sage"
+                      className="h-full rounded-full bg-gradient-to-r from-[#9fbaa5] to-[#5d7d66]"
                       style={{ width: `${Math.max(4, (row.count / maxSkinCount) * 100)}%` }}
                     />
                   </div>

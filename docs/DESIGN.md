@@ -349,6 +349,30 @@ Semua handler admin memanggil `requireAdmin()` → 401 jika belum login, **403**
 +--------------------------------------------------------------------+
 ```
 
+### 6.1 Bahasa visual (diperbarui 24 Des 2026)
+
+Wireframe di atas menjelaskan **isi** tiap halaman, bukan ukuran atau warna persisnya. Tampilan
+memakai satu sistem desain yang konsisten:
+
+- **Palet:** krem `#fbf6f0` sebagai latar, tinta `#211c18` untuk teks utama, emas `#b8894b` untuk
+  aksen utama, plus sage (hijau lembut) dan rose (merah lembut) untuk chip atribut produk.
+  Gradien emas dipakai tipis-tipis pada tombol utama, garis aksen, dan bilah skor.
+- **Tipografi:** Georgia (serif) untuk judul dan angka besar, sans-serif sistem untuk teks isi.
+- **Komponen yang dipakai ulang** (di `src/app/globals.css`): `.card` (sudut 1,375rem + bayangan
+  lembut), `.card-lift` (efek angkat saat kursor di atas kartu), `.btn` (+ varian `-primary`,
+  `-gold`, `-outline`, `-ghost`, `-danger`), `.chip` (+ `-gold`, `-sage`, `-rose`), `.option-pill`
+  (pilihan kuesioner dengan status `aria-pressed`), `.field-input`, `.eyebrow`, dan `.skeleton`.
+- **Pola halaman:** navbar lengket (sticky) semi-transparan; hero dua kolom pada layar ≥1024 px
+  dan satu kolom di bawahnya; kartu pratinjau hasil berlapis; pita statistik berisi angka nyata
+  (7 pertanyaan, 24 produk dummy, 3 rekomendasi, precision@3 0,956); panel gelap untuk bagian
+  "Mengapa SkinMatch".
+- **Aksesibilitas:** fokus keyboard terlihat (`:focus-visible`), kontras teks dijaga, animasi
+  dinonaktifkan bila pengguna memilih `prefers-reduced-motion`, dan status pilihan tidak hanya
+  dibedakan oleh warna (ada tanda centang dan `aria-pressed`).
+
+> Catatan jujur: angka yang tampil di beranda bukan karangan. 0,956 adalah precision@3 dari
+> `npm run eval` pada 60 profil uji dummy, dan 24/7/3 berasal dari katalog serta kuesioner.
+
 ---
 
 ## 7. Navigasi & Pembatasan Halaman

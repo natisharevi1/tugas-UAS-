@@ -29,26 +29,30 @@ export default function Navbar() {
     try {
       await fetch("/api/auth/logout", { method: "POST" });
     } finally {
+      setUser(null);
+      setLoggingOut(false);
       router.push("/");
       router.refresh();
-      setLoggingOut(false);
     }
   }
 
   function linkClass(href: string): string {
     const active =
       href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
-    return `rounded-full px-2.5 py-1.5 text-sm font-medium transition sm:px-3 ${
-      active ? "bg-ink text-white" : "text-stone-700 hover:bg-sand"
+    return `rounded-full px-3 py-1.5 text-sm font-medium transition ${
+      active
+        ? "bg-ink text-[#f4dfbc] shadow-[0_8px_18px_-12px_rgba(23,19,15,0.9)]"
+        : "text-stone-700 hover:bg-sand/80 hover:text-ink"
     }`;
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#eadfd2] bg-cream/90 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-[#e9dccd]/80 bg-cream/75 shadow-[0_10px_30px_-28px_rgba(33,28,24,0.6)] backdrop-blur-xl">
       <div className="page-wrap flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
-        <Link href="/" className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-ink font-display text-lg font-bold text-[#e9c98f]">
+        <Link href="/" className="group flex items-center gap-2.5">
+          <span className="relative flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[#2e2620] to-[#15110e] font-display text-lg font-bold text-[#eccd99] shadow-[0_10px_20px_-14px_rgba(23,19,15,0.9)] ring-1 ring-[#c9a266]/40 transition group-hover:ring-[#c9a266]/80">
             S
+            <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-gold-soft" aria-hidden="true" />
           </span>
           <span className="leading-tight">
             <span className="block font-display text-lg font-semibold tracking-tight">
@@ -60,7 +64,7 @@ export default function Navbar() {
           </span>
         </Link>
 
-        <nav className="order-3 flex w-full flex-wrap items-center gap-1 md:order-2 md:w-auto">
+        <nav className="order-3 flex w-full flex-wrap items-center gap-1 border-t border-[#ece0d2]/70 pt-2 md:order-2 md:w-auto md:border-0 md:pt-0">
           <Link href="/produk" className={linkClass("/produk")}>
             Katalog
           </Link>

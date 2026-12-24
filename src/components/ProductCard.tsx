@@ -42,19 +42,29 @@ export default function ProductCard({
   const extraConcerns = product.concerns.length - 2;
 
   return (
-    <article className="card flex h-full flex-col p-4">
+    <article className="card card-lift group flex h-full flex-col p-4">
       <div
-        className="relative flex h-28 items-start justify-between overflow-hidden rounded-2xl p-3"
+        className="relative flex h-32 items-start justify-between overflow-hidden rounded-[1.1rem] p-3 ring-1 ring-white/60"
         style={{ background: style.gradient }}
       >
         <span className="chip bg-white/80 backdrop-blur">{CATEGORY_LABELS[product.category]}</span>
-        <span className="pr-1 text-4xl" aria-hidden="true">
+        <span
+          className="pr-1 text-4xl drop-shadow-sm transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3"
+          aria-hidden="true"
+        >
           {style.emoji}
         </span>
-        <span className="absolute -bottom-6 -right-4 h-24 w-24 rounded-full bg-white/30" aria-hidden="true" />
+        <span
+          className="absolute -bottom-8 -right-6 h-28 w-28 rounded-full bg-white/40"
+          aria-hidden="true"
+        />
+        <span
+          className="absolute -bottom-14 left-6 h-24 w-24 rounded-full bg-white/20"
+          aria-hidden="true"
+        />
       </div>
 
-      <div className="mt-3 flex flex-1 flex-col">
+      <div className="mt-3.5 flex flex-1 flex-col">
         <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-gold-dark">
           {product.brand}
         </p>
@@ -84,7 +94,7 @@ export default function ProductCard({
         </div>
 
         {item && (
-          <div className="mt-4 flex-1 rounded-2xl bg-[#fbf6ef] p-3">
+          <div className="mt-4 flex-1 rounded-2xl border border-[#f0e3d2] bg-gradient-to-br from-[#fdf8f0] to-[#fbf2e6] p-3.5">
             {item.matchPercent !== null ? (
               <>
                 <div className="flex items-baseline justify-between">
@@ -101,7 +111,7 @@ export default function ProductCard({
                   aria-label={`Skor kemiripan ${item.matchPercent} persen`}
                 >
                   <div
-                    className="h-full rounded-full bg-gold"
+                    className="h-full rounded-full bg-gradient-to-r from-[#d9b479] to-[#a97736]"
                     style={{ width: `${Math.max(4, item.matchPercent)}%` }}
                   />
                 </div>
