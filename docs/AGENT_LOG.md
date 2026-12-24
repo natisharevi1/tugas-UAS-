@@ -685,3 +685,30 @@ Error — Perbaikan — File**. Entri ditulis jujur setelah langkah selesai.
   `src/app/(site)/hasil/[id]/page.tsx`, `src/components/Footer.tsx`, `docs/AGENT_LOG.md`.
 - **Commit:** `feat: panduan rutinitas skincare pagi dan malam`
 - **Menunggu mahasiswa:** periksa Tahap 3; ketik "LANJUT" untuk Tahap 4 (riwayat).
+
+---
+
+## 2026-12-25 Pengembangan lanjutan — Tahap 4: halaman riwayat
+
+- **Prompt mahasiswa:** "Lanjut".
+- **Yang dikerjakan:**
+  - Merombak kartu riwayat agar menampilkan: tanggal pengisian, jenis kulit, sensitivitas,
+    kebutuhan skincare, seluruh permasalahan kulit, jumlah produk yang direkomendasikan,
+    produk utama, dan tombol **Lihat Hasil** (selalu terlihat, termasuk di layar kecil).
+  - Empty state memakai pesan yang diminta: "Kamu belum memiliki riwayat rekomendasi.
+    Yuk, kenali kebutuhan kulitmu terlebih dahulu!" dengan tombol **Mulai Kuesioner**.
+  - Urutan tetap dari yang terbaru (API: `created_at DESC, id DESC`).
+  - Memastikan riwayat hanya milik pengguna yang login.
+- **Hasil / bukti (nyata):**
+  - Akun demo: 7 kartu riwayat tampil; tanggal, chip kulit/sensitivitas, kebutuhan,
+    permasalahan, jumlah produk, dan tombol Lihat Hasil terlihat.
+  - Akun uji baru tanpa riwayat: empty state tampil dengan pesan & tombol yang diminta;
+    `GET /api/assessments` = 0; membuka assessment milik akun lain = **403**.
+  - Akun uji dihapus kembali; jumlah pengguna kembali 3 dan data asli tidak berubah.
+  - `npm run typecheck`, `npm run lint`, `npm run build` exit 0.
+- **Error:** tidak ada.
+- **Perbaikan:** tombol "Lihat Hasil" yang sebelumnya tersembunyi di mobile kini selalu tampil
+  di baris bawah kartu.
+- **File:** `src/app/(site)/riwayat/page.tsx`, `docs/AGENT_LOG.md`.
+- **Commit:** `feat: perbarui halaman riwayat dengan detail profil dan empty state`
+- **Menunggu mahasiswa:** periksa Tahap 4; ketik "LANJUT" untuk Tahap 5 (perbandingan hasil).

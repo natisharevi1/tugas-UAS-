@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { ArrowRight, CalendarDays, ClipboardList, ImageIcon, Sparkles } from "lucide-react";
 import Alert from "@/components/Alert";
 import EmptyState from "@/components/EmptyState";
-import { formatTanggal } from "@/lib/labels";
+import { SENSITIVITY_LABELS, formatTanggal } from "@/lib/labels";
 import { labelForValue } from "@/lib/quiz-config";
 import { useQuizQuestions } from "@/lib/useQuizQuestions";
 import type { AssessmentSummary, User } from "@/lib/types";
@@ -129,8 +129,8 @@ export default function RiwayatPage() {
           {!loading && !needLogin && !error && items.length === 0 && (
             <EmptyState
               icon={<ClipboardList className="h-6 w-6" />}
-              title="Belum ada riwayat kuesioner"
-              description="Isi kuesioner pertamamu untuk mendapatkan rekomendasi produk yang dipersonalisasi."
+              title="Yuk, kenali kebutuhan kulitmu"
+              description="Kamu belum memiliki riwayat rekomendasi. Yuk, kenali kebutuhan kulitmu terlebih dahulu!"
               action={
                 isAdmin ? undefined : (
                   <Link href="/kuesioner" className="btn btn-primary">
@@ -145,8 +145,18 @@ export default function RiwayatPage() {
             <ul className="space-y-3">
               {items.map((item) => (
                 <li key={item.id}>
-                  <Link href={`/hasil/${item.id}`} className="card card-lift block p-4">
-                    <div className="flex items-center gap-4">
+                  <Link href={`/hasil/${item.id}`} className="card card-lift block p-4 sm:p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-xs text-ink-soft">
+                        <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+                        {formatTanggal(item.created_at)}
+                      </span>
+                      <span className="chip !px-2 !py-0.5 text-[11px]">
+                        {MODE_LABELS[item.result_mode]}
+                      </span>
+                    </div>
+
+                    <div className="mt-3 flex items-start gap-4">
                       <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-white">
                         {item.top_product_image ? (
                           <Image
@@ -165,37 +175,48 @@ export default function RiwayatPage() {
                       </div>
 
                       <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-1.5">
+                        <div className="flex flex-wrap gap-1.5">
                           {item.profile.skin_type && (
                             <span className="chip chip-rose">
                               Kulit {labelForValue(questions, item.profile.skin_type)}
                             </span>
                           )}
-                          {item.profile.concerns.slice(0, 2).map((concern) => (
-                            <span key={concern} className="chip">
-                              {labelForValue(questions, concern)}
+                          {item.profile.sensitivity && (
+                            <span className="chip chip-lavender">
+                              Sensitivitas {SENSITIVITY_LABELS[item.profile.sensitivity]}
                             </span>
-                          ))}
-                          {item.profile.concerns.length > 2 && (
-                            <span className="chip">+{item.profile.concerns.length - 2}</span>
                           )}
                         </div>
-                        <p className="mt-1.5 line-clamp-1 text-sm font-semibold text-ink">
-                          {item.top_product_name ?? "Belum ada rekomendasi"}
-                        </p>
-                        <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-ink-soft">
-                          <span className="inline-flex items-center gap-1">
-                            <CalendarDays className="h-3 w-3" aria-hidden="true" />
-                            {formatTanggal(item.created_at)}
-                          </span>
-                          <span aria-hidden="true">·</span>
-                          <span>{MODE_LABELS[item.result_mode]}</span>
-                          <span aria-hidden="true">·</span>
-                          <span>{item.item_count} produk</span>
-                        </p>
-                      </div>
 
-                      <span className="hidden shrink-0 items-center gap-1 text-xs font-semibold text-rose-dark sm:flex">
+                        <dl className="mt-2 space-y-1 text-xs">
+                          <div className="flex gap-1.5">
+                            <dt className="shrink-0 font-semibold text-ink-soft">Kebutuhan:</dt>
+                            <dd className="text-ink">
+                              {item.profile.need
+                                ? labelForValue(questions, item.profile.need)
+                                : "Belum diisi"}
+                            </dd>
+                          </div>
+                          <div className="flex gap-1.5">
+                            <dt className="shrink-0 font-semibold text-ink-soft">Permasalahan:</dt>
+                            <dd className="text-ink">
+                              {item.profile.concerns.length > 0
+                                ? item.profile.concerns
+                                    .map((concern) => labelForValue(questions, concern))
+                                    .join(", ")
+                                : "Tidak ada masalah khusus"}
+                            </dd>
+                          </div>
+                        </dl>
+                      </div>
+                    </div>
+
+                    <div className="mt-3 flex items-center justify-between gap-3 border-t border-line pt-3">
+                      <span className="min-w-0 truncate text-xs text-ink-soft">
+                        {item.item_count} produk direkomendasikan
+                        {item.top_product_name ? ` · ${item.top_product_name}` : ""}
+                      </span>
+                      <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-rose-dark">
                         Lihat Hasil
                         <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </span>
