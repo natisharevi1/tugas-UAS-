@@ -1,16 +1,51 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { Check, ChevronLeft, ChevronRight, Lock, Sparkles } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import {
+  ArrowRight,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Lock,
+  RefreshCw,
+  Sparkles,
+} from "lucide-react";
 import Alert from "@/components/Alert";
-import { activeQuestions } from "@/lib/quiz-config";
+import { formatTanggal } from "@/lib/labels";
+import { activeQuestions, labelForValue } from "@/lib/quiz-config";
 import { useQuizQuestions } from "@/lib/useQuizQuestions";
-import type { AnswerMap, User } from "@/lib/types";
+import type { AnswerMap, AssessmentSummary, User } from "@/lib/types";
 
 export default function KuesionerPage() {
+  return (
+    <Suspense fallback={<KuesionerFallback />}>
+      <KuesionerContent />
+    </Suspense>
+  );
+}
+
+function KuesionerFallback() {
+  return (
+    <div className="page-wrap py-14">
+      <div className="mx-auto max-w-2xl">
+        <div className="skeleton h-4 w-40" />
+        <div className="skeleton mt-4 h-2 w-full" />
+        <div className="card mt-5 p-8">
+          <div className="skeleton h-7 w-3/4" />
+          <div className="skeleton mt-3 h-4 w-1/2" />
+          <div className="skeleton mt-6 h-14 w-full" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function KuesionerContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const wantsNew = searchParams.get("mulai") === "1";
   const questions = activeQuestions(useQuizQuestions());
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<AnswerMap>({});
@@ -19,16 +54,30 @@ export default function KuesionerPage() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [checking, setChecking] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [latest, setLatest] = useState<AssessmentSummary | null>(null);
+  const [started, setStarted] = useState(false);
 
   useEffect(() => {
     let active = true;
-    fetch("/api/auth/me", { cache: "no-store" })
-      .then(async (res) => (res.ok ? ((await res.json()) as { user: User }).user : null))
-      .catch(() => null)
-      .then((user) => {
+    Promise.all([
+      fetch("/api/auth/me", { cache: "no-store" })
+        .then(async (res) => (res.ok ? ((await res.json()) as { user: User }).user : null))
+        .catch(() => null),
+      fetch("/api/assessments", { cache: "no-store" })
+        .then(async (res) => {
+          if (!res.ok) return null;
+          const body = (await res.json().catch(() => ({}))) as {
+            assessments?: AssessmentSummary[];
+          };
+          return body.assessments?.[0] ?? null;
+        })
+        .catch(() => null),
+    ])
+      .then(([user, latestAssessment]) => {
         if (!active) return;
         if (user?.role === "admin") setIsAdmin(true);
         if (!user) setNeedLogin(true);
+        else setLatest(latestAssessment);
       })
       .finally(() => {
         if (active) setChecking(false);
@@ -169,6 +218,71 @@ export default function KuesionerPage() {
             <div className="skeleton mt-6 h-14 w-full" />
             <div className="skeleton mt-3 h-14 w-full" />
           </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (latest && !started && !wantsNew) {
+    return (
+      <div className="page-wrap py-12">
+        <div className="mx-auto w-full max-w-2xl">
+          <span className="kicker">
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            Kuesioner kulit
+          </span>
+          <h1 className="mt-2 font-display text-3xl leading-tight tracking-tight sm:text-4xl">
+            Kamu sudah punya hasil.
+          </h1>
+          <p className="mt-2 max-w-lg text-sm leading-relaxed text-ink-soft">
+            Hasil kuesioner terakhirmu masih tersimpan. Lihat hasilnya dulu, atau isi kuesioner baru
+            kalau kondisi kulitmu sudah berubah.
+          </p>
+
+          <div className="mt-6 border border-ink/25 bg-white">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ink/15 bg-paper px-5 py-2.5">
+              <span className="kicker !text-ink-soft">Hasil terakhir</span>
+              <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-soft">
+                #{latest.id}
+              </span>
+            </div>
+            <dl className="grid gap-4 p-5 sm:grid-cols-3">
+              <div>
+                <dt className="kicker !text-[0.55rem] !text-ink-soft">Tanggal</dt>
+                <dd className="mt-1 font-display text-lg leading-snug">
+                  {formatTanggal(latest.created_at)}
+                </dd>
+              </div>
+              <div>
+                <dt className="kicker !text-[0.55rem] !text-ink-soft">Jenis kulit</dt>
+                <dd className="mt-1 font-display text-lg leading-snug">
+                  {latest.profile.skin_type
+                    ? labelForValue(questions, latest.profile.skin_type)
+                    : "—"}
+                </dd>
+              </div>
+              <div>
+                <dt className="kicker !text-[0.55rem] !text-ink-soft">Kebutuhan</dt>
+                <dd className="mt-1 font-display text-lg leading-snug">
+                  {latest.profile.need ? labelForValue(questions, latest.profile.need) : "—"}
+                </dd>
+              </div>
+            </dl>
+          </div>
+
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <Link href={`/hasil/${latest.id}`} className="btn btn-primary">
+              Lihat hasil saya
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+            <button type="button" onClick={() => setStarted(true)} className="btn btn-outline">
+              <RefreshCw className="h-4 w-4" aria-hidden="true" />
+              Isi kuesioner baru
+            </button>
+          </div>
+          <p className="mt-4 text-xs leading-relaxed text-ink-soft">
+            Mengisi kuesioner baru akan menambah riwayat. Hasil lama tetap tersimpan.
+          </p>
         </div>
       </div>
     );

@@ -143,7 +143,7 @@ export default function HasilPage() {
             </p>
           </div>
           {isOwner && (
-            <Link href="/kuesioner" className="btn btn-outline btn-sm shrink-0">
+            <Link href="/kuesioner?mulai=1" className="btn btn-outline btn-sm shrink-0">
               <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
               Ulangi kuesioner
             </Link>

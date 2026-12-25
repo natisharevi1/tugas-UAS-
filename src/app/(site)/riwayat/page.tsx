@@ -85,7 +85,7 @@ export default function RiwayatPage() {
             </p>
           </div>
           {!isAdmin && (
-            <Link href="/kuesioner" className="btn btn-primary btn-sm">
+            <Link href="/kuesioner?mulai=1" className="btn btn-primary btn-sm">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               Kuesioner baru
             </Link>
