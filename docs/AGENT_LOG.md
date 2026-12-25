@@ -882,3 +882,40 @@ Error — Perbaikan — File**. Entri ditulis jujur setelah langkah selesai.
   radius kartu 12px dipertahankan.
 - **Menunggu mahasiswa:** periksa tampilan. Bila setuju, langkah berikutnya mengambil ulang 18
   screenshot dokumentasi dan menyelaraskan `docs/SCREENSHOT.md`.
+
+---
+
+## 2026-12-25 Dokumentasi — 18 screenshot diperbarui ke desain editorial
+
+- **Prompt mahasiswa:** "lanjutkan agar sistem berisi gambarnya".
+- **Yang dikerjakan:**
+  - Mengambil ulang seluruh **18 screenshot** di `docs/screenshots/` dari aplikasi hasil build
+    produksi (`http://127.0.0.1:3100`) memakai Chrome headless + CDP. Ukuran desktop 1280×900,
+    mobile 390×844; khusus form aturan 1280×1050 agar seluruh form terlihat.
+  - Skenario yang direkam: login akun demo, kuesioner dijawab tiga langkah agar pertanyaan
+    sensitivitas tampil, panel bandingkan **#3 (sensitif) vs #8 (berminyak)**, dan modal tambah aturan.
+  - Perbaikan yang ditemukan saat memeriksa hasil screenshot:
+    - Halaman login dan register masih menulis **"4 langkah"/"4 pertanyaan"**, padahal kuesioner
+      berisi **5 pertanyaan** → teks diperbaiki menjadi 5.
+    - Badge "Kecocokan 100%" di hero menutupi nama produk dan label "Pilihan #1" → badge digeser ke
+      atas baris caption dan label dibuat tidak terpotong dua baris.
+    - Aktivitas di dashboard admin masih menampilkan **nama akun uji yang asli** → nama akun uji
+      diganti menjadi **"Pengguna Uji"** di database demo. Data lain (email, riwayat, jumlah) tidak
+      diubah.
+- **Hasil / bukti:**
+  - 18 file PNG tertimpa dan diperiksa satu per satu (landing, katalog, detail, kuesioner, hasil,
+    rutinitas, riwayat, perbandingan, login, register, 5 halaman admin, form aturan, mobile).
+  - `npm run typecheck` exit 0; `npm run lint` exit 0; `npm run build` exit 0; login demo user dan
+    admin `200`; API produk `200`.
+- **Error / kendala (sudah ditangani):**
+  - Profil Chrome menyimpan sesi admin dari proses sebelumnya, sehingga percobaan pertama membuat
+    `01`, `10`, dan `11` tampil sebagai admin. Diperbaiki dengan logout sebelum mengambil ulang.
+  - Tiga screenshot sempat memakai navbar admin pada landing publik; diambil ulang setelah logout.
+- **File:** `docs/screenshots/*` (18 file), `docs/SCREENSHOT.md`, `docs/AGENT_LOG.md`,
+  `src/app/(site)/page.tsx`, `src/app/(site)/login/page.tsx`, `src/app/(site)/register/page.tsx`.
+- **Commit:** `fix: selaraskan jumlah langkah kuesioner dan posisi badge hero` dan
+  `docs: perbarui 18 screenshot dokumentasi desain editorial`.
+- **Catatan:** data akun uji hanya diubah namanya menjadi "Pengguna Uji" agar screenshot bebas nama
+  pribadi; akun dan riwayatnya tetap ada. Angka dashboard mengikuti database saat pengambilan
+  (24 produk, 3 pengguna, 9 kuesioner, 27 rekomendasi).
+- **Menunggu mahasiswa:** periksa screenshot. Deploy online masih menunggu akun Neon/GitHub/Vercel.

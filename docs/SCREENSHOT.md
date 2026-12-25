@@ -4,13 +4,14 @@ Dokumen ini memandu penggunaan tangkapan layar untuk laporan & slide. Semua file
 `docs/screenshots/` dan diambil dari aplikasi yang berjalan lokal
 (`http://127.0.0.1:3100`) pada **25 Desember 2026**.
 
-- Screenshot desktop: viewport **1280×900**.
+- Screenshot desktop: viewport **1280×900**. Khusus `17-form-aturan.png` memakai **1280×1050**
+  agar seluruh isi form terlihat.
 - Screenshot mobile: viewport **390×844**.
 - Data yang tampil adalah data demo. Produk memakai nama, harga, dan packshot resmi Emina;
   atribut katalog adalah data kurasi prototipe.
 
 > Catatan: tidak ada email atau data pribadi asli di dalam gambar. Akun yang tampil adalah akun
-> demo (`Pengguna Demo` dan `Admin Emina`).
+> demo (`Pengguna Demo` dan `Admin Emina`) serta satu akun uji berlabel `Pengguna Uji`.
 
 ## 1. Daftar File (18 screenshot)
 
@@ -21,7 +22,7 @@ Dokumen ini memandu penggunaan tangkapan layar untuk laporan & slide. Semua file
 | `03-detail-produk.png` | `/produk/15` | Packshot, harga, deskripsi, manfaat, jenis kulit, bahan |
 | `04-kuesioner.png` | `/kuesioner` | Langkah 1 dari 5, progress bar 20%, pilihan jenis kulit |
 | `05-kuesioner-sensitivitas.png` | `/kuesioner` | Langkah 4 dari 5: pertanyaan sensitivitas (Rendah/Sedang/Tinggi) |
-| `06-hasil.png` | `/hasil/8` | Ringkasan profil + sensitivitas, 3 kartu rekomendasi, kecocokan |
+| `06-hasil.png` | `/hasil/8` | Ringkasan profil (termasuk sensitivitas) + awal 3 kartu rekomendasi dengan persentase kecocokan |
 | `07-rutinitas.png` | `/hasil/8` (digulir) | Panduan rutinitas pagi & malam dengan urutan dan produk |
 | `08-riwayat.png` | `/riwayat` | Kartu riwayat: tanggal, kulit, sensitivitas, kebutuhan, keluhan, produk |
 | `09-perbandingan.png` | `/riwayat` | Panel bandingkan dua hasil (#3 sensitif vs #8 berminyak) |
