@@ -11,7 +11,8 @@
     "eval": "tsx scripts/eval-recommender.ts",
     "db:init": "node --env-file=.env.local scripts/init-db.mjs",
     "db:products": "node --env-file=.env.local scripts/sync-products.mjs",
-    "db:migrate": "node --env-file=.env.local scripts/migrate-features.mjs"
+    "db:migrate": "node --env-file=.env.local scripts/migrate-features.mjs",
+    "smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
