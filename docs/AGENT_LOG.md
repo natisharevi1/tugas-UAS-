@@ -919,3 +919,48 @@ Error — Perbaikan — File**. Entri ditulis jujur setelah langkah selesai.
   pribadi; akun dan riwayatnya tetap ada. Angka dashboard mengikuti database saat pengambilan
   (24 produk, 3 pengguna, 9 kuesioner, 27 rekomendasi).
 - **Menunggu mahasiswa:** periksa screenshot. Deploy online masih menunggu akun Neon/GitHub/Vercel.
+
+---
+
+## 2026-12-25 Kuesioner — pilihan sebelum mengulang kuesioner
+
+- **Prompt mahasiswa:** "jika sudah mengisi kuisioner maka jangan mengulangi dulu berikan pilihan
+  untuk pengguna apakah ingin mengulang kuisioner atau tetap di halaman yang sudah muncul di
+  setelah kuisioner".
+- **Yang dikerjakan:**
+  - Halaman `/kuesioner` sekarang membaca `GET /api/assessments`. Jika pengguna sudah punya hasil,
+    yang tampil lebih dulu adalah layar pilihan berisi ringkasan hasil terakhir (nomor, tanggal,
+    jenis kulit, kebutuhan) dengan dua tombol: **Lihat hasil saya** (ke `/hasil/{id}`) dan
+    **Isi kuesioner baru**.
+  - Kuesioner baru hanya terbuka setelah pengguna memilih “Isi kuesioner baru”.
+  - Tombol yang memang bermaksud mengulang — **Ulangi kuesioner** di halaman hasil dan
+    **Kuesioner baru** di riwayat — memakai `/kuesioner?mulai=1` agar langsung membuka kuesioner.
+  - Admin tetap melihat layar “Admin tidak mengisi kuesioner”. Pengguna yang belum masuk tetap bisa
+    mengisi kuesioner seperti sebelumnya.
+  - Menambah screenshot `19-kuesioner-pilihan.png`; memperbarui `04`, `05`, `08`, dan `12` karena
+    alur kuesioner dan data demo berubah. `docs/SCREENSHOT.md`, `docs/DESIGN.md`, dan
+    `docs/PENGUJIAN.md` diselaraskan.
+- **Hasil / bukti (pengujian otomatis Chrome + CDP):**
+  - `gateShown: true`, ringkasan menampilkan hasil terakhir `#16` (Berminyak, Mengontrol minyak).
+  - `primaryHref: /hasil/16`; klik tombol membuka `/hasil/16` dan judul hasil tampil.
+  - `retakeOpensQuiz: true` (tombol “Isi kuesioner baru”).
+  - `retakeFromResult: true` (tombol “Ulangi kuesioner” langsung membuka kuesioner).
+  - `directQuiz: true` dan `directSkipsGate: true` untuk `/kuesioner?mulai=1`.
+  - `guestQuiz: true`, `guestNoGate: true`, `guestAlert: true`.
+  - `adminScreen: true` untuk akun admin.
+  - `npm run typecheck` exit 0; `npm run lint` exit 0; `npm run build` exit 0.
+- **Error / kendala (sudah ditangani):**
+  - Percobaan pertama membaca `?mulai=1` lewat `useState` initializer; pada navigasi client-side
+    dari halaman hasil, layar pilihan tetap muncul. Diperbaiki dengan `useSearchParams()` di dalam
+    `Suspense`, lalu diuji ulang dan berhasil.
+  - `next build` sempat gagal `EPERM` karena server lokal masih memegang folder `.next`; server
+    dihentikan dan `.next` dihapus sebelum build.
+  - Database demo bertambah satu hasil (`#16`) saat pengambilan screenshot, sehingga angka dashboard
+    menjadi 10 kuesioner dan 30 rekomendasi. Screenshot `08` dan `12` diambil ulang agar sesuai.
+- **File:** `src/app/(site)/kuesioner/page.tsx`, `src/app/(site)/hasil/[id]/page.tsx`,
+  `src/app/(site)/riwayat/page.tsx`, `docs/screenshots/04,05,08,12,19`, `docs/SCREENSHOT.md`,
+  `docs/DESIGN.md`, `docs/PENGUJIAN.md`, `docs/AGENT_LOG.md`.
+- **Commit:** `feat: beri pilihan sebelum mengulang kuesioner` dan
+  `docs: catat pilihan ulang kuesioner dan perbarui screenshot`.
+- **Menunggu mahasiswa:** coba alur kuesioner dengan akun demo. Deploy masih menunggu akun
+  Neon/GitHub/Vercel.

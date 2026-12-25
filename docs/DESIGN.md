@@ -291,7 +291,7 @@ Kode status: **200** sukses, **201** dibuat, **401** belum login, **403** bukan 
 |---|---|
 | `/` | Hero “Kenali kulitmu. Temukan skincare-mu.”, 24 kartu produk, pencarian, filter kategori & jenis kulit |
 | `/produk/[id]` | Gambar besar, harga, deskripsi, manfaat, jenis kulit, bahan, tombol kembali |
-| `/kuesioner` | Progress bar, 5 pertanyaan (termasuk sensitivitas), satu pertanyaan per langkah, pilihan dengan hint, validasi |
+| `/kuesioner` | Progress bar, 5 pertanyaan (termasuk sensitivitas), satu pertanyaan per langkah, pilihan dengan hint, validasi. Jika pengguna sudah punya hasil, tampil pilihan **Lihat hasil saya** atau **Isi kuesioner baru** lebih dahulu |
 | `/hasil/[id]` | Ringkasan jawaban, 3 kartu rekomendasi + persentase + alasan, panduan rutinitas pagi/malam, disclaimer |
 | `/riwayat` | Daftar hasil terbaru di atas (tanggal, profil, jumlah produk), empty state, panel perbandingan dua hasil |
 | `/login`, `/register` | Layout split-screen: panel cerita brand + formulir |

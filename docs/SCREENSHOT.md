@@ -13,15 +13,15 @@ Dokumen ini memandu penggunaan tangkapan layar untuk laporan & slide. Semua file
 > Catatan: tidak ada email atau data pribadi asli di dalam gambar. Akun yang tampil adalah akun
 > demo (`Pengguna Demo` dan `Admin Emina`) serta satu akun uji berlabel `Pengguna Uji`.
 
-## 1. Daftar File (18 screenshot)
+## 1. Daftar File (19 screenshot)
 
 | File | Halaman | Isi yang terlihat |
 |---|---|---|
 | `01-landing.png` | `/` | Hero “Kenali kulitmu…”, ringkasan cara kerja, awal katalog |
 | `02-katalog.png` | `/` (digulir) | Grid 24 kartu Emina, pencarian, filter kategori & jenis kulit |
 | `03-detail-produk.png` | `/produk/15` | Packshot, harga, deskripsi, manfaat, jenis kulit, bahan |
-| `04-kuesioner.png` | `/kuesioner` | Langkah 1 dari 5, progress bar 20%, pilihan jenis kulit |
-| `05-kuesioner-sensitivitas.png` | `/kuesioner` | Langkah 4 dari 5: pertanyaan sensitivitas (Rendah/Sedang/Tinggi) |
+| `04-kuesioner.png` | `/kuesioner?mulai=1` | Langkah 1 dari 5 setelah memilih “Isi kuesioner baru”, progress bar 20%, pilihan jenis kulit |
+| `05-kuesioner-sensitivitas.png` | `/kuesioner?mulai=1` | Langkah 4 dari 5: pertanyaan sensitivitas (Rendah/Sedang/Tinggi) |
 | `06-hasil.png` | `/hasil/8` | Ringkasan profil (termasuk sensitivitas) + awal 3 kartu rekomendasi dengan persentase kecocokan |
 | `07-rutinitas.png` | `/hasil/8` (digulir) | Panduan rutinitas pagi & malam dengan urutan dan produk |
 | `08-riwayat.png` | `/riwayat` | Kartu riwayat: tanggal, kulit, sensitivitas, kebutuhan, keluhan, produk |
@@ -35,6 +35,7 @@ Dokumen ini memandu penggunaan tangkapan layar untuk laporan & slide. Semua file
 | `16-admin-aturan.png` | `/admin/aturan` | Empat aturan prioritas produk, bonus, alasan, produk terkait |
 | `17-form-aturan.png` | `/admin/aturan` | Form tambah aturan + pemilih produk dengan pencarian |
 | `18-mobile-landing.png` | `/` (390px) | Tampilan ponsel: navbar menu, hero, tombol aksi |
+| `19-kuesioner-pilihan.png` | `/kuesioner` | Pengguna yang sudah punya hasil: pilihan “Lihat hasil saya” atau “Isi kuesioner baru” |
 
 ## 2. Cara Mengambil Ulang
 
@@ -43,21 +44,23 @@ Dokumen ini memandu penggunaan tangkapan layar untuk laporan & slide. Semua file
    - Admin: `admin@skinmatch.demo` / `admin1234`
    - Pengguna: `user@skinmatch.demo` / `user1234`
 3. Atur jendela desktop ±1280px; untuk uji mobile pakai DevTools → mode perangkat ±390px.
-4. Simpan ke `docs/screenshots/` dengan nama di atas agar tautan dokumen tetap valid.
-5. Pastikan tidak ada data pribadi asli, notifikasi pribadi, atau tab lain yang ikut terlihat.
+4. Akun pengguna demo sudah punya riwayat, sehingga `/kuesioner` menampilkan pilihan lebih dahulu.
+   Untuk merekam kuesioner, klik **Isi kuesioner baru** atau buka `/kuesioner?mulai=1`.
+5. Simpan ke `docs/screenshots/` dengan nama di atas agar tautan dokumen tetap valid.
+6. Pastikan tidak ada data pribadi asli, notifikasi pribadi, atau tab lain yang ikut terlihat.
 
 Skrip otomatis (Chrome headless + CDP) dipakai untuk mengambil ulang seluruh daftar sekaligus;
 skrip tidak disimpan di repo karena memakai cookie sesi demo sementara.
 
 ## 3. Checklist Sebelum Dikumpulkan
 
-- [x] 18 screenshot inti tersedia dan dinamai sesuai daftar.
+- [x] 19 screenshot inti tersedia dan dinamai sesuai daftar.
 - [x] Tidak ada email/data pribadi asli di gambar.
 - [x] Angka di dashboard konsisten dengan database demo (bukan angka tetap).
 - [x] Screenshot mobile menunjukkan layout tidak terpotong secara horizontal.
 - [x] Halaman admin hanya menampilkan menu admin; halaman pengguna tanpa menu admin.
-- [x] Screenshot baru memuat fitur tambahan: sensitivitas, alasan, rutinitas, perbandingan,
-      dan aturan admin.
+- [x] Screenshot baru memuat fitur tambahan: pilihan ulang kuesioner, sensitivitas, alasan,
+      rutinitas, perbandingan, dan aturan admin.
 
 ## 4. Catatan untuk Presentasi
 

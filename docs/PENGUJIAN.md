@@ -185,6 +185,8 @@ Angka dihitung dari query database, bukan konstanta.
 | `/` | hero, 24 kartu produk, gambar termuat, filter & pencarian | berhasil; packshot tampil bersih di latar putih |
 | `/kuesioner` | progress bar 20% → 100%, **5 langkah**, tombol Kembali/Lanjut | berhasil; langkah 1 "Lanjut" nonaktif sebelum memilih |
 | `/kuesioner` langkah 4 | pertanyaan sensitivitas Rendah/Sedang/Tinggi | berhasil |
+| `/kuesioner` (sudah punya hasil) | layar pilihan “Kamu sudah punya hasil”, ringkasan hasil terakhir, tombol **Lihat hasil saya** dan **Isi kuesioner baru** | berhasil; hasil terbaru terbuka, kuesioner baru hanya terbuka setelah memilih |
+| `/kuesioner?mulai=1` | kuesioner langsung terbuka tanpa layar pilihan | berhasil (dipakai tombol “Ulangi kuesioner” dan “Kuesioner baru”) |
 | `/hasil/8` | ringkasan profil + sensitivitas, 3 kartu (foto, kategori, manfaat, jenis kulit, alasan, tombol detail) | berhasil |
 | `/hasil/8` (digulir) | rutinitas pagi & malam berurutan + catatan | berhasil |
 | `/riwayat` | tanggal, jenis kulit, sensitivitas, kebutuhan, keluhan, jumlah produk, tombol "Lihat Hasil" | berhasil |
