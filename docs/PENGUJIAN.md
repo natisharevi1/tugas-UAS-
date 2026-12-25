@@ -242,6 +242,49 @@ menampilkan 6 produk sesuai harapan.
 
 ---
 
+### 4.2 Simulasi deploy dengan database kosong (25 Desember 2026)
+
+Tujuan: membuktikan aplikasi tidak bergantung pada data lama di komputer lokal. Database sementara
+`skinmatch_deploy_check` dibuat di PostgreSQL lokal, diisi lewat `scripts/init-db.mjs` (perintah
+yang sama dengan yang akan dipakai untuk Neon), lalu server produksi dijalankan di port 3101
+dengan `DATABASE_URL` ke database baru itu.
+
+Output `init-db` (nyata):
+
+```text
+[ok] 21 perintah SQL dijalankan (tabel dibuat ulang).
+[ok] 2 akun demo dibuat: admin@skinmatch.demo, user@skinmatch.demo
+[ok] 24 produk Emina dimasukkan.
+[ok] 5 pertanyaan kuesioner dimasukkan.
+[ok] 4 contoh aturan rekomendasi dimasukkan.
+[ok] 3 contoh riwayat kuesioner dummy dimasukkan.
+[verifikasi] tabel : assessments, feedback, products, quiz_questions,
+             recommendation_rule_products, recommendation_rules, recommendations, users
+[verifikasi] produk : 24, pengguna : 2, pertanyaan : 5, kuesioner : 3
+```
+
+Hasil uji API pada server produksi + database kosong:
+
+| Uji | Hasil |
+|---|---|
+| `GET /` | 200 |
+| `GET /api/products` | 24 |
+| `GET /api/quiz-questions` | 5 |
+| Tamu `GET /api/assessments` | 401 |
+| Tamu `GET /api/admin/dashboard` | 401 |
+| Register pengguna baru | 201, cookie `sm_session` terpasang, role `user` |
+| Submit kuesioner | 201, 3 item, mode `rule_match` |
+| Detail hasil sendiri | 200, 3 item, 2 alasan per produk, rutinitas `morning` + `night` |
+| Riwayat pengguna baru | 1 |
+| Login admin demo | 200 |
+| Dashboard admin | produk 24, pengguna 3, kuesioner 4, rekomendasi 12 |
+| Admin submit kuesioner | 403 "Admin tidak mengisi kuesioner..." |
+
+Database sementara dihapus setelah uji; data demo utama (10 kuesioner, 30 rekomendasi) tidak
+berubah.
+
+---
+
 ## 5. Evaluasi AI (`npm run eval`, output nyata)
 
 ```text

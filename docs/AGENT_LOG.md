@@ -1038,3 +1038,39 @@ Error — Perbaikan — File**. Entri ditulis jujur setelah langkah selesai.
   aplikasi pada tahap ini.
 - **Commit:** `docs: catat hasil audit menyeluruh dan koreksi tabel akses halaman`.
 - **Menunggu mahasiswa:** deploy online masih menunggu akun Neon/GitHub/Vercel.
+
+---
+
+## 2026-12-25 Persiapan Deploy — simulasi database kosong
+
+- **Prompt mahasiswa:** "lanjut" (melanjutkan persiapan deploy).
+- **Yang dikerjakan:**
+  - Memeriksa ulang `docs/DEPLOY.md`, `.env.example`, `.gitignore`, `next.config.ts`, dan skrip
+    database. Semua halaman berupa komponen klien, sehingga `next build` tidak membutuhkan
+    database saat build — cocok untuk Vercel.
+  - Membuat database sementara `skinmatch_deploy_check`, menjalankan `scripts/init-db.mjs` dengan
+    `DATABASE_URL` ke database itu (perintah yang sama seperti untuk Neon), lalu menjalankan
+    `next start -p 3101` dengan database baru tersebut.
+  - Menguji API pada database kosong: katalog, pertanyaan, register, submit kuesioner, detail
+    hasil, riwayat, login admin, dashboard, dan penolakan admin mengisi kuesioner.
+  - Memperbarui `docs/DEPLOY.md` (bagian 1.1 + perbaikan catatan versi Node) dan
+    `docs/PENGUJIAN.md` (bagian 4.2).
+- **Hasil / bukti (nyata):**
+  - `init-db`: 21 perintah SQL, 2 akun demo, 24 produk, 5 pertanyaan, 4 aturan, 3 kuesioner dummy,
+    8 tabel.
+  - `GET /` 200; `/api/products` 24; `/api/quiz-questions` 5.
+  - Tamu: `/api/assessments` 401, `/api/admin/dashboard` 401.
+  - Register 201 + cookie `sm_session`; submit kuesioner 201 dengan 3 rekomendasi `rule_match`;
+    detail sendiri 200 (3 item, 2 alasan/produk, rutinitas pagi/malam); riwayat 1.
+  - Login admin 200; dashboard 24 produk, 3 pengguna, 4 kuesioner, 12 rekomendasi; admin submit
+    kuesioner 403.
+  - Database sementara dihapus; data demo utama tetap 10 kuesioner dan 30 rekomendasi.
+- **Error / kendala (sudah ditangani):**
+  - Skrip pembuat database sementara sempat gagal `ERR_MODULE_NOT_FOUND` karena dijalankan dari
+    folder temp (di luar `node_modules`); dipindah sementara ke folder proyek lalu dihapus.
+  - `--env-file` sempat gagal membaca `DATABASE_URL` karena file ditulis dengan BOM; file env
+    sementara ditulis ulang tanpa BOM.
+- **File:** `docs/DEPLOY.md`, `docs/PENGUJIAN.md`, `docs/AGENT_LOG.md`. Tidak ada perubahan kode
+  aplikasi.
+- **Commit:** `docs: catat simulasi deploy dengan database kosong`.
+- **Menunggu mahasiswa:** akun Neon/GitHub/Vercel untuk deploy online.

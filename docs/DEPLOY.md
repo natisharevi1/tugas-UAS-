@@ -2,7 +2,9 @@
 
 Panduan ini dipakai untuk langkah **3.10 Deploy** (Vercel + Neon + GitHub). Hanya bagian yang
 memang bisa dijalankan yang ditulis; tidak ada langkah yang diklaim sudah berhasil sebelum dicoba.
-**Status saat dokumen ini diperbarui: deploy belum dilakukan** (menunggu akun Neon/GitHub/Vercel).
+**Status saat dokumen ini diperbarui: deploy online belum dilakukan** (menunggu akun
+Neon/GitHub/Vercel). Alur database kosong → `init-db` → aplikasi sudah disimulasikan lokal
+dan lulus (§1.1).
 
 > **Aturan keamanan:** jangan menempelkan connection string, token GitHub, atau `SESSION_SECRET`
 > ke chat/commit. Nilai rahasia diisi langsung di terminal atau dashboard Vercel.
@@ -64,6 +66,45 @@ Perkiraan waktu: 20–30 menit. Lakukan berurutan: **Neon → GitHub → Vercel 
 
 > Jika koneksi pooled gagal saat membuat tabel, ulangi memakai **direct connection** (tanpa
 > `-pooler`) khusus untuk `init-db`, lalu pakai pooled untuk aplikasi.
+
+### 1.1 Simulasi database kosong (sudah dicoba lokal, 25 Des 2026)
+
+Sebelum memakai Neon, alur "database baru → init-db → aplikasi jalan" diuji lokal memakai
+database PostgreSQL sementara (`skinmatch_deploy_check`) agar data demo tidak tersentuh.
+Hasil nyata:
+
+```text
+[ok] 21 perintah SQL dijalankan (tabel dibuat ulang).
+[ok] 2 akun demo dibuat: admin@skinmatch.demo, user@skinmatch.demo
+[ok] 24 produk Emina dimasukkan.
+[ok] 5 pertanyaan kuesioner dimasukkan.
+[ok] 4 contoh aturan rekomendasi dimasukkan.
+[ok] 3 contoh riwayat kuesioner dummy dimasukkan.
+[verifikasi] tabel : assessments, feedback, products, quiz_questions,
+             recommendation_rule_products, recommendation_rules, recommendations, users
+[verifikasi] produk : 24, pengguna : 2, pertanyaan : 5, kuesioner : 3
+```
+
+Server produksi (`next start -p 3101`) lalu dijalankan dengan `DATABASE_URL` ke database kosong
+tersebut. Hasil uji API:
+
+| Uji | Hasil |
+|---|---|
+| `GET /` | 200 |
+| `GET /api/products` | 24 produk |
+| `GET /api/quiz-questions` | 5 pertanyaan |
+| Tamu `GET /api/assessments` | 401 |
+| Tamu `GET /api/admin/dashboard` | 401 |
+| Register pengguna baru | 201, cookie `sm_session` terpasang, role `user` |
+| Submit kuesioner | 201, 3 rekomendasi, mode `rule_match` |
+| Detail hasil sendiri | 200, 3 item, 2 alasan/produk, rutinitas `morning`/`night` |
+| Riwayat pengguna baru | 1 hasil |
+| Login admin demo | 200 |
+| Dashboard admin | 24 produk, 3 pengguna, 4 kuesioner, 12 rekomendasi |
+| Admin submit kuesioner | 403 dengan pesan "Admin tidak mengisi kuesioner..." |
+
+Database sementara dihapus setelah uji. Artinya yang tersisa saat deploy hanyalah mengisi
+connection string Neon — tidak ada perubahan kode yang dibutuhkan.
 
 ---
 
@@ -161,7 +202,7 @@ Catat hasil nyata (tanggal, URL, langkah yang gagal) di `docs/AGENT_LOG.md`.
 | Gambar unggahan hilang setelah redeploy | filesystem Vercel sementara | Gunakan URL gambar atau object storage |
 | Packshot terlihat kotak abu-abu | optimizer mengubah latar putih | Pastikan komponen `<Image>` memakai `unoptimized` |
 | Push ditolak `Authentication failed` | token salah/kedaluwarsa | Buat PAT baru dengan scope `repo` |
-| Build lokal sukses, Vercel gagal | versi Node/env berbeda | Set Node 20+ di Vercel; cek log build lengkap |
+| Build lokal sukses, Vercel gagal | versi Node/env berbeda | Next.js 16 butuh Node 20.9+; pilih Node 22 (default Vercel) dan cek log build lengkap |
 
 ---
 
