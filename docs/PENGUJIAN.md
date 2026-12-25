@@ -454,12 +454,15 @@ sehingga evaluasi mengukur konsistensi internal sistem, bukan kepuasan pengguna 
 
 ## 6. Batasan yang Diketahui
 
-1. Diuji di lokal (satu mesin), belum di hosting publik.
+1. Uji fungsional lengkap dilakukan di lokal; di hosting publik (Vercel + Neon) sudah diuji ulang
+   alur utama + 9 pemeriksaan uji asap, tetapi belum diuji pada banyak pengguna/perangkat nyata.
 2. Upload gambar disimpan di filesystem; di hosting serverless file bisa hilang setelah redeploy.
    Untuk produksi gunakan kolom URL gambar.
 3. Tabel admin (produk & kuesioner) memakai `overflow-x-auto` pada layar sempit; konten tetap
    dapat diakses dengan menggeser tabel.
 4. Fitur rating/feedback sudah dihapus dari UI dan API; tabel `feedback` masih ada di schema.
 5. Rekomendasi bersifat panduan, bukan diagnosis medis.
-6. Kategori toner/serum/masker belum ada karena listing resmi yang terverifikasi belum lengkap;
-   rutinitas otomatis melewati kategori yang tidak tersedia.
+6. Kategori toner/serum/masker belum ada produknya karena listing resmi yang terverifikasi belum
+   lengkap. Chip kategori tetap tampil mengikuti daftar kategori sistem, sehingga memilih
+   Toner/Serum/Perawatan akan menampilkan keadaan kosong (bukan galat). Rutinitas otomatis melewati
+   kategori yang tidak tersedia.

@@ -175,3 +175,19 @@ Angka berasal dari output nyata `npm run eval`; rincian ada di `docs/PENGUJIAN.m
   dan API.
 - Panduan kerja agen ada di `AGENTS.md`; catatan pengujian di `docs/PENGUJIAN.md` dan
   `docs/AGENT_LOG.md`.
+
+---
+
+## Batasan yang Diketahui
+
+1. Prototipe akademik: **bukan diagnosis medis** dan **tidak terafiliasi** dengan Emina.
+2. Upload gambar admin disimpan di filesystem; di Vercel file bisa hilang setelah redeploy.
+   Untuk produksi gunakan kolom **URL gambar**.
+3. Katalog berisi 24 produk: 13 pembersih, 6 pelembap, 5 tabir surya. Toner, serum, dan masker
+   belum dimasukkan karena listing resmi yang terverifikasi belum lengkap. Chip kategori tetap
+   tampil dan menampilkan keadaan kosong (bukan galat).
+4. Evaluasi AI memakai ground truth dummy, sehingga mengukur konsistensi internal sistem, bukan
+   kepuasan pengguna nyata.
+5. Fitur rating 1–5 sudah dihapus dari UI/API; tabel `feedback` hanya tersisa di schema.
+
+Rincian lengkap: `docs/PENGUJIAN.md` §6.

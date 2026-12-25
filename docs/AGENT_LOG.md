@@ -1265,3 +1265,32 @@ Error — Perbaikan — File**. Entri ditulis jujur setelah langkah selesai.
 - **File:** `docs/PRD.md`, `docs/DESIGN.md`, `docs/LAPORAN.md`, `docs/RENCANA.md`, `AGENTS.md`,
   `docs/DEPLOY.md`, `docs/PENGUJIAN.md`, `docs/SLIDE.md`, `docs/AGENT_LOG.md`.
 - **Commit:** `docs: selaraskan status live dan catat uji manual produksi`.
+
+## 2026-12-26 Audit akhir — konsistensi dokumen dan gerbang kualitas
+
+- **Prompt mahasiswa:** "lanjut".
+- **Yang dikerjakan:**
+  - Memindai seluruh `docs/*.md` + `README.md` untuk klaim yang sudah tidak berlaku
+    ("belum di hosting publik"), angka yang tidak cocok, dan tautan/anchor rusak.
+  - Memeriksa 19 file `docs/screenshots/` terhadap daftar di `docs/SCREENSHOT.md`:
+    semua nama di daftar ada, tidak ada file yatim.
+  - Mencatat batasan yang belum tertulis jujur: chip kategori Toner/Serum/Perawatan tetap
+    tampil walau belum ada produknya, dan jumlah produk per kategori
+    (13 pembersih, 6 pelembap, 5 tabir surya).
+  - Menambahkan bagian **Batasan yang Diketahui** di `README.md` agar mudah dibaca dosen.
+  - Memastikan tidak ada perubahan kode setelah build terverifikasi, lalu menjalankan ulang
+    pemeriksaan statis.
+- **Hasil / bukti (nyata):**
+  - `git diff --stat c3385e2 HEAD -- src public db scripts package.json next.config.ts tsconfig.json`
+    → **kosong** (kode tidak berubah sejak build sukses 29 route).
+  - `npm run typecheck` → **exit 0**; keluaran `tsc --noEmit` tanpa pesan.
+  - `npm run lint` → **exit 0** tanpa peringatan.
+  - `GET https://uas-natisha.vercel.app/api/products` → 24 produk; kategori:
+    `cleanser: 13`, `moisturizer: 6`, `sunscreen: 5`; tidak ada toner/serum/treatment.
+  - Pemeriksaan tautan internal: hanya satu anchor (`README.md#akun-demo`) dan heading
+    `### Akun demo` ada; tidak ada tautan file relatif yang rusak.
+- **Error / kendala:** tidak ada. (Catatan: `Get-Content` di PowerShell menampilkan karakter
+  non-ASCII sebagai mojibake di konsol, tetapi file tetap UTF-8 — diverifikasi dengan pencarian
+  pola karakter rusak yang hasilnya kosong.)
+- **File:** `README.md`, `docs/PENGUJIAN.md` (§6), `docs/AGENT_LOG.md`.
+- **Commit:** `docs: audit konsistensi akhir dan batasan yang diketahui`.
