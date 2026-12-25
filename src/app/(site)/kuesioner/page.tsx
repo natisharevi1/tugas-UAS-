@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   Check,
@@ -56,6 +56,18 @@ function KuesionerContent() {
   const [submitting, setSubmitting] = useState(false);
   const [latest, setLatest] = useState<AssessmentSummary | null>(null);
   const [started, setStarted] = useState(false);
+  const questionHeadingRef = useRef<HTMLHeadingElement>(null);
+  const initialStepRender = useRef(true);
+
+  // Saat pindah langkah, pindahkan fokus ke judul pertanyaan baru agar pembaca layar
+  // langsung mendengar pertanyaan berikutnya (dan fokus tidak hilang saat tombol berganti).
+  useEffect(() => {
+    if (initialStepRender.current) {
+      initialStepRender.current = false;
+      return;
+    }
+    questionHeadingRef.current?.focus();
+  }, [step]);
 
   useEffect(() => {
     let active = true;
@@ -338,10 +350,15 @@ function KuesionerContent() {
 
         <section className="card mt-4 p-5 sm:p-7">
           {current && (
-            <fieldset>
-              <legend className="font-display text-xl font-bold leading-snug">
+            <fieldset aria-labelledby={`quiz-q-${current.key}`}>
+              <h2
+                id={`quiz-q-${current.key}`}
+                ref={questionHeadingRef}
+                tabIndex={-1}
+                className="scroll-mt-24 font-display text-xl font-bold leading-snug"
+              >
                 {current.title}
-              </legend>
+              </h2>
               {current.help && <p className="mt-1 text-sm text-ink-soft">{current.help}</p>}
 
               {current.type === "multi" && (
