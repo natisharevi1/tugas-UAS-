@@ -322,6 +322,24 @@ Sisa temuan hanya tautan yang berada di dalam kalimat (mis. “Masuk atau daftar
 peringatan) dan tautan judul produk di panel perbandingan. Keduanya termasuk pengecualian
 target ukuran untuk teks inline, bukan tombol mandiri.
 
+### 4.4 Uji alur dengan keyboard saja (25 Desember 2026)
+
+Pengujian end-to-end memakai Chrome headless + CDP: hanya event `Tab`, `Enter`, dan ketikan
+teks — tanpa klik mouse sama sekali.
+
+| Skenario | Hasil |
+|---|---|
+| Login: Tab sampai field email dan password, isi, Tab ke tombol Masuk, Enter | Berhasil, diarahkan ke `/kuesioner` dan nama “Pengguna Demo” tampil |
+| Kuesioner: Tab ke opsi, Enter memilih, Tab ke Lanjut, Enter | 5 langkah berhasil; `aria-pressed` menjadi `true`; submit berakhir di `/hasil/19` |
+| Perpindahan fokus setelah Lanjut | Fokus pindah ke judul pertanyaan baru (`H2`), mis. “Apa permasalahan utama kulitmu?”; cincin fokus `solid 2px rgb(166, 62, 95)` terlihat |
+| Gerbang `?mulai=1`: Tab ke tombol “Isi kuesioner baru”, Enter | Tombol tercapai dan kuesioner langkah 1 terbuka |
+| Error konsol selama alur | 0 |
+
+Perbaikan yang menyertai pengujian ini: judul pertanyaan kuesioner diubah dari `legend` menjadi
+heading `h2` yang dapat difokuskan (`tabIndex={-1}`), lalu fokus dipindahkan otomatis setiap
+langkah berubah. Pembaca layar langsung membacakan pertanyaan berikutnya dan pengguna keyboard
+tidak “kehilangan” posisi setelah tombol Lanjut berganti.
+
 ---
 
 ## 5. Evaluasi AI (`npm run eval`, output nyata)

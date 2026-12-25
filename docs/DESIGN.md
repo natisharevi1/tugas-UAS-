@@ -324,7 +324,9 @@ Kode status: **200** sukses, **201** dibuat, **401** belum login, **403** bukan 
   `--color-rose-dark` `#A63E5F` (6.0:1 di putih, 5.7:1 di `#FDF7F9`), dan
   `--color-persimmon` `#BC441F` (4.6:1 di kertas `#F8EFE6`).
 - **Fokus keyboard:** cincin fokus 2px `--color-rose-dark` dengan offset 2px, kontras > 3:1
-  terhadap latar; berlaku untuk tautan, tombol, input, dan pilihan kuesioner.
+  terhadap latar; berlaku untuk tautan, tombol, input, dan pilihan kuesioner. Saat langkah
+  kuesioner berganti, fokus dipindahkan ke heading pertanyaan baru sehingga pembaca layar
+  membacakan pertanyaan berikutnya.
 - **Struktur heading:** setiap halaman punya tepat satu `h1`; panel dekoratif di halaman masuk
   memakai paragraf, bukan heading. Halaman admin menampilkan `h1` tersembunyi saat pengguna
   bukan admin agar pembaca layar tetap mendapat judul.

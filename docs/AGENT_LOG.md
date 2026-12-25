@@ -1111,3 +1111,46 @@ Error — Perbaikan — File**. Entri ditulis jujur setelah langkah selesai.
 - **Commit:** `fix: tingkatkan kontras dan aksesibilitas antarmuka` +
   `docs: perbarui screenshot setelah penyelarasan kontras`.
 - **Menunggu mahasiswa:** deploy online masih menunggu akun Neon/GitHub/Vercel.
+
+---
+
+## 2026-12-25 Aksesibilitas lanjutan — uji alur dengan keyboard saja
+
+- **Prompt mahasiswa:** "lanjut" (melanjutkan pekerjaan setelah audit kontras).
+- **Yang dikerjakan:**
+  - Menulis skrip uji end-to-end yang hanya memakai `Tab`, `Enter`, dan ketikan teks
+    (Chrome headless + Chrome DevTools Protocol), tanpa klik mouse.
+  - Menguji login, kuesioner 5 langkah, halaman hasil, dan gerbang "sudah punya hasil".
+  - Memperbaiki perpindahan fokus antar-langkah kuesioner: judul pertanyaan diubah dari
+    `legend` menjadi `h2` yang dapat difokuskan, lalu fokus dipindahkan otomatis saat langkah
+    berganti.
+  - Menjalankan ulang audit aksesibilitas 18 keadaan halaman pada build terbaru.
+- **Hasil / bukti (nyata):**
+  - Login keyboard: field email dan password tercapai, nilai terbaca
+    (`user@skinmatch.demo`, panjang password 8), tombol "Masuk" tercapai, Enter berhasil,
+    diarahkan ke `/kuesioner`, nama "Pengguna Demo" tampil.
+  - Kuesioner keyboard: 5 langkah berhasil, `aria-pressed` menjadi `true` setiap pilihan,
+    tombol berubah menjadi "Lihat Rekomendasi" di langkah 5, submit menghasilkan halaman
+    hasil dengan judul "Rekomendasi untukmu.", 8 kartu produk, dan 3 badge persentase.
+  - Fokus setelah "Lanjut": `H2` berisi pertanyaan berikutnya dengan cincin
+    `solid 2px rgb(166, 62, 95)` — terlihat dan terbaca pembaca layar.
+  - Gerbang: tombol "Isi kuesioner baru" tercapai dengan Tab dan membuka kuesioner langkah 1.
+  - Error konsol selama alur: 0.
+  - Audit ulang: 18 halaman, 0 pelanggaran kontras, 0 halaman dengan `h1` tidak tepat satu,
+    0 heading melompat, 0 tombol tanpa nama. Target <24px tinggal 8 tautan di dalam kalimat
+    pada 4 halaman (pengecualian WCAG 2.5.8).
+  - `npm run typecheck` exit 0, `npm run lint` exit 0, `npm run build` exit 0
+    ("Compiled successfully in 11.0s").
+- **Error / kendala (sudah ditangani):**
+  - Uji pertama selalu berhenti di `BODY`: jendela Chrome headless tidak dianggap fokus,
+    sehingga `Tab` tidak berpindah. Diperbaiki dengan `Emulation.setFocusEmulationEnabled`
+    dan `Page.bringToFront`.
+  - Potongan debug sempat salah kutip (`location is not defined` di sisi Node); diperbaiki
+    dengan mengevaluasi ekspresi di dalam template string.
+  - Dua hasil uji (assessment id 18 dan 19) dihapus lagi dari database demo agar jumlahnya
+    kembali 10 hasil / 30 rekomendasi.
+- **File:** `src/app/(site)/kuesioner/page.tsx`, `docs/PENGUJIAN.md`,
+  `docs/DESIGN.md`, `docs/AGENT_LOG.md`.
+- **Commit:** `fix: pindahkan fokus ke pertanyaan kuesioner berikutnya` +
+  `docs: catat uji alur keyboard dan penyelarasan fokus`.
+- **Menunggu mahasiswa:** deploy online masih menunggu akun Neon/GitHub/Vercel.
