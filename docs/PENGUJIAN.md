@@ -35,6 +35,7 @@
 | Dashboard admin | total produk/pengguna/kuesioner/rekomendasi, top produk | cocok dengan isi DB |
 | UI browser | katalog + filter + pencarian, detail, kuesioner 5 langkah, hasil + rutinitas, riwayat + perbandingan, admin + aturan | berhasil |
 | Uji asap otomatis | `npm run smoke` (9 pemeriksaan) | 9/9 lolos |
+| Deploy online | Vercel + Neon, `npm run smoke -- https://uas-natisha.vercel.app` | live, 9/9 lolos |
 | Build tanpa database | `DATABASE_URL` diarahkan ke alamat mati, lalu `npm run build` | exit 0 (build tidak butuh DB) |
 | Evaluasi AI | `npm run eval` (rule-based vs baseline populer) | precision@3 0,967 vs 0,400 |
 
@@ -371,8 +372,34 @@ OK     GET /api/admin/dashboard sebagai pengguna = 403 — status 403
 ```
 
 Skrip keluar dengan kode 1 bila ada pemeriksaan gagal, sehingga bisa dipakai sebagai syarat
-"deploy berhasil" di `docs/DEPLOY.md` §4.1. Untuk URL produksi:
-`npm run smoke -- https://nama-proyek.vercel.app`.
+"deploy berhasil" di `docs/DEPLOY.md` §4.1.
+
+### 4.6 Uji asap ke hasil deploy (25 Desember 2026)
+
+Setelah database Neon di-seed dan 4 environment variable diisi di Vercel, uji yang sama dijalankan
+ke URL publik. Output nyata:
+
+```text
+> npm run smoke -- https://uas-natisha.vercel.app
+
+Uji asap ke https://uas-natisha.vercel.app
+
+OK     Landing / — status 200
+OK     GET /api/products — 24 produk
+OK     GET /api/quiz-questions — 5 pertanyaan aktif
+OK     GET /api/assessments tanpa sesi = 401 — status 401
+OK     GET /api/admin/dashboard tanpa sesi = 401 — status 401
+OK     POST /api/auth/login demo — status 200, cookie ada
+OK     GET /api/assessments dengan sesi — 3 hasil, terbaru #1
+OK     Halaman /hasil/1 — status 200
+OK     GET /api/admin/dashboard sebagai pengguna = 403 — status 403
+
+9/9 pemeriksaan lolos.
+```
+
+Sebelum variabel diisi, `/api/products` dan `/api/quiz-questions` mengembalikan **500**; setelah
+redeploy keduanya **200**. Jumlah hasil 3 karena database Neon baru di-seed (data lokal berisi 10
+hasil karena sudah dipakai untuk uji).
 
 ---
 

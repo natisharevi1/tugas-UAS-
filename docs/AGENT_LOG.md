@@ -1189,3 +1189,46 @@ Error — Perbaikan — File**. Entri ditulis jujur setelah langkah selesai.
   `docs: catat pemeriksaan pra-deploy dan uji asap`.
 - **Menunggu mahasiswa:** akun Neon/GitHub/Vercel untuk deploy online; setelah URL ada,
   jalankan `npm run smoke -- <url>`.
+
+## 2026-12-25 Deploy online — GitHub, Neon, dan Vercel
+
+- **Prompt mahasiswa:** "coba gabungkan ke sini" (repo GitHub), "apakah ini bisa?"
+  (repo `UAS-Natisha`), "tolong pandu saya", "saya sudah sampai di no 2", "sudah".
+- **Yang dikerjakan:**
+  - Menghubungkan repo lokal ke GitHub. Repo `tugas-UAS-` ternyata hanya berisi README otomatis;
+    mahasiswa kemudian memberi repo `UAS-Natisha`, dan `origin` diarahkan ke sana.
+  - Push seluruh riwayat (44 commit, 129 file) dengan
+    `--force-with-lease=main:93b6bcf…` karena remote hanya punya README. Repo `tugas-UAS-`
+    juga diisi dengan riwayat yang sama lewat remote sementara `tugas-uas` (tidak dihapus).
+  - Autentikasi: kunci SSH belum terdaftar di akun (`/users/natisharevi1/keys` kosong, SSH
+    ditolak `Permission denied (publickey)`), sehingga dipakai Git Credential Manager +
+    OAuth Device Flow. Kredensial tersimpan di Windows Credential Manager; tidak ada token
+    yang ditulis ke file/chat.
+  - Membantu membuat project Neon `skinmatch` (region Singapore, connection pooling) dan
+    mengisi `.env.deploy.local` (diabaikan Git) lewat Notepad agar connection string tidak
+    lewat chat.
+  - Menjalankan `node --env-file=.env.deploy.local scripts/init-db.mjs` ke Neon.
+  - Memandu pengisian 4 environment variable di Vercel (Production) lewat impor `.env`,
+    lalu redeploy.
+- **Hasil / bukti (nyata):**
+  - `local main` = `remote main` = `c3385e21bad2c028cc7efccca8bd6a2ec82edaa3`; 44 commit;
+    `origin/main` berisi 129 file dan **hanya** `.env.example` untuk berkas env.
+  - Seed Neon: `[ok] 21 perintah SQL`, 2 akun, 24 produk, 5 pertanyaan, 4 aturan,
+    3 kuesioner; verifikasi 8 tabel.
+  - Sebelum env diisi: `/api/products` dan `/api/quiz-questions` **500**.
+    Setelah env + redeploy (status **Ready**): keduanya **200**.
+  - `npm run smoke -- https://uas-natisha.vercel.app` → **9/9 lolos**
+    (24 produk, 5 pertanyaan, tamu 401, login 200 + cookie, 3 hasil milik pengguna demo
+    terbaru #1, `/hasil/1` 200, pengguna biasa ke API admin 403).
+  - Cek visual browser: `/produk` menampilkan "24 produk ditampilkan" tanpa pesan error;
+    header menampilkan `Masuk`/`Daftar`.
+- **Error / kendala (sudah ditangani):**
+  - Windows OpenSSH 9.x tidak bisa bernegosiasi KEX dengan GitHub; SSH dari Git portable
+    (OpenSSH 10.6p2) bisa, tetapi kunci belum terdaftar di akun.
+  - Lingkungan memaksa `GIT_TERMINAL_PROMPT=0` sehingga GCM menolak menampilkan kode;
+    diatasi dengan mengeset variabel itu ke `1` hanya pada proses login.
+  - `git credential-manager github login --no-ui` sempat gagal
+    (`Cannot prompt because terminal prompts have been disabled`).
+- **File:** `README.md` (bagian "Demo online"), `docs/DEPLOY.md` (§0 status, §4.1, §4.3 hasil
+  deploy), `docs/AGENT_LOG.md`.
+- **Commit:** `docs: catat hasil deploy online ke Vercel dan Neon`.

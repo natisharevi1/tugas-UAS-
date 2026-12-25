@@ -8,7 +8,7 @@ diikuti setiap saat.
 - **Repo root:** folder `loreal-skinmatch/` (di dalam `Documents/Default Project/`).
 - **Bahasa:** semua penjelasan ke mahasiswa dan teks UI memakai **Bahasa Indonesia yang sederhana**.
   Nama variabel/kolom/tabel dalam bahasa Inggris; komentar kode Bahasa Indonesia secukupnya.
-- **Status:** Tahap 1–7 selesai kecuali deploy - fitur inti (DB, auth, CRUD produk, kuesioner + AI, rekomendasi beralasan, rutinitas, riwayat, perbandingan, aturan admin, dashboard, halaman) sudah dibuat, build sukses, diuji lokal, dan dievaluasi (bukti di `docs/AGENT_LOG.md` dan `docs/PENGUJIAN.md`). Dokumentasi (laporan, PRD, DESIGN, pengujian, slide, screenshot, deploy) sudah diselaraskan ke versi Emina. **Deploy belum dilakukan** (menunggu akun mahasiswa).
+- **Status:** Tahap 1–7 selesai kecuali deploy - fitur inti (DB, auth, CRUD produk, kuesioner + AI, rekomendasi beralasan, rutinitas, riwayat, perbandingan, aturan admin, dashboard, halaman) sudah dibuat, build sukses, diuji lokal, dan dievaluasi (bukti di `docs/AGENT_LOG.md` dan `docs/PENGUJIAN.md`). Dokumentasi (laporan, PRD, DESIGN, pengujian, slide, screenshot, deploy) sudah diselaraskan ke versi Emina. **Deploy sudah dilakukan** (Vercel + Neon, live di <https://uas-natisha.vercel.app>).
 
 > Jangan menyentuh file/folder lain di luar `loreal-skinmatch/` (ada proyek lain di folder induk).
 
@@ -45,7 +45,7 @@ diikuti setiap saat.
 | Validasi | fungsi manual di `src/lib/validation.ts` | Tanpa zod |
 | AI | `src/lib/recommender.ts` (aturan berbobot / rule-based) | **Tanpa API luar / tanpa API berbayar**; deterministik |
 | Evaluasi | `tsx` + `scripts/eval-recommender.ts` | `npm run eval` |
-| Hosting | Vercel (free) + Neon (free) | Cek dukungan & kuota saat tahap deploy (belum dilakukan) |
+| Hosting | Vercel (free) + Neon (free) | Sudah dipakai: <https://uas-natisha.vercel.app> (Neon Singapore, pooling) |
 | Git | Git CLI + remote GitHub/GitLab | Terpasang portable (MinGit 2.56.1); repo lokal sudah ada, remote belum |
 
 Dilarang menambah dependency/framework lain tanpa persetujuan mahasiswa. Dilarang memakai layanan

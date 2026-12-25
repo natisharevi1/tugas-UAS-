@@ -10,6 +10,13 @@ mengelola katalog, pertanyaan kuesioner, dan aturan prioritas produk tanpa mengu
 > dengan Emina. Foto produk memakai packshot resmi dari situs Emina hanya sebagai materi
 > katalog prototipe. Tidak ada keranjang, checkout, atau pembayaran.
 
+## Demo online
+
+- **Aplikasi:** <https://uas-natisha.vercel.app>
+- **Kode sumber:** <https://github.com/natisharevi1/UAS-Natisha>
+- **Status:** sudah live (Vercel + database Neon), katalog 24 produk dan kuesioner berfungsi.
+- Akun demo ada di bagian [Akun demo](#akun-demo).
+
 ---
 
 ## Fitur
@@ -111,7 +118,7 @@ npm run typecheck      # tsc --noEmit
 npm run eval           # evaluasi rekomendasi vs baseline popularitas
 npm run db:products    # sinkronkan katalog dari data/products.json tanpa menghapus data lain
 npm run smoke          # uji asap 9 pemeriksaan; tambahkan URL untuk menguji hasil deploy
-                       # contoh: npm run smoke -- https://nama-proyek.vercel.app
+                       # contoh: npm run smoke -- https://uas-natisha.vercel.app
 ```
 
 ### Akun demo

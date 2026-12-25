@@ -2,9 +2,9 @@
 
 Panduan ini dipakai untuk langkah **3.10 Deploy** (Vercel + Neon + GitHub). Hanya bagian yang
 memang bisa dijalankan yang ditulis; tidak ada langkah yang diklaim sudah berhasil sebelum dicoba.
-**Status saat dokumen ini diperbarui: deploy online belum dilakukan** (menunggu akun
-Neon/GitHub/Vercel). Alur database kosong → `init-db` → aplikasi sudah disimulasikan lokal
-dan lulus (§1.1).
+**Status saat dokumen ini diperbarui: deploy online SUDAH dilakukan** pada 25 Desember 2026 —
+aplikasi live di <https://uas-natisha.vercel.app> (Vercel + Neon) dan uji asap 9/9 lolos (§4.1).
+Alur database kosong → `init-db` → aplikasi juga disimulasikan lokal dan lulus (§1.1).
 
 > **Aturan keamanan:** jangan menempelkan connection string, token GitHub, atau `SESSION_SECRET`
 > ke chat/commit. Nilai rahasia diisi langsung di terminal atau dashboard Vercel.
@@ -192,7 +192,7 @@ Skrip `scripts/smoke.mjs` memeriksa hal yang paling sering rusak setelah deploy:
 data publik, penolakan tamu, login, data milik pengguna, dan penolakan API admin.
 
 ```powershell
-npm run smoke -- https://nama-proyek.vercel.app
+npm run smoke -- https://uas-natisha.vercel.app
 ```
 
 Yang diharapkan (9 pemeriksaan):
@@ -204,13 +204,27 @@ OK     GET /api/quiz-questions — 5 pertanyaan aktif
 OK     GET /api/assessments tanpa sesi = 401 — status 401
 OK     GET /api/admin/dashboard tanpa sesi = 401 — status 401
 OK     POST /api/auth/login demo — status 200, cookie ada
-OK     GET /api/assessments dengan sesi — 10 hasil, terbaru #16
-OK     Halaman /hasil/16 — status 200
+OK     GET /api/assessments dengan sesi — 3 hasil, terbaru #1
+OK     Halaman /hasil/1 — status 200
 OK     GET /api/admin/dashboard sebagai pengguna = 403 — status 403
 ```
 
-Jumlah hasil bisa berbeda bila database baru di-seed (3 hasil dummy). Akun demo dapat diganti:
+Jumlah hasil bisa berbeda bila database baru di-seed (3 hasil dummy) atau sudah dipakai (data lokal
+berisi 10 hasil). Akun demo dapat diganti:
 `SMOKE_EMAIL=... SMOKE_PASSWORD=... npm run smoke -- https://...`
+
+### 4.3 Hasil deploy 25 Desember 2026 (nyata)
+
+| Hal | Nilai |
+|---|---|
+| URL aplikasi | <https://uas-natisha.vercel.app> |
+| Repo sumber | <https://github.com/natisharevi1/UAS-Natisha> |
+| Commit yang dipakai | `c3385e2` (`main`) |
+| Database | Neon, project `skinmatch`, region Singapore, connection pooling aktif |
+| Variabel Vercel | `DATABASE_URL`, `DATABASE_SSL=true`, `SESSION_SECRET`, `COOKIE_SECURE=true` (Production) |
+| Seed Neon | 8 tabel, 24 produk, 2 akun, 5 pertanyaan, 4 aturan, 3 kuesioner dummy (lewat `node --env-file=.env.deploy.local scripts/init-db.mjs`) |
+| Deployment | status **Ready**, lalu `npm run smoke` → **9/9 lolos** |
+| Temuan awal | Sebelum variabel diisi, `/api/products` dan `/api/quiz-questions` mengembalikan **500**; setelah diisi dan redeploy, keduanya 200 |
 
 ### 4.2 Manual (11 langkah)
 
