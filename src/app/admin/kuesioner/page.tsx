@@ -401,7 +401,12 @@ export default function AdminKuesionerPage() {
                           <Pencil className="h-3 w-3" aria-hidden="true" />
                           Ubah
                         </button>
-                        <button type="button" onClick={() => setDeleting(question)} className="btn btn-danger btn-sm">
+                        <button
+                          type="button"
+                          onClick={() => setDeleting(question)}
+                          className="btn btn-danger btn-sm"
+                          aria-label={`Hapus pertanyaan ${question.title}`}
+                        >
                           <Trash2 className="h-3 w-3" aria-hidden="true" />
                         </button>
                       </div>

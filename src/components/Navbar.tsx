@@ -61,7 +61,7 @@ export default function Navbar() {
   function linkClass(href: string): string {
     const active =
       href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
-    return `border-b pb-0.5 text-[11px] font-semibold uppercase tracking-[0.14em] transition ${
+    return `border-b py-1 text-[11px] font-semibold uppercase tracking-[0.14em] transition ${
       active
         ? "border-ink text-ink"
         : "border-transparent text-ink-soft hover:border-ink/40 hover:text-ink"

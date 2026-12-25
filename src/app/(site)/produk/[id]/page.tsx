@@ -85,7 +85,7 @@ export default function ProductDetailPage() {
 
   return (
     <div className="page-wrap py-8">
-      <Link href="/#katalog" className="inline-flex items-center gap-1.5 text-sm text-ink-soft hover:text-rose-dark">
+      <Link href="/#katalog" className="inline-flex items-center gap-1.5 py-0.5 text-sm text-ink-soft hover:text-rose-dark">
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         Kembali ke katalog
       </Link>

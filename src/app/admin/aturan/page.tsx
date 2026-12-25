@@ -381,6 +381,7 @@ export default function AdminRulesPage() {
                       type="button"
                       onClick={() => setDeleting(rule)}
                       className="btn btn-danger btn-sm"
+                      aria-label={`Hapus aturan ${rule.name}`}
                     >
                       <Trash2 className="h-3 w-3" aria-hidden="true" />
                     </button>

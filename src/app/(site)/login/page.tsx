@@ -118,11 +118,11 @@ export default function LoginPage() {
               <span className="kicker !text-ink-soft">Edisi Masuk</span>
             </div>
 
-            <h1 className="mt-4 max-w-[30rem] font-display text-[2.35rem] leading-[0.94] tracking-tight xl:text-[2.9rem]">
+            <p className="mt-4 max-w-[30rem] font-display text-[2.35rem] leading-[0.94] tracking-tight xl:text-[2.9rem]">
               Kulitmu unik.
               <br />
               <span className="display-italic text-persimmon">Rekomendasinya</span> juga.
-            </h1>
+            </p>
 
             <p className="mt-3.5 max-w-sm text-sm leading-relaxed text-ink-soft">
               Masuk untuk menyimpan hasil kuesioner dan membuka produk Emina yang paling cocok

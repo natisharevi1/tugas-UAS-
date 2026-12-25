@@ -7,11 +7,11 @@
   --color-pink: #f8dce6;
   --color-pink-soft: #fdf0f4;
   --color-rose: #e97b9d;
-  --color-rose-dark: #cf5c81;
+  --color-rose-dark: #a63e5f;
   --color-rose-ink: #8e3f59;
   --color-lavender: #dcd3f2;
   --color-lavender-soft: #f1edfb;
-  --color-persimmon: #e4572e;
+  --color-persimmon: #bc441f;
   --color-persimmon-soft: #fbe0d6;
   --color-butter: #f2c14e;
   --color-butter-soft: #fbe9bd;
@@ -20,7 +20,7 @@
   --color-sky: #8db4d9;
   --color-sky-soft: #dce8f3;
   --color-ink: #342c35;
-  --color-ink-soft: #6c6270;
+  --color-ink-soft: #645a68;
   --color-line: #ecdfe5;
   --font-display: var(--font-fraunces), ui-serif, Georgia, "Times New Roman", serif;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
@@ -53,7 +53,7 @@
     background: rgba(233, 123, 157, 0.25);
   }
   :focus-visible {
-    outline: 2px solid var(--color-rose);
+    outline: 2px solid var(--color-rose-dark);
     outline-offset: 2px;
   }
   @media (prefers-reduced-motion: reduce) {
@@ -377,6 +377,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
+  min-height: 1.5rem;
   font-weight: 600;
   background-image: linear-gradient(currentColor, currentColor);
   background-position: 0 100%;
