@@ -20,6 +20,22 @@ dan lulus (§1.1).
 
 Perkiraan waktu: 20–30 menit. Lakukan berurutan: **Neon → GitHub → Vercel → uji**.
 
+### 0.1 Pemeriksaan pra-deploy (dijalankan 25 Desember 2026)
+
+Semua diperiksa pada repo lokal, bukan diklaim:
+
+| Pemeriksaan | Perintah | Hasil |
+|---|---|---|
+| Build tidak membutuhkan database | `DATABASE_URL` diarahkan ke alamat mati, lalu `npm run build` | **Sukses** (`exit 0`); rute API tercatat `ƒ (Dynamic)`, halaman publik `○ (Static)` — build Vercel tidak gagal saat DB belum siap |
+| Lockfile ikut ter-commit | `git ls-files package-lock.json` | Ada, sehingga Vercel memakai versi dependency yang sama |
+| Nama environment variable cocok | pencarian `process.env.*` di `src/` & `scripts/` | Hanya `DATABASE_URL`, `DATABASE_SSL`, `SESSION_SECRET`, `COOKIE_SECURE`, `NODE_ENV` — keempat yang wajib sudah ada di tabel §3 |
+| Cookie sesi di HTTPS | `src/lib/auth.ts` | `Secure` mengikuti `COOKIE_SECURE`; `HttpOnly` + `SameSite=Lax` selalu aktif |
+| Rahasia tidak ikut repo | `git ls-files` | Hanya `.env.example`; `.env*` lain diabaikan `.gitignore` |
+| Skrip uji asap tersedia | `npm run smoke` | 9 pemeriksaan (lihat §4.1) |
+
+Batasan yang tetap berlaku: unggah gambar ke filesystem tidak permanen di Vercel (§3), dan kategori
+toner/serum/masker belum tersedia.
+
 ---
 
 ## 1. Neon (Database Cloud)
@@ -170,6 +186,34 @@ git log --oneline   # riwayat commit ikut terlihat
 
 ## 4. Smoke Test Setelah Deploy
 
+### 4.1 Otomatis (`npm run smoke`)
+
+Skrip `scripts/smoke.mjs` memeriksa hal yang paling sering rusak setelah deploy: halaman utama,
+data publik, penolakan tamu, login, data milik pengguna, dan penolakan API admin.
+
+```powershell
+npm run smoke -- https://nama-proyek.vercel.app
+```
+
+Yang diharapkan (9 pemeriksaan):
+
+```text
+OK     Landing /
+OK     GET /api/products — 24 produk
+OK     GET /api/quiz-questions — 5 pertanyaan aktif
+OK     GET /api/assessments tanpa sesi = 401 — status 401
+OK     GET /api/admin/dashboard tanpa sesi = 401 — status 401
+OK     POST /api/auth/login demo — status 200, cookie ada
+OK     GET /api/assessments dengan sesi — 10 hasil, terbaru #16
+OK     Halaman /hasil/16 — status 200
+OK     GET /api/admin/dashboard sebagai pengguna = 403 — status 403
+```
+
+Jumlah hasil bisa berbeda bila database baru di-seed (3 hasil dummy). Akun demo dapat diganti:
+`SMOKE_EMAIL=... SMOKE_PASSWORD=... npm run smoke -- https://...`
+
+### 4.2 Manual (11 langkah)
+
 Lakukan di URL publik (bukan localhost):
 
 | No | Uji | Harapan |
@@ -209,7 +253,8 @@ Catat hasil nyata (tanggal, URL, langkah yang gagal) di `docs/AGENT_LOG.md`.
 ## 6. Setelah Deploy Berhasil
 
 1. Salin URL publik ke `README.md` (bagian atas) dan `docs/AGENT_LOG.md`.
-2. Catat hasil smoke test (11 langkah) di `docs/AGENT_LOG.md` + `docs/PENGUJIAN.md`.
+2. Catat hasil smoke test otomatis (9 pemeriksaan) dan manual (11 langkah) di `docs/AGENT_LOG.md`
+   + `docs/PENGUJIAN.md`.
 3. Commit:
    ```powershell
    git add README.md docs/AGENT_LOG.md docs/PENGUJIAN.md
@@ -233,6 +278,7 @@ Catat hasil nyata (tanggal, URL, langkah yang gagal) di `docs/AGENT_LOG.md`.
 - [ ] Database Neon berisi 8 tabel, 24 produk Emina, 2 akun demo, 5 pertanyaan, dan 4 aturan.
 - [ ] Repo GitHub berisi seluruh commit, tanpa `.env`/rahasia.
 - [ ] Vercel deploy sukses dengan 4 environment variable.
-- [ ] 11 langkah smoke test lulus.
+- [ ] `npm run smoke -- https://<url>` melaporkan 9/9 lolos.
+- [ ] 11 langkah smoke test manual lulus.
 - [ ] URL publik dicatat di README & AGENT_LOG.
 - [ ] `.env.deploy.local` dihapus dari komputer.

@@ -1154,3 +1154,38 @@ Error — Perbaikan — File**. Entri ditulis jujur setelah langkah selesai.
 - **Commit:** `fix: pindahkan fokus ke pertanyaan kuesioner berikutnya` +
   `docs: catat uji alur keyboard dan penyelarasan fokus`.
 - **Menunggu mahasiswa:** deploy online masih menunggu akun Neon/GitHub/Vercel.
+
+---
+
+## 2026-12-25 Persiapan deploy — pemeriksaan pra-deploy dan uji asap otomatis
+
+- **Prompt mahasiswa:** "lanjut" / "lanjutkan" (melanjutkan ke tahap deploy).
+- **Yang dikerjakan:**
+  - Memeriksa kesiapan deploy tanpa membuat akun baru: lockfile, nama environment variable,
+    penanganan cookie di HTTPS, dan kebocoran rahasia di repo.
+  - Membuktikan build tidak membutuhkan database: `npm run build` dijalankan dengan
+    `DATABASE_URL` diarahkan ke port mati.
+  - Menambahkan `scripts/smoke.mjs` + `npm run smoke`: 9 pemeriksaan untuk aplikasi yang
+    berjalan (lokal atau hasil deploy), hanya memakai `fetch` bawaan Node.
+  - Memperbarui `docs/DEPLOY.md` (bagian 0.1, 4.1, checklist) dan `README.md`.
+- **Hasil / bukti (nyata):**
+  - Build dengan database tidak terjangkau: **exit 0** (`Compiled successfully`); rute API
+    tercatat `ƒ (Dynamic)` dan halaman publik `○ (Static)`.
+  - `npm run smoke` ke `http://127.0.0.1:3100`: **9/9 lolos** — landing 200, 24 produk,
+    5 pertanyaan, tamu ditolak 401 (dua endpoint), login demo 200 + cookie, 8 hasil milik
+    pengguna demo (terbaru #16), `/hasil/16` 200, pengguna biasa ke API admin 403.
+  - `npm run typecheck` exit 0, `npm run lint` exit 0, `npm run build` exit 0
+    ("Compiled successfully in 12.4s", 29 route).
+  - Pemeriksaan env: hanya `DATABASE_URL`, `DATABASE_SSL`, `SESSION_SECRET`, `COOKIE_SECURE`,
+    `NODE_ENV` dipakai; keempat yang wajib sudah tercantum di `docs/DEPLOY.md` §3.
+- **Error / kendala (sudah ditangani):**
+  - Penggantian teks massal lewat PowerShell (`Get-Content`/`Set-Content`) merusak karakter
+    non-ASCII di `docs/DEPLOY.md` (em dash dan tanda § menjadi mojibake). File dipulihkan dengan
+    `git checkout`, lalu suntingan diulang memakai alat edit yang mempertahankan UTF-8.
+    Verifikasi ulang: tidak ada karakter rusak.
+- **File:** `scripts/smoke.mjs`, `package.json`, `README.md`, `docs/DEPLOY.md`,
+  `docs/PENGUJIAN.md`, `docs/AGENT_LOG.md`.
+- **Commit:** `feat: tambah skrip uji asap untuk lokal dan hasil deploy` +
+  `docs: catat pemeriksaan pra-deploy dan uji asap`.
+- **Menunggu mahasiswa:** akun Neon/GitHub/Vercel untuk deploy online; setelah URL ada,
+  jalankan `npm run smoke -- <url>`.

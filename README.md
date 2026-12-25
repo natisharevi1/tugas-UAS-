@@ -110,6 +110,8 @@ npm run lint           # ESLint
 npm run typecheck      # tsc --noEmit
 npm run eval           # evaluasi rekomendasi vs baseline popularitas
 npm run db:products    # sinkronkan katalog dari data/products.json tanpa menghapus data lain
+npm run smoke          # uji asap 9 pemeriksaan; tambahkan URL untuk menguji hasil deploy
+                       # contoh: npm run smoke -- https://nama-proyek.vercel.app
 ```
 
 ### Akun demo

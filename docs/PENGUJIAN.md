@@ -34,6 +34,8 @@
 | Unggah gambar | POST `/api/admin/upload` → GET URL → optimasi `/_next/image` | 201, 200 `image/png`, 200 |
 | Dashboard admin | total produk/pengguna/kuesioner/rekomendasi, top produk | cocok dengan isi DB |
 | UI browser | katalog + filter + pencarian, detail, kuesioner 5 langkah, hasil + rutinitas, riwayat + perbandingan, admin + aturan | berhasil |
+| Uji asap otomatis | `npm run smoke` (9 pemeriksaan) | 9/9 lolos |
+| Build tanpa database | `DATABASE_URL` diarahkan ke alamat mati, lalu `npm run build` | exit 0 (build tidak butuh DB) |
 | Evaluasi AI | `npm run eval` (rule-based vs baseline populer) | precision@3 0,967 vs 0,400 |
 
 ---
@@ -59,6 +61,10 @@ Route hasil build:
 
 Jumlah route aplikasi: **29** (bertambah `/admin/aturan`, `/api/admin/rules`, dan
 `/api/admin/rules/[id]` dibanding versi 4 pertanyaan).
+
+Build diuji juga dengan `DATABASE_URL` yang tidak bisa dijangkau (`postgresql://...@127.0.0.1:9/...`)
+dan tetap **exit 0**. Artinya proses build Vercel tidak bergantung pada database; data baru dibaca
+saat rute dinamis dijalankan.
 
 ---
 
@@ -339,6 +345,34 @@ Perbaikan yang menyertai pengujian ini: judul pertanyaan kuesioner diubah dari `
 heading `h2` yang dapat difokuskan (`tabIndex={-1}`), lalu fokus dipindahkan otomatis setiap
 langkah berubah. Pembaca layar langsung membacakan pertanyaan berikutnya dan pengguna keyboard
 tidak “kehilangan” posisi setelah tombol Lanjut berganti.
+
+### 4.5 Uji asap otomatis `npm run smoke` (25 Desember 2026)
+
+Skrip `scripts/smoke.mjs` dipakai untuk memeriksa aplikasi yang sedang berjalan — lokal maupun
+hasil deploy — tanpa dependency tambahan (hanya `fetch` bawaan Node). Perintah dan output nyata
+terhadap build produksi lokal:
+
+```text
+> npm run smoke
+
+Uji asap ke http://127.0.0.1:3100
+
+OK     Landing / — status 200
+OK     GET /api/products — 24 produk
+OK     GET /api/quiz-questions — 5 pertanyaan aktif
+OK     GET /api/assessments tanpa sesi = 401 — status 401
+OK     GET /api/admin/dashboard tanpa sesi = 401 — status 401
+OK     POST /api/auth/login demo — status 200, cookie ada
+OK     GET /api/assessments dengan sesi — 8 hasil, terbaru #16
+OK     Halaman /hasil/16 — status 200
+OK     GET /api/admin/dashboard sebagai pengguna = 403 — status 403
+
+9/9 pemeriksaan lolos.
+```
+
+Skrip keluar dengan kode 1 bila ada pemeriksaan gagal, sehingga bisa dipakai sebagai syarat
+"deploy berhasil" di `docs/DEPLOY.md` §4.1. Untuk URL produksi:
+`npm run smoke -- https://nama-proyek.vercel.app`.
 
 ---
 
