@@ -149,14 +149,6 @@
   color: #fffaf5;
 }
 
-/* Tombol utama dengan gradasi lembut, dipakai di halaman masuk/daftar */
-.btn-luxe {
-  background: linear-gradient(120deg, #f094b1 0%, var(--color-rose) 48%, var(--color-rose-dark) 100%);
-  box-shadow: 0 16px 30px -18px rgba(207, 92, 129, 0.85);
-}
-.btn-luxe:hover:not(:disabled) {
-  background: linear-gradient(120deg, #e97fa2 0%, #d96b90 55%, #c1506f 100%);
-}
 .btn-secondary {
   background: var(--color-butter);
   color: var(--color-ink);
@@ -333,71 +325,6 @@
 }
 .delay-2 {
   animation-delay: 0.16s;
-}
-
-/* Latar lembut untuk hero, bukan gradien penuh halaman */
-.hero-wash {
-  background:
-    radial-gradient(680px 320px at 82% 0%, rgba(220, 211, 242, 0.55), transparent 70%),
-    radial-gradient(560px 300px at 8% 18%, rgba(248, 220, 230, 0.7), transparent 72%),
-    var(--color-bg);
-}
-
-/* ---------- halaman masuk / daftar ---------- */
-.auth-canvas {
-  background:
-    radial-gradient(760px 380px at 8% -8%, rgba(248, 220, 230, 0.85), transparent 68%),
-    radial-gradient(680px 340px at 96% 4%, rgba(220, 211, 242, 0.5), transparent 66%),
-    var(--color-bg);
-}
-.auth-stage {
-  position: relative;
-  background: linear-gradient(158deg, #fbe5ee 0%, #f8e7f3 46%, #ece6fb 100%);
-  border: 1px solid #f2dfe8;
-  box-shadow: 0 26px 60px -46px rgba(142, 63, 89, 0.75);
-}
-.auth-stage::after {
-  content: "";
-  position: absolute;
-  inset: auto -18% -30% -18%;
-  height: 62%;
-  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.9), transparent 78%);
-  pointer-events: none;
-}
-.auth-card {
-  background: #fff;
-  border: 1px solid var(--color-line);
-  border-radius: 1.25rem;
-  padding: 1.5rem;
-  box-shadow:
-    0 32px 64px -52px rgba(52, 44, 53, 0.55),
-    0 2px 10px -6px rgba(52, 44, 53, 0.12);
-}
-@media (min-width: 640px) {
-  .auth-card {
-    padding: 1.75rem;
-  }
-}
-.auth-demo {
-  border-radius: 0.85rem;
-  border: 1px dashed #ecd6df;
-  background: #fff9fb;
-  padding: 0.55rem 0.7rem;
-  text-align: left;
-  transition:
-    border-color 0.16s ease,
-    background 0.16s ease,
-    transform 0.16s ease;
-}
-.auth-demo:hover {
-  border-color: var(--color-rose);
-  background: #fff;
-  transform: translateY(-1px);
-}
-.auth-demo[aria-pressed="true"] {
-  border-style: solid;
-  border-color: var(--color-rose);
-  background: var(--color-pink-soft);
 }
 }
 
