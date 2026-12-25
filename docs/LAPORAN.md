@@ -6,7 +6,7 @@
 | Mata kuliah | AI dalam Bisnis — UAS (proyek individu, **Opsi A**) |
 | Nama / NIM | ____________________________ / ____________________________ |
 | Tanggal | 25 Desember 2026 |
-| Status | Aplikasi selesai dibangun & diuji lokal; **deploy online belum dilakukan** (menunggu akun) |
+| Status | Aplikasi selesai dibangun, diuji lokal, dan **live** di <https://uas-natisha.vercel.app> |
 
 > **Pernyataan:** proyek ini adalah prototipe akademik, **bukan diagnosis medis**, dan **tidak
 > terafiliasi** dengan Emina maupun PT Paragon Technology and Innovation. Nama produk, harga, dan

@@ -5,7 +5,7 @@
 | Versi | 2.0 (Emina × SkinMatch) |
 | Tanggal | 25 Desember 2026 |
 | Pasangan dokumen | `docs/PRD.md`, `docs/LAPORAN.md` |
-| Status | Diimplementasikan & diuji lokal; deploy belum dilakukan (menunggu akun). |
+| Status | Diimplementasikan, diuji lokal, dan **live** di <https://uas-natisha.vercel.app> (Vercel + Neon). |
 
 ---
 

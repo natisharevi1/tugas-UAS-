@@ -401,6 +401,24 @@ Sebelum variabel diisi, `/api/products` dan `/api/quiz-questions` mengembalikan 
 redeploy keduanya **200**. Jumlah hasil 3 karena database Neon baru di-seed (data lokal berisi 10
 hasil karena sudah dipakai untuk uji).
 
+### 4.7 Uji alur nyata di produksi (26 Desember 2026)
+
+Diuji langsung di <https://uas-natisha.vercel.app>:
+
+| Alur | Hasil nyata |
+|---|---|
+| Login pengguna demo | Berhasil, header berubah menjadi "Pengguna Demo" + tombol Keluar |
+| Kuesioner 5 langkah | Setiap langkah pindah; selesai diarahkan ke `/hasil/4` |
+| Halaman hasil | 3 kartu produk, kecocokan 73% (produk teratas), alasan, ringkasan profil, rutinitas |
+| Riwayat | 4 hasil tampil, terbaru di atas; "Bandingkan" menampilkan #1 dan #4 berdampingan |
+| Dashboard admin | 200; total 24 produk, 2 pengguna, 4 kuesioner, 12 rekomendasi (angka dari DB) |
+| CRUD produk (API) | `POST` 201, `PATCH` 200, `DELETE` 200; jumlah produk 24 → 25 → 24 |
+| Data admin lain | 5 pertanyaan kuesioner, 4 aturan (tidak diubah di produksi) |
+
+Data uji dihapus setelah pemeriksaan: kuesioner #4 dihapus lewat SQL terbatas
+(`delete from assessments where id = 4`), produk uji dihapus lewat API. Isi akhir database Neon:
+24 produk, 2 pengguna, 5 pertanyaan, 4 aturan, 3 kuesioner, 9 rekomendasi.
+
 ---
 
 ## 5. Evaluasi AI (`npm run eval`, output nyata)

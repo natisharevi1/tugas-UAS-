@@ -119,7 +119,7 @@ Sisipkan tangkapan layar atau demo langsung:
 
 | Waktu | Langkah | Yang dikatakan |
 |---|---|---|
-| 0:00–0:40 | Buka `/` | “Ini katalog 24 produk Emina dengan pencarian dan filter.” |
+| 0:00–0:40 | Buka <https://uas-natisha.vercel.app> | “Ini katalog 24 produk Emina dengan pencarian dan filter, sudah online.” |
 | 0:40–1:20 | Filter “Tabir surya”, buka satu produk | “Detail menampilkan harga, manfaat, jenis kulit, dan bahan.” |
 | 1:20–2:00 | Login `user@skinmatch.demo` | “Akun demo pengguna; sesi aman di cookie HttpOnly.” |
 | 2:00–4:00 | Isi kuesioner 5 langkah | “Pertanyaan, bobot, dan aturan dibaca dari database; bisa diubah admin.” |
@@ -128,7 +128,8 @@ Sisipkan tangkapan layar atau demo langsung:
 | 5:40–6:40 | Login admin, dashboard, kuesioner & aturan | “Statistik dari database; pertanyaan, bobot, dan prioritas produk bisa diubah tanpa kode.” |
 | 6:40–7:00 | Tutup | “Evaluasi precision@3 0.967 vs baseline 0.400.” |
 
-**Cadangan bila jaringan/laptop bermasalah:** gunakan tangkapan layar di `docs/screenshots/`.
+**Cadangan bila jaringan/laptop bermasalah:** gunakan tangkapan layar di `docs/screenshots/`
+atau jalankan aplikasi di laptop (`npm run dev` + PostgreSQL lokal, lihat `README.md`).
 
 ---
 

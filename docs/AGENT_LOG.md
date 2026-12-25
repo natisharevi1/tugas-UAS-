@@ -1232,3 +1232,36 @@ Error — Perbaikan — File**. Entri ditulis jujur setelah langkah selesai.
 - **File:** `README.md` (bagian "Demo online"), `docs/DEPLOY.md` (§0 status, §4.1, §4.3 hasil
   deploy), `docs/AGENT_LOG.md`.
 - **Commit:** `docs: catat hasil deploy online ke Vercel dan Neon`.
+
+## 2026-12-26 Penyelesaian dokumen — uji manual produksi dan status akhir
+
+- **Prompt mahasiswa:** "lanjut".
+- **Yang dikerjakan:**
+  - Menyelaraskan klaim status di `docs/PRD.md`, `docs/DESIGN.md`, `docs/LAPORAN.md`,
+    `docs/RENCANA.md` dan `AGENTS.md` dari "deploy belum dilakukan" menjadi "live" + URL.
+  - Menguji alur nyata di produksi: login pengguna demo, kuesioner 5 langkah, halaman hasil,
+    riwayat + perbandingan dua hasil, login admin + dashboard, serta CRUD produk lewat API
+    produksi (dibuat lalu dihapus).
+  - Membersihkan data uji di database Neon (kuesioner #4) agar isinya kembali seperti hasil seed.
+  - Memperbarui `docs/DEPLOY.md` §7 (checklist + §7.1 hasil uji manual) dan menambah
+    `docs/PENGUJIAN.md` §4.7, termasuk catatan jujur bahwa langkah admin diuji lewat API.
+- **Hasil / bukti (nyata):**
+  - Kuesioner selesai → `/hasil/4` dengan 3 kartu, produk teratas 73% cocok; ringkasan profil
+    Normal/Melembapkan/Rendah/Ringan/Jerawat.
+  - Riwayat menampilkan 4 hasil; perbandingan #1 (24 Des, Berminyak) vs #4 (26 Des, Normal).
+  - Dashboard admin: 24 produk, 2 pengguna, 4 kuesioner, 12 rekomendasi.
+  - `POST /api/admin/products` → 201 (id 25), `PATCH` → 200 (harga 26000), `DELETE` → 200;
+    `GET /api/products` kembali 24.
+  - Pembersihan: `assessments` 4 → 3; akhir 24 produk, 2 pengguna, 5 pertanyaan, 4 aturan,
+    3 kuesioner, 9 rekomendasi.
+  - `npm run smoke -- https://uas-natisha.vercel.app` → 9/9 lolos (dijalankan sebelum uji manual).
+- **Error / kendala (sudah ditangani):**
+  - Percobaan pertama `POST /api/admin/products` dijawab **422 "Kategori tidak valid"** karena
+    payload uji memakai nama kategori Indonesia dan field `skinTypes`. Setelah membaca
+    `src/lib/labels.ts` + `validateProductCreate`, payload diperbaiki (`category: "moisturizer"`,
+    `skin_types`, `needs`, `benefits`, `ingredients`) dan berhasil 201.
+  - Skrip pembersihan di `%TEMP%` gagal `ERR_MODULE_NOT_FOUND` karena tidak ada `node_modules`;
+    dijalankan ulang dari folder proyek dengan `node --env-file=.env.deploy.local --input-type=module`.
+- **File:** `docs/PRD.md`, `docs/DESIGN.md`, `docs/LAPORAN.md`, `docs/RENCANA.md`, `AGENTS.md`,
+  `docs/DEPLOY.md`, `docs/PENGUJIAN.md`, `docs/SLIDE.md`, `docs/AGENT_LOG.md`.
+- **Commit:** `docs: selaraskan status live dan catat uji manual produksi`.

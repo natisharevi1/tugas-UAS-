@@ -4,7 +4,7 @@
 |---|---|
 | Tanggal pembaruan | 2026-12-25 |
 | Prinsip | Selesaikan alur inti → uji → dokumentasi → deploy |
-| Status | Implementasi, pengujian lokal, dan dokumentasi **selesai**; **deploy menunggu akun** (Neon/GitHub/Vercel) |
+| Status | Implementasi, pengujian lokal, dokumentasi, dan **deploy online selesai** (<https://uas-natisha.vercel.app>) |
 | Katalog | 24 produk Emina (pembersih, micellar water, pelembap, tabir surya) |
 | Kuesioner | 5 pertanyaan (jenis kulit, keluhan, kebutuhan, sensitivitas, tekstur) |
 | Evaluasi | precision@3 **0.967** vs baseline **0.400** pada 20 profil uji |
@@ -23,7 +23,7 @@
 | **P1 (penting)** | Riwayat & detail hasil, dashboard admin, katalog publik, empty/error state, UI responsif, laporan & slide | ✅ Selesai |
 | **P2 (tambahan)** | Filter katalog, desain Emina, 12 produk tambahan, screenshot otomatis | ✅ Selesai |
 | **P3 (personalization)** | Pertanyaan sensitivitas, alasan per produk, rutinitas pagi/malam, riwayat detail, perbandingan, aturan rekomendasi admin | ✅ Selesai |
-| **Deploy** | Neon + GitHub + Vercel, smoke test URL publik | ⏳ Menunggu akun |
+| **Deploy** | Neon + GitHub + Vercel, smoke test URL publik | ✅ Selesai (9/9 lolos) |
 
 Fitur **rating 1–5 dihapus** dari UI/API; tabel `feedback` hanya tersisa di skema.
 
@@ -80,12 +80,12 @@ Setiap langkah dilaporkan dan di-commit terpisah. Riwayat lengkap ada di `docs/A
 
 ## 5. Yang Masih Dibutuhkan Mahasiswa
 
-| Kebutuhan | Gratis? | Kapan | Catatan |
+| Kebutuhan | Gratis? | Status | Catatan |
 |---|---|---|---|
-| Akun **Neon** (Postgres) | Ya | Sebelum deploy | Buat project, salin connection string ke `.env.local` **tanpa dibagikan di chat** |
-| Akun **GitHub** | Ya | Sebelum deploy | Untuk push repo & syarat tugas |
-| Akun **Vercel** | Ya | Deploy | Hubungkan repo, set `DATABASE_URL`, `DATABASE_SSL`, `SESSION_SECRET`, `COOKIE_SECURE` |
-| Latihan presentasi | – | Sebelum sidang | Demo 7 menit + 20 tanya jawab di `docs/SLIDE.md` |
+| Akun **Neon** (Postgres) | Ya | ✅ Sudah | Project `skinmatch`, region Singapore, pooling aktif |
+| Akun **GitHub** | Ya | ✅ Sudah | <https://github.com/natisharevi1/UAS-Natisha> |
+| Akun **Vercel** | Ya | ✅ Sudah | Repo terhubung, 4 variabel terpasang, auto-deploy aktif |
+| Latihan presentasi | – | Belum | Demo 7 menit + 20 tanya jawab di `docs/SLIDE.md` |
 
 Panduan langkah demi langkah: `docs/DEPLOY.md`.
 

@@ -6,7 +6,7 @@
 | Versi | 2.0 (Emina × SkinMatch) |
 | Tanggal | 25 Desember 2026 |
 | Pemilik | Proyek individu UAS “AI dalam Bisnis” (Opsi A) |
-| Status | Diimplementasikan & diuji lokal; deploy belum dilakukan |
+| Status | Diimplementasikan, diuji lokal, dan live di <https://uas-natisha.vercel.app> |
 
 ---
 
@@ -241,7 +241,7 @@ Aturan prioritas bawaan: 4 aturan (jerawat, kulit berminyak, sensitif bebas parf
 - [x] Panduan rutinitas, riwayat detail, perbandingan, dan aturan admin berjalan.
 - [x] Evaluasi AI terdokumentasi dengan angka nyata.
 - [x] Dokumentasi pengujian, laporan, slide, dan screenshot diperbarui.
-- [ ] Deploy online (menunggu akun Neon/GitHub/Vercel).
+- [x] Deploy online di Vercel + Neon (`https://uas-natisha.vercel.app`, uji asap 9/9 lolos).
 
 ---
 

@@ -259,7 +259,7 @@ Catat hasil nyata (tanggal, URL, langkah yang gagal) di `docs/AGENT_LOG.md`.
 | Halaman admin terbuka untuk user | bug otorisasi | Cek `requireAdmin` di route; jangan hanya menyembunyikan menu |
 | Gambar unggahan hilang setelah redeploy | filesystem Vercel sementara | Gunakan URL gambar atau object storage |
 | Packshot terlihat kotak abu-abu | optimizer mengubah latar putih | Pastikan komponen `<Image>` memakai `unoptimized` |
-| Push ditolak `Authentication failed` | token salah/kedaluwarsa | Buat PAT baru dengan scope `repo` |
+| Push ditolak `Authentication failed` | token salah/kedaluwarsa | Buat PAT baru dengan scope `repo`, atau login ulang lewat Git Credential Manager (`git credential-manager github login --device`) |
 | Build lokal sukses, Vercel gagal | versi Node/env berbeda | Next.js 16 butuh Node 20.9+; pilih Node 22 (default Vercel) dan cek log build lengkap |
 
 ---
@@ -288,11 +288,35 @@ Catat hasil nyata (tanggal, URL, langkah yang gagal) di `docs/AGENT_LOG.md`.
 
 ## 7. Checklist Deploy
 
-- [ ] Akun Neon, GitHub, Vercel siap.
-- [ ] Database Neon berisi 8 tabel, 24 produk Emina, 2 akun demo, 5 pertanyaan, dan 4 aturan.
-- [ ] Repo GitHub berisi seluruh commit, tanpa `.env`/rahasia.
-- [ ] Vercel deploy sukses dengan 4 environment variable.
-- [ ] `npm run smoke -- https://<url>` melaporkan 9/9 lolos.
-- [ ] 11 langkah smoke test manual lulus.
-- [ ] URL publik dicatat di README & AGENT_LOG.
-- [ ] `.env.deploy.local` dihapus dari komputer.
+- [x] Akun Neon, GitHub, Vercel siap.
+- [x] Database Neon berisi 8 tabel, 24 produk Emina, 2 akun demo, 5 pertanyaan, dan 4 aturan.
+- [x] Repo GitHub berisi seluruh commit, tanpa `.env`/rahasia.
+- [x] Vercel deploy sukses dengan 4 environment variable.
+- [x] `npm run smoke -- https://uas-natisha.vercel.app` melaporkan 9/9 lolos.
+- [x] 11 langkah uji manual lulus (rincian di bawah).
+- [x] URL publik dicatat di README & AGENT_LOG.
+- [x] `.env.deploy.local` tidak ikut ter-commit (tetap di komputer, diabaikan Git).
+
+### 7.1 Hasil uji manual di produksi (26 Desember 2026)
+
+| No | Uji | Hasil nyata |
+|---|---|---|
+| 1 | Buka `/` | 200; hero, katalog 24 produk, tanpa pesan error |
+| 2 | Cari & filter | Katalog menampilkan "24 produk ditampilkan"; filter kategori & jenis kulit berfungsi |
+| 3 | Login admin | 200, role `admin`, cookie sesi terpasang |
+| 4 | Login pengguna | Berhasil sebagai "Pengguna Demo" |
+| 5 | Isi kuesioner 5 langkah | Diarahkan ke `/hasil/4`; 3 kartu rekomendasi + persentase + alasan + ringkasan profil |
+| 6 | Buka `/riwayat` | 4 hasil tampil (terbaru di atas); perbandingan #1 vs #4 tampil berdampingan |
+| 7 | `/admin` | Angka dari database: 24 produk, 2 pengguna, 4 kuesioner, 12 rekomendasi saat diuji |
+| 8 | Tambah/ubah/hapus produk uji | `POST` 201, `PATCH` 200 (harga 25000 → 26000), `DELETE` 200; jumlah produk kembali 24 |
+| 9 | Kelola kuesioner | `GET /api/admin/quiz-questions` 200, 5 pertanyaan (urutan tidak diubah di produksi) |
+| 10 | Kelola aturan | `GET /api/admin/rules` 200, 4 aturan (tidak diubah di produksi) |
+| 11 | Logout / tamu | `GET /api/assessments` tanpa sesi 401; pengguna biasa ke API admin 403 |
+
+Catatan jujur:
+
+- Langkah 8–10 diuji lewat API produksi (handler yang sama dipakai UI admin), bukan klik di UI.
+  Langkah 1–2 dan 4–7 diuji langsung di browser pada URL publik.
+- Produk uji dan kuesioner uji (#4) sudah dihapus setelah pengujian. Isi database Neon kembali:
+  24 produk, 2 pengguna, 5 pertanyaan, 4 aturan, 3 kuesioner, 9 rekomendasi.
+- Urutan pertanyaan kuesioner tidak diubah di produksi agar data demo tetap sesuai dokumen.
