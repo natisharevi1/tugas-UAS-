@@ -23,7 +23,7 @@ import Alert from "@/components/Alert";
 const JOURNEY = [
   {
     title: "Kenali kulitmu",
-    text: "Jawab 4 pertanyaan singkat tentang jenis kulit, keluhan, dan kebutuhan.",
+    text: "Jawab 5 pertanyaan singkat tentang jenis kulit, keluhan, dan kebutuhan.",
   },
   {
     title: "Lihat hasilnya",
@@ -321,7 +321,7 @@ export default function RegisterPage() {
             </span>
 
             <h2 className="mt-6 max-w-[23rem] font-display text-[1.95rem] font-bold leading-[1.14] tracking-tight">
-              Empat langkah.
+              Lima langkah.
               <br />
               Tiga produk yang pas.
             </h2>

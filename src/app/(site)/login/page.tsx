@@ -35,7 +35,7 @@ const DEMO_ACCOUNTS = [
 ] as const;
 
 const PERKS = [
-  "Kuesioner singkat 4 langkah",
+  "Kuesioner singkat 5 langkah",
   "Rekomendasi dari produk Emina asli",
   "Riwayat hasil tersimpan rapi",
 ] as const;

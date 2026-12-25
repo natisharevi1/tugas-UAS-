@@ -170,7 +170,7 @@ export default function HomePage() {
                 <p className="line-clamp-1 text-[11px] font-semibold uppercase tracking-[0.12em]">
                   {featured[0]?.name ?? "Emina"}
                 </p>
-                <span className="kicker !text-[0.55rem] !text-ink-soft">Pilihan #1</span>
+                <span className="kicker shrink-0 whitespace-nowrap !text-[0.55rem] !text-ink-soft">Pilihan #1</span>
               </div>
             </div>
 
@@ -179,7 +179,7 @@ export default function HomePage() {
               <span aria-hidden="true">·</span>3 produk
             </div>
 
-            <div className="absolute -bottom-6 -right-3 hidden w-40 border border-ink/25 bg-white p-3 shadow-[5px_5px_0_#342c35] sm:block">
+            <div className="absolute bottom-16 -right-3 hidden w-40 border border-ink/25 bg-white p-3 shadow-[5px_5px_0_#342c35] sm:block">
               <p className="kicker !text-[0.52rem] !text-ink-soft">Kecocokan</p>
               <p className="mt-0.5 font-display text-3xl leading-none">100%</p>
               <p className="mt-1 text-[10px] leading-snug text-ink-soft">
