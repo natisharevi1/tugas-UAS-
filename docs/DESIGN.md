@@ -304,8 +304,9 @@ Kode status: **200** sukses, **201** dibuat, **401** belum login, **403** bukan 
 ### 6.2 Bahasa visual (Emina)
 
 - **Palet inti:** latar `#FFF8F5`, pink lembut `#F8DCE6`, rose `#E97B9D`, lavender `#DCD3F2`, teks
-  `#342C35`. Aksen terkontrol: persimmon `#E4572E`, butter `#F2C14E`, sage `#7A9E7E`, sky
-  `#8DB4D9`, kertas `#F8EFE6`.
+  `#342C35`. Aksen terkontrol: persimmon `#BC441F`, butter `#F2C14E`, sage `#7A9E7E`, sky
+  `#8DB4D9`, kertas `#F8EFE6`. Persimmon dan rose untuk teks memakai versi lebih gelap agar
+  kontrasnya lolos WCAG AA (lihat §6.3).
 - **Tipografi:** Fraunces (serif) untuk judul dan angka besar, Inter untuk teks isi dan kontrol.
   Judul memakai italic sebagai aksen, bukan gradasi warna.
 - **Bentuk:** kartu radius 12px, garis tipis `#342C35` dengan opasitas rendah, bayangan nyaris rata;
@@ -315,6 +316,24 @@ Kode status: **200** sukses, **201** dibuat, **401** belum login, **403** bukan 
   atau emoji di UI.
 - **Gambar produk:** packshot resmi diletakkan di atas “mat” putih dengan bingkai warna pastel yang
   bergantian per kartu; disajikan langsung (tanpa optimizer) agar latar putih tetap bersih.
+
+### 6.3 Aksesibilitas
+
+- **Kontras teks:** teks kecil memakai minimal 4.5:1. Nilai token yang dipakai:
+  `--color-ink-soft` `#645A68` (5.6:1 di latar cream, 4.6:1 di lavender),
+  `--color-rose-dark` `#A63E5F` (6.0:1 di putih, 5.7:1 di `#FDF7F9`), dan
+  `--color-persimmon` `#BC441F` (4.6:1 di kertas `#F8EFE6`).
+- **Fokus keyboard:** cincin fokus 2px `--color-rose-dark` dengan offset 2px, kontras > 3:1
+  terhadap latar; berlaku untuk tautan, tombol, input, dan pilihan kuesioner.
+- **Struktur heading:** setiap halaman punya tepat satu `h1`; panel dekoratif di halaman masuk
+  memakai paragraf, bukan heading. Halaman admin menampilkan `h1` tersembunyi saat pengguna
+  bukan admin agar pembaca layar tetap mendapat judul.
+- **Kontrol ikon:** tombol hapus yang hanya berisi ikon diberi `aria-label` yang menyebut objeknya
+  (mis. “Hapus aturan Jerawat: prioritaskan perawatan jerawat”).
+- **Target sentuh:** tautan navigasi dan footer minimal 24px; tautan di dalam kalimat dibiarkan
+  mengikuti alur teks (pengecualian WCAG 2.5.8).
+- **Lain-lain:** ikon dekoratif memakai `aria-hidden`, gambar packshot punya alt, form memakai
+  `label` yang terhubung, dan animasi dimatikan saat `prefers-reduced-motion`.
 
 ---
 

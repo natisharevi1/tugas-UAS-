@@ -285,6 +285,45 @@ berubah.
 
 ---
 
+### 4.3 Pemeriksaan aksesibilitas (25 Desember 2026)
+
+Diuji dengan Chrome headless + Chrome DevTools Protocol pada build produksi. Skrip membaca
+DOM dan `getComputedStyle` untuk 18 keadaan halaman: landing, detail, kuesioner tamu, kuesioner
+pengguna, login, register, riwayat tamu, riwayat pengguna, hasil, lima halaman admin, keadaan
+admin untuk tamu, serta tiga halaman mobile.
+
+Yang diperiksa: jumlah `h1`, urutan heading, gambar tanpa `alt`, field tanpa label, tombol/tautan
+tanpa nama aksesibel, ID ganda, kontras teks (rumus WCAG), dan ukuran target sentuh.
+
+| Pemeriksaan | Sebelum perbaikan | Sesudah perbaikan |
+|---|---|---|
+| Pelanggaran kontras teks | 43 temuan di 7 halaman | 0 |
+| Halaman tanpa tepat satu `h1` | 2 (login punya 2; admin tamu 0) | 0 |
+| Tombol tanpa nama aksesibel | 9 (ikon hapus di admin) | 0 |
+| Target sentuh < 24px | 12 halaman | 4 halaman, hanya tautan di dalam kalimat (pengecualian WCAG 2.5.8) |
+| ID ganda | 0 | 0 |
+| Field tanpa label | 0 | 0 |
+| Gambar tanpa atribut `alt` | 0 | 0 |
+
+Perbaikan yang dilakukan:
+
+- Token kontras: `--color-rose-dark` `#CF5C81` → `#A63E5F`; `--color-persimmon` `#E4572E` →
+  `#BC441F`; `--color-ink-soft` `#6C6270` → `#645A68`. Warna latar dan kesan editorial tidak
+  berubah, hanya teks kecil menjadi lebih terbaca.
+- Cincin fokus memakai rose gelap (kontras > 3:1), bukan rose muda.
+- Headline panel kiri halaman login diubah dari `h1` menjadi paragraf agar hanya judul form
+  “Masuk ke akunmu” yang menjadi `h1`.
+- Tombol hapus ikon di `/admin/kuesioner` dan `/admin/aturan` diberi `aria-label` berisi nama
+  pertanyaan/aturan.
+- Halaman admin saat bukan admin diberi `h1` tersembunyi “Akses admin SkinMatch”.
+- Tautan navigasi dan footer dinaikkan ke minimal 24px.
+
+Sisa temuan hanya tautan yang berada di dalam kalimat (mis. “Masuk atau daftar” pada pesan
+peringatan) dan tautan judul produk di panel perbandingan. Keduanya termasuk pengecualian
+target ukuran untuk teks inline, bukan tombol mandiri.
+
+---
+
 ## 5. Evaluasi AI (`npm run eval`, output nyata)
 
 ```text

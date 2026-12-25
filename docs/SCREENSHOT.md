@@ -7,6 +7,9 @@ Dokumen ini memandu penggunaan tangkapan layar untuk laporan & slide. Semua file
 - Screenshot desktop: viewport **1280×900**. Khusus `17-form-aturan.png` memakai **1280×1050**
   agar seluruh isi form terlihat.
 - Screenshot mobile: viewport **390×844**.
+- Semua gambar diambil ulang pada 25 Desember 2026 setelah penyesuaian kontras. Halaman publik
+  ditangkap tanpa sesi (cookie dibersihkan lebih dulu), sehingga header menampilkan
+  **Masuk/Daftar**, bukan nama akun.
 - Data yang tampil adalah data demo. Produk memakai nama, harga, dan packshot resmi Emina;
   atribut katalog adalah data kurasi prototipe.
 

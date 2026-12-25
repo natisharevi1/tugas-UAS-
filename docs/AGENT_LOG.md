@@ -1074,3 +1074,40 @@ Error — Perbaikan — File**. Entri ditulis jujur setelah langkah selesai.
   aplikasi.
 - **Commit:** `docs: catat simulasi deploy dengan database kosong`.
 - **Menunggu mahasiswa:** akun Neon/GitHub/Vercel untuk deploy online.
+
+---
+
+## 2026-12-25 Aksesibilitas — audit kontras, heading, dan nama tombol
+
+- **Prompt mahasiswa:** "lanjut" (melanjutkan pemeriksaan setelah deploy tertunda).
+- **Yang dikerjakan:**
+  - Audit aksesibilitas otomatis dengan Chrome headless + Chrome DevTools Protocol pada build
+    produksi `http://127.0.0.1:3100`, mencakup 18 keadaan halaman (publik, pengguna, admin, mobile).
+  - Memeriksa jumlah `h1`, urutan heading, `alt` gambar, label field, nama tombol/tautan, ID ganda,
+    kontras teks (rumus WCAG), dan ukuran target sentuh.
+  - Memperbaiki temuan: menyesuaikan tiga token warna, cincin fokus, struktur heading login dan
+    admin tamu, `aria-label` tombol hapus ikon, serta tinggi tautan navigasi/footer.
+  - Mengambil ulang seluruh 19 screenshot setelah warna berubah, dengan cookie dibersihkan lebih
+    dulu agar halaman publik tampil sebagai tamu.
+- **Hasil / bukti (nyata):**
+  - Sebelum: 43 pelanggaran kontras di 7 halaman (mis. `#CF5C81` di putih = 3.82:1;
+    `#E4572E` di kertas = 3.24:1; `#6C6270` di lavender = 4.05:1), 2 halaman dengan `h1` tidak
+    tepat satu (login 2, admin tamu 0), dan 9 tombol hapus tanpa nama aksesibel.
+  - Sesudah: 0 pelanggaran kontras, semua halaman `h1 = 1`, 0 tombol tanpa nama, 0 field tanpa
+    label, 0 ID ganda. Sisa target <24px hanya tautan di dalam kalimat (pengecualian WCAG 2.5.8).
+  - `npm run typecheck` exit 0, `npm run lint` exit 0, `npm run build` exit 0
+    ("Compiled successfully in 10.8s").
+  - Screenshot: 18 file 1280x900, `17-form-aturan.png` 1280x1050, `18-mobile-landing.png` 390x844.
+- **Error / kendala (sudah ditangani):**
+  - Screenshot awal sempat menampilkan header admin di halaman publik karena profil Chrome
+    menyimpan cookie sesi lama. Skrip diubah untuk membersihkan cookie di awal
+    (`Network.clearBrowserCookies`), lalu semua gambar diambil ulang.
+  - Perubahan `py-0.5` belum cukup menaikkan tautan navigasi ke 24px (tetap 21.5px); diganti
+    `py-1` sehingga tinggi menjadi 25.5px.
+- **File:** `src/app/globals.css`, `src/components/Navbar.tsx`, `src/app/(site)/login/page.tsx`,
+  `src/app/(site)/produk/[id]/page.tsx`, `src/app/admin/layout.tsx`,
+  `src/app/admin/kuesioner/page.tsx`, `src/app/admin/aturan/page.tsx`,
+  `docs/screenshots/*.png`, `docs/DESIGN.md`, `docs/PENGUJIAN.md`, `docs/SCREENSHOT.md`.
+- **Commit:** `fix: tingkatkan kontras dan aksesibilitas antarmuka` +
+  `docs: perbarui screenshot setelah penyelarasan kontras`.
+- **Menunggu mahasiswa:** deploy online masih menunggu akun Neon/GitHub/Vercel.
