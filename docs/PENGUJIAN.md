@@ -206,6 +206,40 @@ katalog, kuesioner, hasil, riwayat, admin, login, dan register; tidak ada elemen
 lebar viewport. Grid produk 1 kolom di ponsel, 2 kolom di tablet, 3–4 kolom di desktop. Screenshot
 mobile 390×844 tersedia di `docs/screenshots/18-mobile-landing.png`.
 
+### 4.1 Audit menyeluruh (25 Desember 2026)
+
+Dijalankan otomatis dengan Chrome headless + Chrome DevTools Protocol pada build produksi
+(`http://127.0.0.1:3100`). Tidak ada error console yang tercatat.
+
+| Pemeriksaan | Hasil nyata |
+|---|---|
+| Katalog awal | 24 kartu produk |
+| Pencarian “niacinamide” | 2 produk |
+| Filter kategori **Pelembap** | 6 produk, tab aktif “Pelembap” |
+| Filter jenis kulit **Berminyak** | 22 produk |
+| Detail produk pertama | judul “Bright Stuff Niacinamide Oxyceramide Facial Cleanser 100ml”, gambar termuat, tombol kuesioner ada |
+| Submit kuesioner 5 langkah | diarahkan ke `/hasil/17`, `result_mode: rule_match`, 3 item + rutinitas |
+| Riwayat setelah submit | 9 kartu untuk akun pengguna demo |
+| Bandingkan hasil | 2 pilihan, 2 kolom hasil, catatan netral tampil |
+| Tamu membuka `/hasil/8` | API `401`, halaman menampilkan “Silakan masuk terlebih dahulu”, tidak ada data rekomendasi |
+| Tamu memanggil API admin | `401` |
+| Pengguna biasa memanggil API admin | `403` |
+| Pengguna membuka hasil milik akun lain (`#6`) | `403`; hasil milik sendiri `200` |
+| Dashboard admin | angka layar cocok dengan `GET /api/admin/dashboard` (24 produk, 3 pengguna, 11 kuesioner, 33 rekomendasi saat audit) |
+| Admin produk | 24 baris tabel; modal tambah terbuka; submit kosong menampilkan “Nama produk minimal 2 karakter.” |
+| Admin kuesioner | 5 baris; modal tambah terbuka |
+| Admin katalog | 24 kartu |
+| Admin aturan | 4 kartu; modal tambah terbuka |
+| Overflow horizontal 390×844 | landing, kuesioner, riwayat, hasil, login, register, detail: `scrollWidth = clientWidth` |
+| Overflow horizontal 1280×900 | semua halaman admin: `scrollWidth = clientWidth` |
+
+Data uji dari audit (hasil kuesioner `#17`) dihapus kembali lewat SQL setelah pengujian, sehingga
+database demo kembali ke 10 kuesioner dan 30 rekomendasi. Tidak ada perubahan data permanen.
+
+Kesalahan yang ditemukan saat audit berasal dari **skrip uji**, bukan aplikasi: skrip mencari
+tombol kategori “Pelembab”, padahal label aplikasi “Pelembap”. Setelah diperbaiki, filter
+menampilkan 6 produk sesuai harapan.
+
 ---
 
 ## 5. Evaluasi AI (`npm run eval`, output nyata)

@@ -1001,3 +1001,40 @@ Error — Perbaikan — File**. Entri ditulis jujur setelah langkah selesai.
   `docs: perbarui screenshot dan catatan halaman login/daftar`.
 - **Menunggu mahasiswa:** periksa tampilan login/register. Deploy masih menunggu akun
   Neon/GitHub/Vercel.
+
+---
+
+## 2026-12-25 Pemeriksaan menyeluruh — audit otomatis semua halaman
+
+- **Prompt mahasiswa:** "lanjut" (melanjutkan pilihan pemeriksaan menyeluruh).
+- **Yang dikerjakan:**
+  - Audit otomatis dengan Chrome headless + Chrome DevTools Protocol pada build produksi
+    `http://127.0.0.1:3100`.
+  - Memeriksa katalog (pencarian + filter), detail produk, login pengguna, submit kuesioner 5
+    langkah, halaman hasil + rutinitas, riwayat, panel bandingkan, dan seluruh halaman admin.
+  - Memeriksa akses tamu/pengguna lain: API hasil harus 401 untuk tamu dan 403 untuk pemilik lain;
+    API admin harus 401/403.
+  - Memeriksa overflow horizontal 390×844 (halaman pengguna) dan 1280×900 (halaman admin), serta
+    error console.
+  - Tabel pembatasan halaman di `docs/DESIGN.md` §7 dikoreksi: tamu tidak di-redirect paksa, tetapi
+    API menolak (401) dan halaman menampilkan ajakan masuk. Kuesioner tetap boleh dicoba tamu.
+- **Hasil / bukti:**
+  - Katalog 24 produk; pencarian "niacinamide" 2 produk; kategori Pelembap 6 produk; jenis kulit
+    Berminyak 22 produk.
+  - Submit kuesioner -> `/hasil/17`, `rule_match`, 3 rekomendasi + rutinitas; riwayat 9 kartu.
+  - Bandingkan: 2 pilihan, 2 kolom hasil, catatan netral tampil.
+  - Tamu `/hasil/8`: API 401, halaman "Silakan masuk terlebih dahulu", tanpa data rekomendasi.
+  - Tamu API admin 401; pengguna biasa API admin 403; hasil milik akun lain 403; hasil sendiri 200.
+  - Dashboard admin cocok dengan API (24 produk, 3 pengguna, 11 kuesioner, 33 rekomendasi saat itu).
+  - Admin: 24 baris produk, 5 pertanyaan, 24 kartu katalog, 4 aturan; semua modal terbuka; validasi
+    "Nama produk minimal 2 karakter." muncul saat submit kosong.
+  - Overflow 390px dan 1280px: `scrollWidth === clientWidth` di semua halaman yang diuji.
+  - `consoleErrors: []` (tidak ada error console).
+  - Data uji `#17` dihapus lewat SQL; database kembali ke 10 kuesioner dan 30 rekomendasi.
+- **Error / kendala (sudah ditangani):** skrip audit pertama mencari tombol "Pelembab" padahal label
+  aplikasi "Pelembap", sehingga filter kategori tidak terpicu. Setelah label dibetulkan, hasilnya
+  6 produk. Tidak ada bug aplikasi yang ditemukan.
+- **File:** `docs/PENGUJIAN.md`, `docs/DESIGN.md`, `docs/AGENT_LOG.md`. Tidak ada perubahan kode
+  aplikasi pada tahap ini.
+- **Commit:** `docs: catat hasil audit menyeluruh dan koreksi tabel akses halaman`.
+- **Menunggu mahasiswa:** deploy online masih menunggu akun Neon/GitHub/Vercel.

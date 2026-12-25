@@ -323,11 +323,14 @@ Kode status: **200** sukses, **201** dibuat, **401** belum login, **403** bukan 
 | Halaman | Tamu | Pengguna | Admin |
 |---|---|---|---|
 | Katalog, detail produk | ✅ | ✅ | ✅ |
-| Login/register | ✅ | redirect | redirect |
-| Kuesioner, hasil, riwayat | redirect login | ✅ | pesan “Admin tidak mengisi kuesioner” |
-| `/admin/**` | redirect login | pesan “Hanya admin” | ✅ |
+| Login/register | ✅ | tetap bisa dibuka | tetap bisa dibuka |
+| Kuesioner | ✅ (bisa diisi; hasil hanya tersimpan setelah masuk) | ✅ | pesan “Admin tidak mengisi kuesioner” |
+| Hasil, riwayat | API 401 + ajakan masuk, data tidak ditampilkan | ✅ | bisa membuka semua hasil; riwayat menampilkan info admin |
+| `/admin/**` | pesan “Halaman ini hanya untuk admin” + API 401 | sama, API 403 | ✅ |
 
-Pembatasan ditegakkan di server untuk API; UI hanya menyembunyikan menu sebagai lapisan tambahan.
+Pembatasan ditegakkan di server untuk API; UI hanya menyembunyikan menu dan menampilkan pesan
+sebagai lapisan tambahan. Tamu tidak diarahkan paksa ke halaman login agar tetap bisa mencoba
+kuesioner, tetapi hasilnya tidak dapat disimpan atau dibuka tanpa akun.
 
 ---
 
