@@ -294,7 +294,7 @@ Kode status: **200** sukses, **201** dibuat, **401** belum login, **403** bukan 
 | `/kuesioner` | Progress bar, 5 pertanyaan (termasuk sensitivitas), satu pertanyaan per langkah, pilihan dengan hint, validasi. Jika pengguna sudah punya hasil, tampil pilihan **Lihat hasil saya** atau **Isi kuesioner baru** lebih dahulu |
 | `/hasil/[id]` | Ringkasan jawaban, 3 kartu rekomendasi + persentase + alasan, panduan rutinitas pagi/malam, disclaimer |
 | `/riwayat` | Daftar hasil terbaru di atas (tanggal, profil, jumlah produk), empty state, panel perbandingan dua hasil |
-| `/login`, `/register` | Layout split-screen: panel cerita brand + formulir |
+| `/login`, `/register` | Layout split-screen editorial: panel cerita brand (packshot dalam bingkai warna, daftar keunggulan bergaris) + formulir berbingkai tipis dengan tombol akun demo |
 | `/admin` | 4 kartu statistik, grafik aktivitas 7 hari, top 5 produk, aktivitas terbaru |
 | `/admin/katalog` | Katalog versi admin + ringkasan status |
 | `/admin/produk` | Tabel produk, pencarian/filter, tambah/ubah/hapus |

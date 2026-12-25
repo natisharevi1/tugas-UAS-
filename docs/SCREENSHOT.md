@@ -26,8 +26,8 @@ Dokumen ini memandu penggunaan tangkapan layar untuk laporan & slide. Semua file
 | `07-rutinitas.png` | `/hasil/8` (digulir) | Panduan rutinitas pagi & malam dengan urutan dan produk |
 | `08-riwayat.png` | `/riwayat` | Kartu riwayat: tanggal, kulit, sensitivitas, kebutuhan, keluhan, produk |
 | `09-perbandingan.png` | `/riwayat` | Panel bandingkan dua hasil (#3 sensitif vs #8 berminyak) |
-| `10-login.png` | `/login` | Layout split-screen: panel cerita brand + form masuk |
-| `11-register.png` | `/register` | Form “Buat akun SkinMatch” |
+| `10-login.png` | `/login` | Panel editorial: headline serif, packshot dalam bingkai pink, form masuk, akun demo |
+| `11-register.png` | `/register` | Form “Buat akun SkinMatch” + panel langkah 01–03 dan strip produk |
 | `12-admin-dashboard.png` | `/admin` | Statistik database, aktivitas 7 hari, produk teratas |
 | `13-admin-produk.png` | `/admin/produk` | Tabel produk, pencarian/filter, tombol tambah/ubah/hapus |
 | `14-admin-kuesioner.png` | `/admin/kuesioner` | Tabel **5 pertanyaan**, dimensi, bobot, aksi, tautan aturan |

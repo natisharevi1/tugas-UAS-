@@ -183,6 +183,8 @@ Angka dihitung dari query database, bukan konstanta.
 | Halaman | Yang diperiksa | Hasil |
 |---|---|---|
 | `/` | hero, 24 kartu produk, gambar termuat, filter & pencarian | berhasil; packshot tampil bersih di latar putih |
+| `/login` | layout editorial dua kolom, bingkai packshot, form masuk, tombol akun demo | berhasil; akun demo terisi, login 200 |
+| `/register` | form nama/email/password, indikator kekuatan password, panel langkah | berhasil; label kekuatan berubah ("Kuat") |
 | `/kuesioner` | progress bar 20% → 100%, **5 langkah**, tombol Kembali/Lanjut | berhasil; langkah 1 "Lanjut" nonaktif sebelum memilih |
 | `/kuesioner` langkah 4 | pertanyaan sensitivitas Rendah/Sedang/Tinggi | berhasil |
 | `/kuesioner` (sudah punya hasil) | layar pilihan “Kamu sudah punya hasil”, ringkasan hasil terakhir, tombol **Lihat hasil saya** dan **Isi kuesioner baru** | berhasil; hasil terbaru terbuka, kuesioner baru hanya terbuka setelah memilih |
@@ -200,9 +202,9 @@ Angka dihitung dari query database, bukan konstanta.
 | `/admin` sebagai user biasa | pesan "Halaman ini hanya untuk admin" | berhasil |
 
 Pemeriksaan overflow horizontal: `document.documentElement.scrollWidth === clientWidth` pada
-katalog, kuesioner, hasil, riwayat, dan admin; tidak ada elemen yang melewati lebar viewport. Grid
-produk 1 kolom di ponsel, 2 kolom di tablet, 3–4 kolom di desktop. Screenshot mobile 390×844
-tersedia di `docs/screenshots/18-mobile-landing.png`.
+katalog, kuesioner, hasil, riwayat, admin, login, dan register; tidak ada elemen yang melewati
+lebar viewport. Grid produk 1 kolom di ponsel, 2 kolom di tablet, 3–4 kolom di desktop. Screenshot
+mobile 390×844 tersedia di `docs/screenshots/18-mobile-landing.png`.
 
 ---
 

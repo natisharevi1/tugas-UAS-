@@ -964,3 +964,40 @@ Error — Perbaikan — File**. Entri ditulis jujur setelah langkah selesai.
   `docs: catat pilihan ulang kuesioner dan perbarui screenshot`.
 - **Menunggu mahasiswa:** coba alur kuesioner dengan akun demo. Deploy masih menunggu akun
   Neon/GitHub/Vercel.
+
+---
+
+## 2026-12-25 Login & Daftar — desain editorial color-block
+
+- **Prompt mahasiswa:** "Rapikan desain login/register (Recommended)" — samakan halaman login dan
+  register dengan gaya editorial tanpa mengubah logika auth.
+- **Yang dikerjakan:**
+  - `login/page.tsx` dan `register/page.tsx` ditulis ulang tampilannya: latar cream, headline serif
+    Fraunces dengan aksen italic persimmon, panel formulir berbingkai tipis dengan kepala panel
+    bergaris, input siku, tombol demo bergaya blok warna.
+  - Panel cerita login memakai packshot Water Calming Gel dalam bingkai pink, kartu kecil Bright
+    Stuff dengan bayangan offset, stiker "5 pertanyaan · 3 produk", dan daftar keunggulan bergaris.
+  - Panel register memakai daftar langkah 01–03 bergaris dan strip lavender berisi 3 packshot.
+  - Logika form, validasi, pemanggilan API, dan tautan tidak diubah.
+  - Kelas lama yang hanya dipakai halaman ini (`.auth-canvas`, `.auth-stage`, `.auth-card`,
+    `.auth-demo`, `.btn-luxe`, `.hero-wash`) dihapus dari `globals.css`.
+  - Screenshot `10-login.png` dan `11-register.png` diambil ulang.
+- **Hasil / bukti (Chrome headless + CDP, 1280×900 dan 390×844):**
+  - `loginOverflow: { scrollW: 1280, clientW: 1280 }`, `registerOverflow` sama.
+  - Mobile: `scrollW: 390, clientW: 390` untuk login dan register.
+  - `demoFilled: true` (tombol akun demo mengisi email), `loginStatus: 200`.
+  - `strengthLabel: "Kuat"` setelah password `Rahasia123!` — indikator kekuatan tetap berfungsi.
+  - `npm run typecheck` exit 0; `npm run lint` exit 0; `npm run build` exit 0.
+- **Error / kendala (sudah ditangani):**
+  - Screenshot pertama menampilkan packshot kosong karena gambar belum selesai dimuat; skrip
+    ditambah penantian `img.decode()` sebelum menangkap layar.
+  - Headline sempat turun tiga baris dan panel kiri terpotong di 900px; ukuran headline, lebar
+    bingkai, dan jarak vertikal dikecilkan hingga seluruh isi muat.
+  - `next build` perlu menghentikan server lokal dan menghapus `.next` lebih dulu (EPERM).
+- **File:** `src/app/(site)/login/page.tsx`, `src/app/(site)/register/page.tsx`,
+  `src/app/globals.css`, `docs/screenshots/10-login.png`, `docs/screenshots/11-register.png`,
+  `docs/DESIGN.md`, `docs/PENGUJIAN.md`, `docs/SCREENSHOT.md`, `docs/AGENT_LOG.md`.
+- **Commit:** `feat: samakan desain login dan daftar dengan gaya editorial` dan
+  `docs: perbarui screenshot dan catatan halaman login/daftar`.
+- **Menunggu mahasiswa:** periksa tampilan login/register. Deploy masih menunggu akun
+  Neon/GitHub/Vercel.
